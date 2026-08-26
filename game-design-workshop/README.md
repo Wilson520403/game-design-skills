@@ -15,9 +15,10 @@ English | [简体中文](README_CN.md)
 
 This Skill codifies the book's foundational frameworks, formal/dramatic systems, prototyping workflows, and playtesting methodologies into a structured AI mentor capability that supports:
 
-1. **Guided Co-Design (0 to 1)**: From initial concepts to Player Experience Goals, 8 Formal Elements, 4 Dramatic Elements, Prototyping recipes, and full Game Design Document (GDD) authoring.
+1. **Guided Co-Design (0 to 1)**: From ideation and constraint brainstorming to Player Experience Goals, 8 Formal Elements, 4 Dramatic Elements, Prototyping recipes, and full Game Design Document (GDD) authoring.
 2. **Mechanics Review & Health Diagnostic**: In-depth auditing of game mechanics, rules, and economy across player agency, dominant strategy risks, positive/negative feedback loops, and flow channels.
-3. **Actionable Templates & Toolkits**: One-Page Pitch, Playcentric GDD, Prototyping Checklist, Playtesting Protocols, and a 7-Dimension Mechanics Diagnostic Rubric.
+3. **Actionable Templates & Toolkits**: One-Page Pitch, Playcentric GDD, Prototyping Checklist, MoSCoW MVP scoping matrix, Think-Aloud Playtesting Protocols, and Playtest Debrief sheets.
+4. **Advanced Monte Carlo & Virtual Economy Script**: Advantage/disadvantage, Keep-highest, Dice pool successes, Exploding dice, Multiplayer economy Gini inequality index, and YAML pipeline contract exporting.
 
 ---
 
@@ -29,12 +30,15 @@ game-design-workshop/
 ├── README.md                         # English Documentation
 ├── README_CN.md                      # Chinese Documentation (简体中文)
 ├── LICENSE                           # MIT License
-└── references/
-    ├── formal-elements.md            # 8 Formal Elements & Positive/Negative Feedback Loops
-    ├── dramatic-elements.md          # 4 Dramatic Elements & Ludonarrative Harmony
-    ├── prototyping-guide.md          # Physical paper & digital greybox prototyping guides
-    ├── playtesting-and-metrics.md    # 5 Playtest stages, observer rules, debriefing & flow metrics
-    └── templates-and-checklists.md   # 5 Ready-to-use templates (Pitch, GDD, Surveys, Rubrics)
+├── references/
+│   ├── ideation-techniques.md        # Ideation engines, constraint brainstorming, inversion & filters
+│   ├── formal-elements.md            # 8 Formal Elements & Positive/Negative Feedback Loops
+│   ├── dramatic-elements.md          # 4 Dramatic Elements & Ludonarrative Harmony
+│   ├── prototyping-guide.md          # Physical paper & digital greybox prototyping guides
+│   ├── playtesting-and-metrics.md    # 5 Playtest stages, observer rules, Think-Aloud script & severity triage
+│   └── templates-and-checklists.md   # 7 Ready-to-use templates (Pitch, GDD, MoSCoW, Surveys, Debrief)
+└── scripts/
+    └── prob_and_economy_sim.py       # Monte Carlo dice simulation, multiplayer economy Gini & YAML contract export
 ```
 
 ---
@@ -67,13 +71,14 @@ Once installed, prompt your AI naturally in any game design conversation:
 
 - **Ideation & Scaffolding**: *"I have an idea for a sign-language rhythm puzzle game. Walk me through the Playcentric design process to define its core experience goals and formal elements."*
 - **Mechanics Audit**: *"Players in our playtest are hoarding gold instead of engaging with the upgrade sink. Diagnose the feedback loop issue and propose fixes based on Game Design Workshop."*
-- **Playtesting Prep**: *"Generate a blind playtest observation sheet and debriefing survey for our puzzle mechanics."*
+- **Playtesting Prep**: *"Generate a blind playtest observation sheet, think-aloud moderator script, and debriefing survey for our puzzle mechanics."*
+- **Simulation & Pacing**: *"Simulate the probability distribution of 4d6k3 vs 6d6>=4 and assess our multiplayer resource snowball using the Python tooling."*
 
 ---
 
 ## 📜 References
 
-- Tracy Fullerton, *Game Design Workshop: A Playcentric Approach to Creating Innovative Games* (4th Edition), CRC Press.
+- Tracy Fullerton, *Game Design Workshop: A Playcentric Approach to Creating Innovative Games* (4th/5th Edition), CRC Press.
 
 ---
 

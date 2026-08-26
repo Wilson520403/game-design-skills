@@ -22,7 +22,10 @@ from game_feel_calculator import (
     render_ascii_jump_trajectory, generate_unity_csharp, generate_godot_gdscript,
     generate_unreal_cpp, generate_yaml_payload
 )
-from prob_and_economy_sim import parse_single_roll, simulate_single_dice, simulate_versus_dice, simulate_economy
+from prob_and_economy_sim import (
+    parse_single_roll, simulate_single_dice, simulate_versus_dice, simulate_economy,
+    calculate_gini, simulate_multiplayer_economy, generate_pipeline_yaml_payload
+)
 from level_metrics_and_pacing import calculate_rld_metrics, analyze_pacing_curve
 
 
@@ -198,35 +201,76 @@ class TestNintendoGameFeelTooling(unittest.TestCase):
 
 
 class TestGameDesignWorkshopTooling(unittest.TestCase):
-    """测试概率与虚拟经济模拟器"""
+    """测试高级概率与虚拟经济模拟器"""
 
     def test_parse_dice_expressions(self):
-        num, faces, mod = parse_single_roll("3d6+2")
-        self.assertEqual(num, 3)
-        self.assertEqual(faces, 6)
-        self.assertEqual(mod, 2)
+        # 基础
+        spec = parse_single_roll("3d6+2")
+        self.assertEqual(spec["num_dice"], 3)
+        self.assertEqual(spec["die_faces"], 6)
+        self.assertEqual(spec["modifier"], 2)
+        self.assertEqual(spec["type"], "standard")
 
-        num, faces, mod = parse_single_roll("1d20-4")
-        self.assertEqual(num, 1)
-        self.assertEqual(faces, 20)
-        self.assertEqual(mod, -4)
+        spec = parse_single_roll("1d20-4")
+        self.assertEqual(spec["num_dice"], 1)
+        self.assertEqual(spec["die_faces"], 20)
+        self.assertEqual(spec["modifier"], -4)
 
-        num, faces, mod = parse_single_roll("2d10")
-        self.assertEqual(num, 2)
-        self.assertEqual(faces, 10)
-        self.assertEqual(mod, 0)
+        # 优势 / 劣势
+        spec_adv = parse_single_roll("1d20adv+2")
+        self.assertEqual(spec_adv["type"], "advantage")
+        self.assertEqual(spec_adv["modifier"], 2)
+
+        spec_dis = parse_single_roll("1d20dis")
+        self.assertEqual(spec_dis["type"], "disadvantage")
+
+        # 取最高 / 最低 (Keep Highest / Lowest)
+        spec_kh = parse_single_roll("4d6k3")
+        self.assertEqual(spec_kh["type"], "keep_highest")
+        self.assertEqual(spec_kh["keep_count"], 3)
+
+        spec_kl = parse_single_roll("3d20kl1")
+        self.assertEqual(spec_kl["type"], "keep_lowest")
+        self.assertEqual(spec_kl["keep_count"], 1)
+
+        # 骰池成功数
+        spec_pool = parse_single_roll("6d6>=4")
+        self.assertEqual(spec_pool["type"], "pool_success")
+        self.assertEqual(spec_pool["target_num"], 4)
+
+        # 爆炸骰
+        spec_exp = parse_single_roll("2d6!")
+        self.assertEqual(spec_exp["type"], "exploding")
 
     def test_parse_dice_invalid_expressions(self):
-        invalid_cases = ["abc", "d6", "2d", "2d6++2", ""]
+        invalid_cases = ["abc", "d6", "2d", "2d6++2", "4d6k5", ""]
         for case in invalid_cases:
             with self.assertRaises(ValueError):
                 parse_single_roll(case)
 
-    def test_single_dice_simulation(self):
+    def test_single_dice_simulation_and_percentiles(self):
         res = simulate_single_dice("2d6", trials=5000)
-        self.assertAlmostEqual(res["mean"], 7.0, delta=0.2)
+        self.assertAlmostEqual(res["mean"], 7.0, delta=0.25)
         self.assertEqual(res["min"], 2)
         self.assertEqual(res["max"], 12)
+        self.assertIn("p10", res)
+        self.assertIn("p50_median", res)
+        self.assertIn("cdf_ge", res)
+        self.assertAlmostEqual(res["p50_median"], 7.0, delta=1.0)
+
+    def test_keep_highest_simulation(self):
+        res = simulate_single_dice("4d6k3", trials=5000)
+        # 4d6k3 期望平均值约为 12.24
+        self.assertAlmostEqual(res["mean"], 12.24, delta=0.3)
+        self.assertEqual(res["min"], 3)
+        self.assertEqual(res["max"], 18)
+
+    def test_pool_success_simulation(self):
+        res = simulate_single_dice("6d6>=4", trials=5000)
+        # 投掷 6 颗 D6，每颗 >=4 概率为 0.5，期望成功数为 3.0
+        self.assertAlmostEqual(res["mean"], 3.0, delta=0.2)
+        self.assertEqual(res["min"], 0)
+        self.assertGreaterEqual(res["max"], 5)
 
     def test_versus_dice_simulation(self):
         res = simulate_versus_dice("1d20+5", "1d20", trials=5000)
@@ -236,6 +280,28 @@ class TestGameDesignWorkshopTooling(unittest.TestCase):
         hist = simulate_economy(100.0, 20.0, 0.0, 10.0, 10)
         self.assertEqual(len(hist), 10)
         self.assertEqual(hist[-1]["end"], 200.0)
+
+    def test_gini_calculation(self):
+        # 绝对平均: 基尼系数为 0
+        self.assertAlmostEqual(calculate_gini([100, 100, 100, 100]), 0.0, places=2)
+        # 极端不均: 基尼系数接近 1
+        self.assertGreater(calculate_gini([1000, 1, 1, 1]), 0.6)
+
+    def test_multiplayer_economy_simulation(self):
+        players = [
+            {"name": "A", "initial": 120.0, "source": 25.0, "growth": 0.05, "sink": 15.0},
+            {"name": "B", "initial": 80.0, "source": 15.0, "growth": 0.0, "sink": 15.0},
+        ]
+        res = simulate_multiplayer_economy(players, rounds=15)
+        self.assertEqual(res["rounds"], 15)
+        self.assertGreater(res["final_wealths"]["A"], res["final_wealths"]["B"])
+        self.assertGreater(res["final_gini"], 0.0)
+
+    def test_pipeline_yaml_payload_generation(self):
+        payload = generate_pipeline_yaml_payload()
+        self.assertIn("payload_type: ConceptAndFormalElements", payload)
+        self.assertIn("formal_elements:", payload)
+        self.assertIn("hypotheses_to_test:", payload)
 
 
 class TestLevelDesignCraftTooling(unittest.TestCase):

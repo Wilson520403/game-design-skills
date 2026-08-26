@@ -28,12 +28,12 @@ description: >-
 
 当处理特定深度的设计任务时，按需查阅对应的参考手册：
 
-- [创意发散与任天堂哲学指南](references/ideation-and-philosophy.md): 横井军平水平思考法、宫本茂复合解题矩阵、白盒玩具测试、乘法法则（物理+化学引擎联动）与“制造微笑”玩家共情。
-- [起承转合关卡与风险回报指南](references/kishotenketsu-level-design.md): 林田宏一“起-承-转-合”4步关卡设计法、关卡宏观张力曲线与呼吸区、樱井政博“风险与回报（Risk & Reward）”自适应难度平衡。
+- [创意发散与任天堂哲学指南](references/ideation-and-philosophy.md): 横井军平水平思考法、宫本茂复合解题矩阵、白盒玩具测试、乘法法则、《王国之泪》创成式机制自由度边界控制与按键人体工程学。
+- [起承转合关卡与风险回报指南](references/kishotenketsu-level-design.md): 林田宏一“起-承-转-合”4步关卡设计法、关卡宏观张力曲线与呼吸区、樱井政博“风险与回报（Risk & Reward）”自适应难度、《超级马力欧：惊奇》颠覆式惊奇效应与沙发同乐无感辅助模式。
 - [空间探索、三角法则与箱庭设计指南](references/triangle-rule-and-exploration.md): 藤林秀麿“三角法则”、大中小 3 级地标引力层次、10~30 秒好奇心循环、箱庭微缩庭院理论与塞尔达地牢拓扑学。
-- [操作手感调校与微反馈系统指南](references/game-feel-and-juice.md): 马力欧非对称重力与跳跃物理参数、土狼时间 (Coyote Time)、输入缓冲、判定盒双标、樱井政博打击感 6 要素（卡肉顿挫、定向微震、受击形变、分层音频）。
+- [操作手感调校与微反馈系统指南](references/game-feel-and-juice.md): 马力欧非对称重力与跳跃物理参数、水平惯性急刹、土狼时间 (Coyote Time)、输入缓冲、判定盒双标、樱井政博打击感 6 要素、《星之卡比》3D 深度视角修正与隐形攻击吸附技术。
 - [隐性教学与直觉化引导设计指南](references/invisible-tutorials.md): 隐性教学三大铁律、《超级马力欧兄弟 1-1》开场逐格拆解、诱导性金币抛物线、视线吸引子与去文字化排查表。
-- [实战设计模板与体检诊断量表](references/templates-and-rubrics.md): 单页玩具提案卡模板、“起承转合”4步关卡表模板、三角探索布局卡、任天堂 6 维设计健康度体检表。
+- [实战设计模板与体检诊断量表](references/templates-and-rubrics.md): 单页玩具提案卡模板、“起承转合”4步关卡表模板、三角探索布局卡、任天堂 6 维设计健康度体检表、手感动力学与微反馈工程配置卡。
 
 ---
 
@@ -58,13 +58,13 @@ graph TD
 1. **确立单一核心玩具动词 (The Toy Verb)**:
    - 引导用户提炼出一个最纯粹的物理动作动词（如：伸缩、弹射、涂抹、投掷、吸入、附身）。
    - 按照 [白盒测试标准](references/ideation-and-philosophy.md#3-玩具感先行-toy-first--mechanics-first) 设想在空白场景中的操作质感与物理反馈。
-   - 可直接使用配套工具 `python scripts/game_feel_calculator.py --height 3.5 --apex_time 0.4 --fall_multiplier 1.8` 反解非对称重力与手感代码。
+   - **工具自动化辅助**：运行 `python scripts/game_feel_calculator.py --height 3.5 --speed 8.0 --render-ascii`，即时计算垂直/水平动力学并直观展示跳跃曲线。
 2. **宫本茂复合解题矩阵构建**:
    - 强力追问并推演：该单一动词如何同时优雅解决 **位移赶路**、**攻防交互** 与 **资源/容错** 三大挑战？杜绝为每个需求单独造轮子。
-3. **乘法法则发散 (Rule of Multiplication)**:
-   - 规划该核心机制与基础环境元素（火、风、水、重力、物理刚体）相遇时产生的连锁衍生玩法。
+3. **乘法法则与边界控制发散**:
+   - 规划该核心机制与基础环境元素（火、风、水、重力、物理刚体）相遇时产生的连锁衍生玩法，并设定清晰的消耗与物理边界（如《王国之泪》耐久/电量/件数约束）。
 4. **输出产物**:
-   - 填充并输出标准的 [单页玩具提案卡 (One-Page Toy Concept)](references/templates-and-rubrics.md#模板-1任天堂式单页玩具提案卡-one-page-toy-concept-sheet)。
+   - 输出标准的 [单页玩具提案卡 (One-Page Toy Concept)](references/templates-and-rubrics.md#模板-1任天堂式单页玩具提案卡-one-page-toy-concept-sheet) 以及符合流水线契约的标准 YAML Payload（`python scripts/game_feel_calculator.py --export-payload`）。
 
 ---
 
@@ -77,12 +77,12 @@ graph TD
    - 对照 [起承转合设计法](references/kishotenketsu-level-design.md) 规划：
      - **起**：绝对零风险的安全学习沙盒。
      - **承**：常规场景中的熟练运用。
-     - **转**：引入反转变量（节拍脉冲、重力倒转、复合机制）。
+     - **转**：引入反转变量或惊奇花式现实扭曲（节拍脉冲、重力倒转、复合机制、视角切换）。
      - **合**：大师级大跳跃与通关高潮。
 3. **注入空间探索语法 (三角法则与地标引力)**:
    - 在 3D 场景中利用三角形地形制造视线遮挡与登顶惊喜，规划大/中/小三级地标引力与 10~30 秒好奇心循环。
 4. **配置自适应难度分流 (Risk & Reward)**:
-   - 在平稳主干道旁设计悬崖边缘的“贪婪诱饵（大金币/隐藏宝箱）”。
+   - 在平稳主干道旁设计悬崖边缘的“贪婪诱饵（大金币/隐藏宝箱）”，兼顾休闲与硬核玩家。
 5. **输出产物**:
    - 输出完整的 [起承转合关卡策划表](references/templates-and-rubrics.md#模板-2起承转合4步关卡策划表-kishōtenketsu-level-design-sheet) 或 [空间探索布局卡](references/templates-and-rubrics.md#模板-3探索与三角法则空间布局卡-triangle--exploration-beat-card)。
 
@@ -103,13 +103,18 @@ graph TD
 2. **外科手术式改进方案**:
    - **【去文字化改造 (De-Textualize)】**：指出所有强制说明书弹窗，将其重构为《马力欧 1-1》式的场景直觉引导与金币抛物线。
    - **【冗余系统剪枝 (Pruning & Merging)】**：找出打乱心流的冗杂系统，将其功能合并入核心动作动词中。
-   - **【Game Feel 参数注入】**：给出具体数值建议（如：土狼时间 80ms、输入缓冲 100ms、下落重力 $1.8\times$、攻击命中顿挫卡肉 4 帧）。
+   - **【Game Feel 参数注入与代码导出】**：运行 `python scripts/game_feel_calculator.py --export-code [unity|godot|unreal]`，输出完整的 [手感工程配置表](references/templates-and-rubrics.md#模板-5手感动力学与微反馈工程配置卡-game-feel--kinematics-spec-sheet) 与开箱即用代码（土狼时间 83ms、输入缓冲 116ms、急刹滑行 0.48m、下落重力 $1.8\times$、攻击命中顿挫卡肉 3~8 帧、3D 攻击软吸附 60°）。
 
 ---
 
 ## 配套实用工具脚本 (Executable Tooling)
 
-- `scripts/game_feel_calculator.py`：跳跃动力学求解器、毫秒/帧数换算与 Unity/Godot 控制器代码生成器。
+- `scripts/game_feel_calculator.py`：
+  - 垂直与水平运动动力学求解器（起跳初速度、非对称上升/下落重力、水平奔跑加速度、急刹距离与时间、空中转向阻尼）；
+  - 毫秒/帧数换算器（土狼时间、输入缓冲、卡肉顿挫、定向震屏）；
+  - 终端 ASCII 跳跃曲线可视化；
+  - 跨引擎开箱即用代码生成（Unity C# / Godot 4 GDScript / Unreal Engine 5 C++ CMC）；
+  - 标准流水线 YAML 数据交换契约导出（`--export-payload`）。
 
 ---
 

@@ -17,7 +17,11 @@ sys.path.insert(0, os.path.join(BASE_DIR, "game-design-workshop", "scripts"))
 sys.path.insert(0, os.path.join(BASE_DIR, "level-design-craft", "scripts"))
 
 from lens_picker import find_lenses, format_markdown, format_yaml_payload, LENSES_DB, TAG_ALIASES
-from game_feel_calculator import solve_jump_kinematics, calculate_tolerances, generate_unity_csharp, generate_godot_gdscript
+from game_feel_calculator import (
+    solve_jump_kinematics, solve_horizontal_kinematics, calculate_tolerances,
+    render_ascii_jump_trajectory, generate_unity_csharp, generate_godot_gdscript,
+    generate_unreal_cpp, generate_yaml_payload
+)
 from prob_and_economy_sim import parse_single_roll, simulate_single_dice, simulate_versus_dice, simulate_economy
 from level_metrics_and_pacing import calculate_rld_metrics, analyze_pacing_curve
 
@@ -96,7 +100,7 @@ class TestArtOfGameDesignTooling(unittest.TestCase):
 
 
 class TestNintendoGameFeelTooling(unittest.TestCase):
-    """测试任天堂手感动力学计算器"""
+    """测试任天堂手感动力学计算器（垂直动力学、水平惯性急刹、多引擎代码与Payload生成）"""
 
     def test_jump_kinematics_math(self):
         height = 4.0
@@ -116,11 +120,31 @@ class TestNintendoGameFeelTooling(unittest.TestCase):
         self.assertLess(res["fall_time"], res["apex_time"])
 
     def test_jump_kinematics_invalid_input(self):
-        """验证非法输入抛出异常"""
+        """验证非法垂直输入抛出异常"""
         with self.assertRaises(ValueError):
             solve_jump_kinematics(-1.0, 0.4)
         with self.assertRaises(ValueError):
             solve_jump_kinematics(3.0, 0.0)
+
+    def test_horizontal_kinematics_math(self):
+        """测试水平奔跑、起步加速度与急刹滑行距离计算"""
+        speed = 8.0
+        acc_time = 0.2
+        skid_time = 0.1
+        air_ctrl = 0.7
+
+        h = solve_horizontal_kinematics(speed, acc_time, skid_time, air_ctrl)
+        self.assertAlmostEqual(h["acceleration"], 40.0, places=2) # 8 / 0.2 = 40
+        self.assertAlmostEqual(h["skid_deceleration"], 80.0, places=2) # 8 / 0.1 = 80
+        self.assertAlmostEqual(h["skid_distance"], 0.4, places=2) # 0.5 * 8 * 0.1 = 0.4
+        self.assertAlmostEqual(h["air_control"], 0.7, places=2)
+
+    def test_horizontal_kinematics_invalid_input(self):
+        """验证非法水平输入抛出异常"""
+        with self.assertRaises(ValueError):
+            solve_horizontal_kinematics(0.0, 0.1, 0.1)
+        with self.assertRaises(ValueError):
+            solve_horizontal_kinematics(8.0, -0.1, 0.1)
 
     def test_tolerances_multi_fps(self):
         """测试不同帧率下的容错换算"""
@@ -129,17 +153,48 @@ class TestNintendoGameFeelTooling(unittest.TestCase):
             self.assertEqual(tol["fps"], fps)
             self.assertGreater(tol["coyote_time_frames"], 0)
             self.assertGreater(tol["input_buffer_frames"], 0)
+            self.assertGreater(tol["corner_slip_pixels"], 0)
 
-    def test_code_generation(self):
-        res = solve_jump_kinematics(3.5, 0.38, 1.8)
+    def test_ascii_trajectory_render(self):
+        """测试 ASCII 跳跃轨迹渲染"""
+        k_vert = solve_jump_kinematics(3.5, 0.38, 1.8)
+        k_horiz = solve_horizontal_kinematics(8.0, 0.15, 0.12)
+        ascii_art = render_ascii_jump_trajectory(k_vert, k_horiz)
+        self.assertIn("高度 Y", ascii_art)
+        self.assertIn("t_apex", ascii_art)
+        self.assertIn("★", ascii_art)
+
+    def test_multi_engine_code_generation(self):
+        """测试 Unity / Godot / Unreal Engine 5 代码生成"""
+        k_vert = solve_jump_kinematics(3.5, 0.38, 1.8)
+        k_horiz = solve_horizontal_kinematics(8.0, 0.15, 0.12)
         tol = calculate_tolerances(60)
-        csharp = generate_unity_csharp(res, tol)
+
+        csharp = generate_unity_csharp(k_vert, k_horiz, tol)
         self.assertIn("MarioKinematicsController", csharp)
+        self.assertIn("skidDeceleration", csharp)
         self.assertIn("coyoteTime", csharp)
 
-        gdscript = generate_godot_gdscript(res, tol)
+        gdscript = generate_godot_gdscript(k_vert, k_horiz, tol)
         self.assertIn("CharacterBody2D", gdscript)
+        self.assertIn("skid_deceleration", gdscript)
         self.assertIn("coyote_time", gdscript)
+
+        unreal_cpp = generate_unreal_cpp(k_vert, k_horiz, tol)
+        self.assertIn("UCharacterMovementComponent", unreal_cpp)
+        self.assertIn("BrakingDecelerationWalking", unreal_cpp)
+        self.assertIn("JumpZVelocity", unreal_cpp)
+        self.assertIn("AirControl", unreal_cpp)
+
+    def test_yaml_payload_generation(self):
+        """测试标准流水线契约 Payload 生成"""
+        k_vert = solve_jump_kinematics(3.5, 0.38, 1.8)
+        k_horiz = solve_horizontal_kinematics(8.0, 0.15, 0.12)
+        tol = calculate_tolerances(60)
+        payload = generate_yaml_payload(k_vert, k_horiz, tol, "Test Verb")
+        self.assertIn("payload_type: ToyAndKinematics", payload)
+        self.assertIn("toy_verb: \"Test Verb\"", payload)
+        self.assertIn("skid_deceleration_mps2", payload)
 
 
 class TestGameDesignWorkshopTooling(unittest.TestCase):

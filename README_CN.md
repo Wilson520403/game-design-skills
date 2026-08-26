@@ -39,10 +39,23 @@ graph TD
 
 ---
 
-## 🛠️ 配套 Python 自动化计算工具箱
+## 🛠️ 统一中枢调度器与配套自动化工具箱
 
-每个技能均配备了纯 Python 标准库编写、开箱即用的量化工具：
+全套 Skill 配备了根目录统一执行中枢 **`game_design_suite.py`** 以及各子目录下纯 Python 标准库编写、开箱即用的量化工具：
 
+### 1. 统一中枢调度与 Unix 管道流转 (Master CLI & Piping)
+```bash
+# 统一运行跨技能全景流水线推演并生成 Markdown 报告
+python game_design_suite.py pipeline --concept "磁力钩爪废墟探险" --verb "磁力钩爪" --preset souls_arpg
+
+# 管道式数据流转：手感动力学计算 -> 直接输入关卡工坊求解安全跳跃平台间距
+python game_design_suite.py feel --height 3.5 --apex_time 0.38 --export-yaml | python game_design_suite.py metrics --from-payload -
+
+# 快速启动透镜病灶问诊向导
+python game_design_suite.py triage
+```
+
+### 2. 各专业子工具调用示例
 ```bash
 # 1. 透镜之书：按标签检索 113 透镜或随机抽卡
 python art-of-game-design/scripts/lens_picker.py --tag combat --export-md
@@ -56,14 +69,15 @@ python game-design-workshop/scripts/prob_and_economy_sim.py --dice "2d6+2 vs 1d1
 python game-design-workshop/scripts/prob_and_economy_sim.py --economy-sim --initial 100 --source 20 --growth 0.05 --sink 18
 
 # 4. 关卡工坊：3A 级理性关卡 (RLD) 度量衡推算与锯齿心流张力疲劳诊断
-python level-design-craft/scripts/level_metrics_and_pacing.py --player_height 1.8
+python level-design-craft/scripts/level_metrics_and_pacing.py --preset souls_arpg --jump_arc
 python level-design-craft/scripts/level_metrics_and_pacing.py --pacing_curve "25,60,85,20,65,95,30"
 ```
 
-### 🔬 运行自动化单元测试
+### 🔬 运行自动化单元测试套件 (42 个用例全部通过)
 ```bash
 python tests/test_skills_scripts.py
 ```
+
 
 ---
 

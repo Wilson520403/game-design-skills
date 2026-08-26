@@ -16,6 +16,8 @@ Usage:
 import argparse
 import json
 import math
+import os
+import re
 import sys
 from typing import List, Dict, Any, Optional
 
@@ -26,6 +28,92 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8")
     except Exception:
         pass
+
+
+def parse_payload_data(source: str) -> Dict[str, Any]:
+    """
+    零第三方依赖解析 YAML / JSON 格式的流水线标准契约 (Data Payload)
+    source 支持文件路径、stdin 标识符 '-' 或原始 YAML/JSON 字符串。
+    """
+    raw_text = source
+    if source == "-":
+        raw_text = sys.stdin.read()
+    elif os.path.isfile(source):
+        with open(source, "r", encoding="utf-8") as f:
+            raw_text = f.read()
+
+    raw_text = raw_text.strip()
+    if not raw_text:
+        return {}
+
+    # 1. 优先尝试标准 JSON 解析
+    try:
+        return json.loads(raw_text)
+    except Exception:
+        pass
+
+    # 2. 纯 Python 轻量结构化 YAML 解析器
+    result: Dict[str, Any] = {}
+    lines = raw_text.splitlines()
+
+    def parse_val(v_str: str) -> Any:
+        v = v_str.strip()
+        if (v.startswith('"') and v.endswith('"')) or (v.startswith("'") and v.endswith("'")):
+            return v[1:-1]
+        if v.lower() == "true":
+            return True
+        if v.lower() == "false":
+            return False
+        if v.lower() in ("null", "none", "~"):
+            return None
+        if v.startswith("[") and v.endswith("]"):
+            items = v[1:-1].split(",")
+            return [parse_val(it) for it in items if it.strip()]
+        try:
+            if "." in v or "e" in v.lower():
+                return float(v)
+            return int(v)
+        except ValueError:
+            return v
+
+    stack: List[tuple] = [(-1, result)]
+
+    for line in lines:
+        clean = line.rstrip()
+        if not clean or clean.strip().startswith("#"):
+            continue
+
+        indent = len(clean) - len(clean.lstrip())
+        stripped = clean.strip()
+
+        while len(stack) > 1 and indent <= stack[-1][0]:
+            stack.pop()
+
+        target = stack[-1][1]
+
+        if stripped.startswith("- "):
+            # 列表元素
+            item_str = stripped[2:].strip()
+            if isinstance(target, list):
+                target.append(parse_val(item_str))
+            continue
+
+        if ":" in stripped:
+            key_part, _, val_part = stripped.partition(":")
+            key = key_part.strip().strip('"').strip("'")
+            val_part = val_part.strip()
+
+            if not val_part:
+                sub: Dict[str, Any] = {}
+                if isinstance(target, dict):
+                    target[key] = sub
+                    stack.append((indent, sub))
+            else:
+                if isinstance(target, dict):
+                    target[key] = parse_val(val_part)
+
+    return result
+
 
 
 # ==============================================================================
@@ -488,7 +576,10 @@ def main():
     parser.add_argument("--preset", choices=list(PRESETS.keys()), help="选择预设游戏品类 (fps_3a, souls_arpg, metroidvania_2d, tactical_cqb)")
     parser.add_argument("--player_height", "-H", type=float, default=1.80, help="主角标准身高 (米，默认 1.8)")
     parser.add_argument("--pacing_curve", "-P", type=str, help="关卡各 Section 张力序列 (如 '25,60,85,20,65,95,30')")
-    
+
+    # 双向契约管道输入
+    parser.add_argument("--from-payload", "--from_payload", "-i", type=str, help="从文件路径、原始字符串或 stdin ('-') 载入上游标准契约 YAML/JSON 载荷")
+
     # 跳跃动力学
     parser.add_argument("--jump_arc", action="store_true", help="开启跳跃抛物线与平台间距解算")
     parser.add_argument("--jump_velocity", type=float, default=12.0, help="起跳初速度 v0 (m/s)")
@@ -501,12 +592,57 @@ def main():
     # 转角视距
     parser.add_argument("--reaction_check", action="store_true", help="检测转角盲区反应距离")
 
-    # 导出
-    parser.add_argument("--export_code", choices=["unity"], help="导出引擎白模代码 (unity)")
-    parser.add_argument("--export_yaml", action="store_true", help="导出流水线标准 YAML Payload")
-    parser.add_argument("--export_json", action="store_true", help="导出 JSON 数据")
+    # 导出 (支持中划线与下划线别名)
+    parser.add_argument("--export-code", "--export_code", choices=["unity", "none"], default="none", help="导出引擎白模代码 (unity)")
+    parser.add_argument("--export-yaml", "--export_yaml", action="store_true", help="导出流水线标准 YAML Payload")
+    parser.add_argument("--export-json", "--export_json", action="store_true", help="导出 JSON 数据")
 
     args = parser.parse_args()
+
+    # 处理双向管道输入
+    loaded_payload = None
+    if args.from_payload:
+        loaded_payload = parse_payload_data(args.from_payload)
+        if loaded_payload:
+            p_type = loaded_payload.get("payload_type", "Unknown")
+            print(f"📥 成功载入上游契约载荷 [{p_type}]")
+
+            # 提取动力学参数 (ToyAndKinematics 契约 2)
+            kp = loaded_payload.get("kinematics_parameters") or loaded_payload.get("jump_kinematics") or {}
+            vert = kp.get("vertical", {}) if isinstance(kp.get("vertical"), dict) else kp
+            horiz = kp.get("horizontal", {}) if isinstance(kp.get("horizontal"), dict) else kp
+
+            jump_h = vert.get("jump_height_m") or vert.get("jump_height") or kp.get("jump_height")
+            if jump_h is not None:
+                args.jump_height = float(jump_h)
+                args.jump_arc = True
+
+            apex_t = vert.get("time_to_apex_s") or vert.get("time_to_apex") or kp.get("time_to_apex")
+            if apex_t is not None:
+                args.time_to_apex = float(apex_t)
+                args.jump_arc = True
+
+            spd = horiz.get("max_speed_mps") or horiz.get("max_speed") or horiz.get("speed") or kp.get("speed")
+            if spd is not None:
+                args.speed = float(spd)
+
+            if "jump_velocity_mps" in vert or "jump_velocity" in vert or "jump_velocity" in kp:
+                args.jump_velocity = float(vert.get("jump_velocity_mps") or vert.get("jump_velocity") or kp.get("jump_velocity"))
+            if "gravity_up_mps2" in vert or "gravity_up" in vert or "gravity_up" in kp:
+                args.gravity_up = float(vert.get("gravity_up_mps2") or vert.get("gravity_up") or kp.get("gravity_up"))
+            if "gravity_down_mps2" in vert or "gravity_down" in vert or "gravity_down" in kp:
+                args.gravity_down = float(vert.get("gravity_down_mps2") or vert.get("gravity_down") or kp.get("gravity_down"))
+
+            # 提取度量衡标准
+            ms = loaded_payload.get("metrics_standards", {})
+            if "player_height" in ms:
+                args.player_height = float(ms["player_height"])
+
+            # 提取心流张力序列
+            if "sawtooth_pacing_sequence" in loaded_payload and not args.pacing_curve:
+                seq = loaded_payload["sawtooth_pacing_sequence"]
+                if isinstance(seq, list):
+                    args.pacing_curve = ",".join(str(x) for x in seq)
 
     # 1. 计算度量衡
     m = calculate_rld_metrics(args.player_height, args.preset)
@@ -605,3 +741,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

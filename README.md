@@ -39,10 +39,23 @@ graph TD
 
 ---
 
-## 🛠️ Integrated CLI Tooling Suite
+## 🛠️ Unified Central Orchestrator & CLI Tooling Suite
 
-All four skills are equipped with zero-external-dependency, production-ready Python tools:
+All four skills are equipped with a root-level master orchestrator **`game_design_suite.py`** and zero-external-dependency Python tools:
 
+### 1. Unified Master CLI & Unix Piping
+```bash
+# Run end-to-end multi-skill design pipeline & export Markdown report
+python game_design_suite.py pipeline --concept "Magnetic Hook Ruins" --verb "Magnetic Hook" --preset souls_arpg
+
+# Pipe Nintendo Kinematics directly into Level Metrics to calculate jump platform clearance
+python game_design_suite.py feel --height 3.5 --apex_time 0.38 --export-yaml | python game_design_suite.py metrics --from-payload -
+
+# Launch interactive diagnostic triage wizard
+python game_design_suite.py triage
+```
+
+### 2. Specialized Tool Modules
 ```bash
 # 1. Art of Game Design: Query 113 Lenses by tag or draw random inspiration cards
 python art-of-game-design/scripts/lens_picker.py --tag combat --export-md
@@ -56,14 +69,15 @@ python game-design-workshop/scripts/prob_and_economy_sim.py --dice "2d6+2 vs 1d1
 python game-design-workshop/scripts/prob_and_economy_sim.py --economy-sim --initial 100 --source 20 --growth 0.05 --sink 18
 
 # 4. Level Design Craft: Rational Level Design metrics calculator & Sawtooth pacing waveform auditor
-python level-design-craft/scripts/level_metrics_and_pacing.py --player_height 1.8
+python level-design-craft/scripts/level_metrics_and_pacing.py --preset souls_arpg --jump_arc
 python level-design-craft/scripts/level_metrics_and_pacing.py --pacing_curve "25,60,85,20,65,95,30"
 ```
 
-### 🔬 Run Automated Tests
+### 🔬 Run Automated Verification Suite (42 Unit Tests Passing)
 ```bash
 python tests/test_skills_scripts.py
 ```
+
 
 ---
 

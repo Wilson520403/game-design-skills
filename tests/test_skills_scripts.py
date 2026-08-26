@@ -9,8 +9,9 @@ import os
 import sys
 import unittest
 
-# 将脚本路径加入 sys.path
+# 将脚本路径与根目录加入 sys.path
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE_DIR)
 sys.path.insert(0, os.path.join(BASE_DIR, "art-of-game-design", "scripts"))
 sys.path.insert(0, os.path.join(BASE_DIR, "nintendo-game-design", "scripts"))
 sys.path.insert(0, os.path.join(BASE_DIR, "game-design-workshop", "scripts"))
@@ -19,21 +20,27 @@ sys.path.insert(0, os.path.join(BASE_DIR, "level-design-craft", "scripts"))
 from lens_picker import (
     find_lenses, format_markdown, format_yaml_payload, LENSES_DB, TAG_ALIASES,
     SYNERGY_BUNDLES, SYNERGY_GRAPH, find_bundle, find_related_lenses,
-    evaluate_balance_rubric, run_triage_wizard
+    evaluate_balance_rubric, run_triage_wizard, parse_payload_data as parse_lens_payload
 )
 from game_feel_calculator import (
     solve_jump_kinematics, solve_horizontal_kinematics, calculate_tolerances,
     render_ascii_jump_trajectory, generate_unity_csharp, generate_godot_gdscript,
-    generate_unreal_cpp, generate_yaml_payload
+    generate_unreal_cpp, generate_yaml_payload, parse_payload_data as parse_feel_payload
 )
 from prob_and_economy_sim import (
     parse_single_roll, simulate_single_dice, simulate_versus_dice, simulate_economy,
-    calculate_gini, simulate_multiplayer_economy, generate_pipeline_yaml_payload
+    calculate_gini, simulate_multiplayer_economy, generate_pipeline_yaml_payload,
+    parse_payload_data as parse_workshop_payload
 )
 from level_metrics_and_pacing import (
     calculate_rld_metrics, analyze_pacing_curve, solve_jump_arc_metrics,
     render_ascii_jump_arc, solve_reaction_distance, generate_unity_csharp_gizmo,
-    generate_pipeline_yaml_payload as generate_level_yaml_payload, PRESETS
+    generate_pipeline_yaml_payload as generate_level_yaml_payload, PRESETS,
+    parse_payload_data as parse_level_payload
+)
+from game_design_suite import (
+    validate_payload, run_full_pipeline, render_pipeline_markdown_report,
+    VALID_PAYLOAD_TYPES
 )
 
 
@@ -472,7 +479,7 @@ class TestLevelDesignCraftTooling(unittest.TestCase):
 
 
 class TestPipelinePayloadContracts(unittest.TestCase):
-    """测试流水线标准契约 (PIPELINE_ROUTING Data Payloads) 的字段规范"""
+    """测试流水线标准契约 (PIPELINE_ROUTING Data Payloads) 的字段规范与 Schema 校验"""
 
     def test_payload_types(self):
         payload_1 = {
@@ -482,6 +489,8 @@ class TestPipelinePayloadContracts(unittest.TestCase):
             "formal_elements": {"players": "single", "resources": ["hp"]}
         }
         self.assertEqual(payload_1["payload_type"], "ConceptAndFormalElements")
+        val_res1 = validate_payload(payload_1)
+        self.assertTrue(val_res1["valid"])
 
         payload_2 = {
             "payload_type": "ToyAndKinematics",
@@ -490,6 +499,8 @@ class TestPipelinePayloadContracts(unittest.TestCase):
             "kinematics_parameters": {"jump_height": 3.5}
         }
         self.assertEqual(payload_2["payload_type"], "ToyAndKinematics")
+        val_res2 = validate_payload(payload_2)
+        self.assertTrue(val_res2["valid"])
 
         payload_3 = {
             "payload_type": "SpatialTopologyAndEncounters",
@@ -498,7 +509,79 @@ class TestPipelinePayloadContracts(unittest.TestCase):
             "metrics_standards": {"player_height": 1.8}
         }
         self.assertEqual(payload_3["payload_type"], "SpatialTopologyAndEncounters")
+        val_res3 = validate_payload(payload_3)
+        self.assertTrue(val_res3["valid"])
+
+        payload_4 = {
+            "payload_type": "FullSystemAudit",
+            "version": "1.0",
+            "active_lenses": ["#1", "#8"],
+            "elemental_tetrad_balance": {"mechanics": "ok"}
+        }
+        val_res4 = validate_payload(payload_4)
+        self.assertTrue(val_res4["valid"])
+
+    def test_invalid_payload_validation(self):
+        # 缺失 payload_type
+        self.assertFalse(validate_payload({})["valid"])
+        # 非法 payload_type
+        self.assertFalse(validate_payload({"payload_type": "InvalidType"})["valid"])
+        # 缺失必填字段
+        self.assertFalse(validate_payload({"payload_type": "ToyAndKinematics"})["valid"])
+
+
+class TestGameDesignSuiteAndBidirectionalFlow(unittest.TestCase):
+    """测试根目录套件统一调度器 game_design_suite 与双向数据管道反序列化"""
+
+    def test_bidirectional_payload_parsing(self):
+        """测试从上游生成的 YAML 文本中反序列化并提取动力学参数"""
+        yaml_str = """
+payload_type: ToyAndKinematics
+version: "1.1"
+toy_verb: "磁力抓钩"
+kinematics_parameters:
+  horizontal:
+    max_speed_mps: 9.5
+  vertical:
+    jump_height_m: 4.2
+    time_to_apex_s: 0.35
+    fall_multiplier: 2.0
+"""
+        parsed = parse_level_payload(yaml_str)
+        self.assertEqual(parsed.get("payload_type"), "ToyAndKinematics")
+        self.assertEqual(parsed.get("toy_verb"), "磁力抓钩")
+        kp = parsed.get("kinematics_parameters", {})
+        vert = kp.get("vertical", {})
+        self.assertAlmostEqual(float(vert.get("jump_height_m")), 4.2)
+        self.assertAlmostEqual(float(vert.get("time_to_apex_s")), 0.35)
+
+    def test_run_full_pipeline_orchestration(self):
+        """测试端到端跨技能流水线推演引擎"""
+        res = run_full_pipeline(
+            concept="星际轨道跑酷",
+            verb="重力反转冲刺",
+            preset_name="fps_3a",
+            jump_height=4.0,
+            apex_time=0.40,
+            speed=9.0
+        )
+        self.assertEqual(res["concept"], "星际轨道跑酷")
+        self.assertEqual(res["toy_verb"], "重力反转冲刺")
+        self.assertIn("stage1_workshop", res)
+        self.assertIn("stage2_nintendo", res)
+        self.assertIn("stage3_level", res)
+        self.assertIn("stage4_schell", res)
+
+        # 检查 Markdown 报告格式化
+        report = render_pipeline_markdown_report(res)
+        self.assertIn("全景游戏设计工程报告: 《星际轨道跑酷》", report)
+        self.assertIn("重力反转冲刺", report)
+        self.assertIn("Contract 1", report)
+        self.assertIn("Contract 2", report)
+        self.assertIn("Contract 3", report)
+        self.assertIn("Contract 4", report)
 
 
 if __name__ == "__main__":
     unittest.main()
+

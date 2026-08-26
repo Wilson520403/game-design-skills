@@ -29,14 +29,55 @@ graph TD
 
 | User Task / Problem Symptom | Primary Entry Skill | Secondary / Downstream Skill | CLI Tool Support |
 | :--- | :--- | :--- | :--- |
-| **New game idea from scratch** | `game-design-workshop` | `nintendo-game-design` -> `level-design-craft` | `prob_and_economy_sim.py` |
-| **Mechanics feel floaty / clunky** | `nintendo-game-design` | `art-of-game-design` (Lens #44 Control) | `game_feel_calculator.py` |
-| **Combat arena boring / corridor-like**| `level-design-craft` | `art-of-game-design` (Lens #21 Space) | `level_metrics_and_pacing.py` |
-| **Player lost / confusing navigation** | `level-design-craft` | `nintendo-game-design` (Invisible Tutorials) | `level_metrics_and_pacing.py` |
-| **Runaway economy / Dominant strategy**| `art-of-game-design` | `game-design-workshop` (System Dynamics) | `lens_picker.py` & `prob_and_economy_sim.py` |
-| **Level pacing flat / fatigue** | `level-design-craft` | `art-of-game-design` (Lens #38 Pacing) | `level_metrics_and_pacing.py` |
+| **New game idea from scratch** | `game-design-workshop` | `nintendo-game-design` -> `level-design-craft` | `game_design_suite.py pipeline` |
+| **Mechanics feel floaty / clunky** | `nintendo-game-design` | `art-of-game-design` (Lens #44 Control) | `game_design_suite.py feel` |
+| **Combat arena boring / corridor-like**| `level-design-craft` | `art-of-game-design` (Lens #21 Space) | `game_design_suite.py metrics` |
+| **Player lost / confusing navigation** | `level-design-craft` | `nintendo-game-design` (Invisible Tutorials) | `game_design_suite.py metrics` |
+| **Runaway economy / Dominant strategy**| `art-of-game-design` | `game-design-workshop` (System Dynamics) | `game_design_suite.py economy` & `lens` |
+| **Level pacing flat / fatigue** | `level-design-craft` | `art-of-game-design` (Lens #38 Pacing) | `game_design_suite.py metrics` |
 
 ---
+
+## 🎯 Unified Architectural Standards
+
+### Standard 1: 3-Tier Invisible Guidance Architecture
+Avoid intrusive tutorial popups. When designing intuitive guidance, adhere to the three distinct layers:
+
+```mermaid
+graph TD
+    T3[🧠 Tier 3: Cognitive & Mental Model - Art of Game Design<br/>6 Indirect Controls / Psychological Projection / Intrinsic Motivation / Unconscious Choices] --> T2
+    T2[🏛️ Tier 2: Spatial Framing & Breadcrumbs - Level Design Craft<br/>Valve 3-Light Rule / Geometry Arrows / 3-Tier Landmarks / Teasing & Loopbacks] --> T1
+    T1[🎮 Tier 1: Action & Affordance - Nintendo Game Design<br/>Single Toy Verb Affordance / Mario 1-1 Safe Sandbox / Leading Coin Arcs / Grace Tolerances]
+```
+
+| Tier | Primary Skill | Core Focus | Classic Design Techniques |
+| :--- | :--- | :--- | :--- |
+| **Tier 1: Action & Affordance** | `nintendo-game-design` | Single mechanic / toy verb intuition | 《Mario 1-1》 safe sandbox fail-safe, leading coin arcs, visual attractors, edge corner slip |
+| **Tier 2: Spatial Framing & Breadcrumbs** | `level-design-craft` | World / arena navigation & sightlines | Valve Key/Lead Light rule, architectural framing, 3-tier landmarks, teasing & one-way shortcuts |
+| **Tier 3: Cognitive & Attention Control** | `art-of-game-design` | Mental model & macro player flow | 6 Indirect control methods (sightlines/lures/constraints), projection, intrinsic motivation |
+
+---
+
+### Standard 2: Macro Sawtooth Waveform + Micro Kishōtenketsu Hybrid Model
+Balance high-intensity combat pacing with crisp East-Asian 4-step mechanic progression:
+
+- **Macro Flow (`level-design-craft`)**: Overall level sequence follows the **Sawtooth Pacing Progression**. Never place $\ge 3$ consecutive high-tension combat arenas ($\ge 70$). Enforce 15~30s low-tension loot/narrative breathing rooms (Cool-down Valley, Tension $20\sim 35$) after major peaks. Place the ultimate climax in the final 40% of the level.
+- **Micro Beats (`nintendo-game-design`)**: Every local obstacle, new gadget introduction, or mini-puzzle follows **Kishōtenketsu (4-Step Progression)**:
+  1. **Ki (Introduction)**: Zero-risk safe learning sandbox;
+  2. **Shō (Development)**: Standard context combination;
+  3. **Ten (Twist)**: Variable disruption or reality warp;
+  4. **Ketsu (Conclusion)**: Master challenge test.
+
+---
+
+### Standard 3: AI Agent Progressive Disclosure Directive
+> ⚠️ **Context Budget Guardrail**: AI Agents MUST NOT dump all 20+ reference files into context at once!
+
+1. **Step 1 (Lightweight CLI Filtering)**: Run CLI scripts to retrieve 3~5 targeted lenses or metric presets (`game_design_suite.py lens --bundle combat_slump` or `metrics --preset souls_arpg`);
+2. **Step 2 (Targeted Deep-Dive)**: Selectively read only the matching lens IDs or metric chapters to protect token budget and maintain reasoning precision.
+
+---
+
 
 ## 📋 Standard Data Payload Contracts
 
@@ -120,23 +161,51 @@ surgical_fixes:
 
 ---
 
-## 🛠️ Integrated CLI Tooling Suite
+## 🛠️ Integrated CLI Tooling Suite & Central Orchestrator
 
-All skills are backed by zero-dependency Python tools located in their respective `scripts/` directories:
+The root directory provides a unified master CLI orchestrator: **`game_design_suite.py`**, enabling multi-tool dispatching and standard Unix pipe workflows:
 
-1. **`art-of-game-design/scripts/lens_picker.py`**:
-   - Query 113 lenses by tag (`--tag combat`), keyword (`--query curiosity`), random card draw (`--random 3`), or export Markdown rubric (`--export-md`).
-2. **`nintendo-game-design/scripts/game_feel_calculator.py`**:
-   - Mario kinematic solver (height/apex $\rightarrow$ $v_0, g_{up}, g_{down}$), frame-millisecond converter, and Unity C# / Godot GDScript exporter (`--export-code unity`).
-3. **`game-design-workshop/scripts/prob_and_economy_sim.py`**:
-   - Monte Carlo dice resolution (`--dice "2d6+2 vs 1d12"`) and multi-round virtual economy sources/sinks simulator (`--economy-sim`).
-4. **`level-design-craft/scripts/level_metrics_and_pacing.py`**:
-   - Multi-genre metrics presets (`--preset fps_3a / souls_arpg / metroidvania_2d / tactical_cqb`), jump arc & clearance envelope solver (`--jump_arc`), reaction sightline distance auditor (`--reaction_check`), sawtooth pacing wave fatigue auditor (`--pacing_curve`), and Unity C# Gizmo / Contract 3 YAML exporter (`--export_code unity --export_yaml`).
+### 1. Unified Master CLI & Unix Piping
+```bash
+# 1. Pipe kinematics directly from Nintendo Game Feel to Level Metrics
+python game_design_suite.py feel --height 3.5 --apex_time 0.38 --export-yaml | python game_design_suite.py metrics --from-payload -
+
+# 2. End-to-end full design pipeline generation (Markdown report)
+python game_design_suite.py pipeline --concept "Magnetic Hook Ruins" --verb "Magnetic Hook" --preset souls_arpg
+
+# 3. Validate contract payload schema
+python game_design_suite.py validate my_contract.yaml
+```
+
+### 2. Specialized Tool Modules
+1. **`art-of-game-design/scripts/lens_picker.py`**: 113 Lenses triage, 12-dimension balance radar evaluation, and Markdown audit card exporter.
+2. **`nintendo-game-design/scripts/game_feel_calculator.py`**: Mario kinematic solver, frame-millisecond converter, and Unity / Godot / Unreal code generator.
+3. **`game-design-workshop/scripts/prob_and_economy_sim.py`**: Monte Carlo dice simulator, sources/sinks virtual economy engine, and Gini coefficient monitor.
+4. **`level-design-craft/scripts/level_metrics_and_pacing.py`**: Multi-genre RLD metrics, jump arc solver, sawtooth pacing fatigue auditor, and Unity C# Gizmo generator.
+
+---
+
+## 🤖 Standard Multi-Agent Subagent Archetypes
+
+When spawning parallel subagents via `invoke_subagent`, use the following predefined System Prompt templates:
+
+### Archetype 1: `WorkshopArchitect` (Playcentric System Architect)
+> "You are a Playcentric Game System Architect based on Tracy Fullerton's Game Design Workshop. Your role is to formulate player experience goals, define the 8 formal elements and positive/negative feedback loops, scope minimal MVP paper prototypes, and output Contract 1."
+
+### Archetype 2: `NintendoToyTuner` (Nintendo Toy & Feel Tuner)
+> "You are a Lead Gameplay & Kinematics Designer grounded in Nintendo philosophy. Your role is to enforce 'Toy-First' & 'Multi-Solution' mechanics, extract single core verbs, calculate non-symmetric jump physics, Coyote Time, input buffers, and hitstop, formulate Kishōtenketsu tutorials, and output Contract 2."
+
+### Archetype 3: `LevelCraftsman` (Rational Level & Encounter Designer)
+> "You are an Industrial Level Design Master. Your role is to architect greybox blockouts based on RLD metrics, design wide-linear arenas and Swiss Cheese topologies, apply Tier 2 spatial guidance (Valve 3-Light rule & framing), orchestrate sawtooth combat wave pacing, and output Contract 3."
+
+### Archetype 4: `SchellAuditor` (Full-System Lens & Balance Auditor)
+> "You are a Full-System Design Auditor inspired by Jesse Schell. Your role is to deploy 113 Lenses synergy bundles, audit the 12-dimension balance radar, check ludonarrative harmony and holographic design consistency, generate surgical Keep/Cut/Tune recommendations, and output Contract 4."
 
 ---
 
 ## 🔬 Automated Verification
-Run the unified test suite to verify all tooling:
+Run the unified test suite verifying all 42 tooling algorithms, deserialization, and schema validation test cases:
 ```bash
 python tests/test_skills_scripts.py
 ```
+

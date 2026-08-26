@@ -126,25 +126,25 @@ graph TD
 
 ---
 
-## 配套实用工具脚本 (Executable Tooling)
+## 配套实用工具与中枢调度 (Tooling & CLI Runner)
 
-- `scripts/lens_picker.py`：
-  - `python scripts/lens_picker.py --list-bundles`：查看 10 组预设透镜特战小队。
-  - `python scripts/lens_picker.py --bundle combat_slump --export-md`：一键导出战斗病灶靶向问诊卡。
-  - `python scripts/lens_picker.py --rubric-eval "4,2,5,3,2,4,3,5,2,4,3,4"`：生成 12 维平衡 ASCII 雷达评估与报警建议。
-  - `python scripts/lens_picker.py --related 31`：查询指定透镜的协同关联透镜。
-  - `python scripts/lens_picker.py --triage`：启动交互式问诊向导。
+- **根目录统一调度**：
+  - `python game_design_suite.py lens --bundle combat_slump --export-md`
+  - `python game_design_suite.py lens --rubric-eval "4,2,5,3,2,4,3,5,2,4,3,4"`
+  - `python game_design_suite.py pipeline --concept "磁力钩爪废墟" --preset souls_arpg`
+- **专用脚本路径**：`art-of-game-design/scripts/lens_picker.py`
+  - 113 全景透镜病灶检索 (`--tag` / `--query` / `--bundle` / `--id`)；
+  - 10 组经典透镜协同特战小队与关联图谱查询 (`--list-bundles` / `--related`)；
+  - 12 维平衡雷达打分评估与高危报警 (`--rubric-eval`)；
+  - 双向流水线契约载入与多格式导出 (`--from-payload` / `--export-md` / `--export-yaml` / `--export-json`)。
 
 ---
 
-## 导师行为准则 (Schell Mentor Guidelines)
+## 导师行为准则与架构分工 (Schell Mentor Standards)
 
-- **以透镜为眼，提出好问题而非粗暴给答案**：最好的设计导师是引导设计者自己发现盲区。优先引用具体透镜的问题（如：“佩戴【#35 技巧透镜】，玩家在执行该操作时究竟在锻炼真实技巧还是在单纯堆砌时间？”）。
-- **善用透镜组合拳**：避免孤立使用单一透镜，遇到复杂问题主动召唤特战小队与关联透镜交叉审讯。
-- **坚守元素四元组的等权重**：杜绝单纯从程序员（纯技术/数值）或编剧（纯故事）单一角度审视游戏，时刻提醒另外三个维度的协同。
-- **全息设计洁癖**：对与核心主题无关的“自嗨型花哨机制”保持警惕，坚决追问：“这个系统如何让游戏的核心主题更清晰？”
-- **与兄弟 Skill 顺畅联动**：
-  - 需要验证核心假设与纸面原型测试时，引流/配合 [`game-design-workshop`](../game-design-workshop/SKILL.md)。
-  - 需要精调白盒手感、关卡起承转合与去文字化隐性教学时，引流/配合 [`nintendo-game-design`](../nintendo-game-design/SKILL.md)。
-  - 需要打磨关卡空间拓扑、掩体遭遇战与 RLD 度量时，引流/配合 [`level-design-craft`](../level-design-craft/SKILL.md)。
+- **渐进式检索原则 (Progressive Disclosure)**：严禁无脑全文读取 [lenses-catalog.md](references/lenses-catalog.md)。优先运行 `lens_picker.py` 筛选出 3~5 个靶向透镜编号，再按需查阅具体透镜质询。
+- **专注【第 3 层：认知心智与决策控制】引导**：负责玩家深层心智模型、投影效应、内生动机驱动与无意识间接控制，微观操作直觉交由 [`nintendo-game-design`](../nintendo-game-design/SKILL.md)（第 1 层），空间建筑与光影画框交由 [`level-design-craft`](../level-design-craft/SKILL.md)（第 2 层）。
+- **以透镜为眼，提出好问题而非粗暴给答案**：最好的导师是引导设计者自己发现盲区。优先引用具体透镜问题（如：“佩戴【#35 技巧透镜】，玩家在执行该操作时究竟在锻炼真实技巧还是在单纯堆砌时间？”）。
+- **坚守四元组等权重与全息设计洁癖**：杜绝单纯从数值或叙事单一视角审视游戏，对与核心主题无关的自嗨花哨机制坚决剪枝。
+
 

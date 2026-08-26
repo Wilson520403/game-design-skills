@@ -29,14 +29,55 @@ graph TD
 
 | 用户诉求 / 遇到的设计痛点 | 首选进入技能 (Entry Skill) | 下游联动技能 (Downstream Skill) | 配套 CLI 工具脚本 |
 | :--- | :--- | :--- | :--- |
-| **从 0 到 1 构想全新游戏** | `game-design-workshop` | `nintendo-game-design` $\rightarrow$ `level-design-craft` | `prob_and_economy_sim.py` |
-| **角色手感发飘/操作生硬/打击感差** | `nintendo-game-design` | `art-of-game-design` (【#44 控制感】) | `game_feel_calculator.py` |
-| **战斗区域单调/变成走廊打桩** | `level-design-craft` | `art-of-game-design` (【#21 空间】) | `level_metrics_and_pacing.py` |
-| **玩家疯狂迷路/需要弹窗说明书** | `level-design-craft` | `nintendo-game-design` (隐性教学) | `level_metrics_and_pacing.py` |
-| **数值崩坏/存在无脑最优解/经济暴走** | `art-of-game-design` | `game-design-workshop` (反馈回路) | `lens_picker.py` & `prob_and_economy_sim.py` |
-| **关卡节奏平淡/连打疲劳退游** | `level-design-craft` | `art-of-game-design` (【#38 节奏】) | `level_metrics_and_pacing.py` |
+| **从 0 到 1 构想全新游戏** | `game-design-workshop` | `nintendo-game-design` $\rightarrow$ `level-design-craft` | `game_design_suite.py pipeline` |
+| **角色手感发飘/操作生硬/打击感差** | `nintendo-game-design` | `art-of-game-design` (【#44 控制感】) | `game_design_suite.py feel` |
+| **战斗区域单调/变成走廊打桩** | `level-design-craft` | `art-of-game-design` (【#21 空间】) | `game_design_suite.py metrics` |
+| **玩家疯狂迷路/需要弹窗说明书** | `level-design-craft` | `nintendo-game-design` (隐性教学) | `game_design_suite.py metrics` |
+| **数值崩坏/存在无脑最优解/经济暴走** | `art-of-game-design` | `game-design-workshop` (反馈回路) | `game_design_suite.py economy` & `lens` |
+| **关卡节奏平淡/连打疲劳退游** | `level-design-craft` | `art-of-game-design` (【#38 节奏】) | `game_design_suite.py metrics` |
 
 ---
+
+## 🎯 核心设计架构三大统一规范 (Unified Architectural Standards)
+
+### 规范 1：隐性引导三层架构 (3-Tier Invisible Guidance Architecture)
+杜绝强制弹出操作说明书。多 Skill 在处理“如何让玩家无师自通”时严格遵循以下三层分工：
+
+```mermaid
+graph TD
+    T3[🧠 第 3 层: 认知心智与决策控制 - Art of Game Design<br/>间接控制 6 大手段 / 心理投影效应 / 内生动机驱动 / 注意力管理] --> T2
+    T2[🏛️ 第 2 层: 空间动线与环境画框 - Level Design Craft<br/>Valve 三灯原则 / 几何箭头构图 / 三级地标引力 / 可见不可达回环] --> T1
+    T1[🎮 第 1 层: 操作与动作 Affordance - Nintendo Game Design<br/>单个物理动词直觉 / 马力欧 1-1 安全沙盒试错 / 诱导性金币抛物线 / 隐性容错]
+```
+
+| 引导层次 | 主导 Skill | 核心关注点 | 经典设计手法 |
+| :--- | :--- | :--- | :--- |
+| **第 1 层：操作与动作 Affordance** | `nintendo-game-design` | 单个物理动作/道具操作教学 | 《马力欧 1-1》安全沙盒试错、诱导性金币抛物线、视线吸引子、防跌落边缘修正 |
+| **第 2 层：空间动线与环境画框** | `level-design-craft` | 场景宏观/微观导航与视线牵引 | Valve 三灯原则（Key/Lead Light）、几何构图画框（Framing）、三级地标引力体系、可见不可达（Teasing）与单向回环（Loopback） |
+| **第 3 层：认知心智与决策控制** | `art-of-game-design` | 玩家深层心理模型与全局心流 | 间接控制 6 大手段（视线/诱饵/受限/隐性引导）、注意力投影效应、内生动机驱动与无意识选择设计 |
+
+---
+
+### 规范 2：关卡心流宏微观复合模型 (Sawtooth Waveform + Kishōtenketsu Hybrid)
+关卡设计兼顾欧美 3A 遭遇战张力波形与日系机制递进节拍：
+
+- **宏观心流 (Macro Flow - `level-design-craft`)**: 全关卡编排遵循 **Sawtooth Pacing 锯齿波模型**。严禁连续 3 个高张力战斗区域（$\ge 70$），每次大遭遇战波峰后必须强制插入 15~30 秒低压搜刮/叙事呼吸区（Cool-down Valley，张力降至 $20\sim 35$），高潮严格置于后 40% 关底。
+- **微观节拍 (Micro Beats - `nintendo-game-design`)**: 每个具体机关、玩法引入或微型解谜段落，内部严格遵循 **起承转合 4 步法 (Kishōtenketsu)**：
+  1. **起 (Introduction)**: 零风险安全学习环境；
+  2. **承 (Development)**: 常规场景组合熟练；
+  3. **转 (Twist)**: 引入干扰变量或惊奇现实扭曲；
+  4. **合 (Conclusion)**: 大师级终极检验。
+
+---
+
+### 规范 3：AI Agent 渐进式检索规范 (Progressive Disclosure Directive)
+> ⚠️ **Token 预算防爆炸红线**：严禁 Agent 在未明确具体病灶时一次性全文读取全部 20+ 篇 Reference 手册！
+
+1. **第一步（工具轻量筛选）**：优先运行 CLI 脚本进行 3~5 项精准过滤（如 `game_design_suite.py lens --bundle combat_slump` 或 `metrics --preset souls_arpg`）；
+2. **第二步（按需定向穿透）**：仅读取被筛选出的具体透镜编号或度量衡小节，最大限度节约 Token 并提升推理专注度。
+
+---
+
 
 ## 📋 标准数据交换契约 (Standard Data Payload Contracts)
 
@@ -120,23 +161,51 @@ surgical_fixes:
 
 ---
 
-## 🛠️ 配套 Python 自动化工具箱
+## 🛠️ 配套统一中枢调度器与自动化工具箱 (Tooling & CLI Runner)
 
-全套 Skill 均配备了零第三方依赖的 Python 计算与推演工具：
+根目录下提供统一中枢执行入口 **`game_design_suite.py`**，统一代理 4 大技能并支持标准的 Unix 管道数据交换：
 
-1. **`art-of-game-design/scripts/lens_picker.py`**：
-   - 113 透镜病灶靶向检索（`--tag combat`）、关键词模糊查找（`--query 好奇`）、随机抽卡（`--random 3`）及 Markdown 诊断卡导出（`--export-md`）。
-2. **`nintendo-game-design/scripts/game_feel_calculator.py`**：
-   - 马力欧跳跃非对称重力动力学反解器（输入高度/时间 $\rightarrow$ 初速度/上升重力/下落重力）、毫秒/帧数换算与 Unity C# / Godot GDScript 物理代码生成器（`--export-code unity`）。
-3. **`game-design-workshop/scripts/prob_and_economy_sim.py`**：
-   - 蒙特卡洛掷骰期望模拟（`--dice "2d6+2 vs 1d12"`）与虚拟经济水龙头/沉没口多回合推演与通胀/死锁检测（`--economy-sim`）。
-4. **`level-design-craft/scripts/level_metrics_and_pacing.py`**：
-   - 多品类度量衡预设（`--preset fps_3a / souls_arpg / metroidvania_2d / tactical_cqb`）、跳跃抛物线轨迹与安全平台间距求解（`--jump_arc`）、转角盲区反应视距检测（`--reaction_check`）、遭遇战锯齿心流波形图与疲劳预警（`--pacing_curve`），以及 Unity C# Gizmo / 契约 YAML 导出（`--export_code unity --export_yaml`）。
+### 1. 统一 CLI 子命令与管道流转示例
+```bash
+# 1. 运行手感计算并直接通过管道流转至关卡工坊推算安全跳跃间距
+python game_design_suite.py feel --height 3.5 --apex_time 0.38 --export-yaml | python game_design_suite.py metrics --from-payload -
+
+# 2. 一键运行端到端跨技能全景流水线推演并生成 Markdown 报告
+python game_design_suite.py pipeline --concept "磁力钩爪废墟探险" --verb "磁力钩爪" --preset souls_arpg
+
+# 3. 校验契约文件合法性
+python game_design_suite.py validate my_contract.yaml
+```
+
+### 2. 四大专业子工具脚本
+1. **`art-of-game-design/scripts/lens_picker.py`**：113 透镜病灶检索、12 维平衡雷达评估与靶向问诊卡导出。
+2. **`nintendo-game-design/scripts/game_feel_calculator.py`**：马力欧跳跃非对称重力动力学反解器、毫秒/帧数换算与 Unity/Godot/Unreal 代码生成。
+3. **`game-design-workshop/scripts/prob_and_economy_sim.py`**：蒙特卡洛掷骰期望模拟、虚拟经济水龙头/沉没口推演与基尼系数监测。
+4. **`level-design-craft/scripts/level_metrics_and_pacing.py`**：多品类 RLD 度量衡、跳跃抛物线轨迹求解、遭遇战锯齿心流波形图与 Unity Gizmo 生成。
+
+---
+
+## 🤖 标准多 AI Agent 角色预设卡 (Subagent Archetype Prompts)
+
+当使用 `invoke_subagent` 派生子 Agent 并行协作时，可直接使用以下角色 System Prompt 模板：
+
+### 角色 1：`WorkshopArchitect` (梦工厂系统架构师)
+> "你是《游戏设计梦工厂》以玩为中心的系统架构师。你的职责是从用户原始概念出发，提炼 High Concept 与核心玩家体验目标，严密定义 8 大形式元素与正负反馈回路，裁剪极简 MVP 纸面原型验证方案并输出 Contract 1。"
+
+### 角色 2：`NintendoToyTuner` (任天堂手感与玩法调校师)
+> "你是任天堂首席手感与玩法导师。你的职责是坚持'玩具感先行'与'复合解题'，提炼单一核心物理动词，计算垂直/水平动力学与非对称重力参数（土狼时间/输入缓冲/卡肉顿挫），设计微观起承转合 4 步教学并输出 Contract 2。"
+
+### 角色 3：`LevelCraftsman` (理性关卡与遭遇战设计师)
+> "你是工业级关卡架构大师。你的职责是基于角色 RLD 度量衡规划白模与跳跃间距，构建宽线性与瑞士奶酪空间拓扑，利用三灯原则与构图画框实现第 2 层空间隐性引导，编排锯齿波遭遇战心流并输出 Contract 3。"
+
+### 角色 4：`SchellAuditor` (透镜之书全景质询与平衡官)
+> "你是 Jesse Schell 风格的深度质询导师。你的职责是佩戴 113 全景透镜特战小队穿透设计盲区，扫描 12 维游戏平衡雷达与经济通胀，排查玩法叙事协同与全息设计一致性，提供外科手术式 Keep/Cut/Tune 改进清单并输出 Contract 4。"
 
 ---
 
 ## 🔬 自动化测试运行
-运行全套自动化测试套件：
+运行全套自动化测试套件（覆盖 42 个工具算法、数据反序列化与契约校验用例）：
 ```bash
 python tests/test_skills_scripts.py
 ```
+

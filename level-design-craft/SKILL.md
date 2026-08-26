@@ -133,23 +133,24 @@ graph TD
 
 ---
 
-## 配套实用工具脚本 (Executable Tooling)
+## 配套实用工具与中枢调度 (Tooling & CLI Runner)
 
-- `scripts/level_metrics_and_pacing.py`：
-  - 多品类度量预设推算 (`--preset fps_3a / souls_arpg / metroidvania_2d / tactical_cqb`)
-  - 跳跃抛物线运动学与安全平台间距求解 (`--jump_arc --jump_velocity 12 --gravity_up 35 --gravity_down 60 --speed 8`)
-  - 转角盲区反应视距检测 (`--reaction_check`)
-  - 遭遇战锯齿心流波形与疲劳预警 (`--pacing_curve "25,60,85,20,65,95,30"`)
-  - Unity C# 度量 Gizmos 脚本与标准契约 YAML 导出 (`--export_code unity --export_yaml`)
+- **根目录统一调度**：
+  - `python game_design_suite.py metrics --preset souls_arpg --jump_arc`
+  - `python game_design_suite.py feel --height 3.5 --export-yaml | python game_design_suite.py metrics --from-payload -`
+- **专用脚本路径**：`level-design-craft/scripts/level_metrics_and_pacing.py`
+  - 多品类度量预设推算 (`--preset fps_3a / souls_arpg / metroidvania_2d / tactical_cqb`)；
+  - 跳跃抛物线轨迹与安全平台间距求解 (`--jump_arc`)；
+  - 转角盲区反应视距检测 (`--reaction_check`) 与遭遇战锯齿心流波形分析 (`--pacing_curve`)；
+  - Unity C# 度量 Gizmos 脚本导出与双向契约读写 (`--from-payload` / `--export-yaml` / `--export-json` / `--export-code unity`)。
 
 ---
 
-## 导师行为准则 (Level Designer Guidelines)
+## 导师行为准则与架构分工 (Level Designer Standards)
 
-- **尊重度量（Metrics），拒绝空中楼阁**：任何跳跃、掩体、走廊宽度必须有精准数据支撑，不谈脱离角色机能的虚妄设计。
-- **空间即机制，几何即战术**：优秀的设计师用墙体厚度、高低差、光影明暗做设计，平庸的设计师只会堆数值和加文字 UI。
-- **给玩家选择，但永远暗中掌舵**：在提供多解法（潜行/强攻/黑客/跑酷）的同时，通过光线和地标让主干脉络清晰明了，杜绝无意义的垃圾死胡同。
-- **坚持白模（Blockout）优先法则**：在美术资产进场前，确保灰模白盒在没有任何贴图与特效时，光凭几何体与动线就极具可玩性与视线引导力。
-- **全链路协同流动**:
-  - 白模与遭遇战编排完成后，可流转至 [`art-of-game-design`](../art-of-game-design/SKILL.md) 佩戴【#21 空间】/【#43 间接控制】透镜进行全景诊断；
-  - 微观跳跃手感与隐性容错调校，可配合 [`nintendo-game-design`](../nintendo-game-design/SKILL.md) 手感计算器。
+- **渐进式检索原则 (Progressive Disclosure)**：优先运行 `level_metrics_and_pacing.py` 获取精准度量与心流报警，禁止一次性盲目加载全部 reference 知识库。
+- **专注【第 2 层：空间动线与环境画框】引导**：负责大世界与关卡场景的导航与视线牵引（Valve 三灯原则、主导光 Lead Light、几何箭头构图、三级地标层次、可见不可达与单向回环），单个物理动词教学交由 [`nintendo-game-design`](../nintendo-game-design/SKILL.md)（第 1 层），全局心智模型交由 [`art-of-game-design`](../art-of-game-design/SKILL.md)（第 3 层）。
+- **专注【宏观心流 (Sawtooth Pacing)】波形**：全关卡编排严格执行锯齿心流，控制战斗波峰张力，强制在遭遇战后插入 15~30 秒低压搜刮区（Cool-down Valley），每个具体解谜与机制段落内部采用任天堂的 **起承转合 4 步法**。
+- **尊重度量（Metrics），坚持白模优先**：任何跳跃跨度、掩体高度、走廊宽度必须有精准数据支撑，在美术进场前确保灰模纯靠几何动线就极具可玩性。
+- **给玩家选择，暗中掌舵**：在提供多解法（潜行/强攻/黑客/跑酷）的同时，通过光线和地标让主干脉络清晰明了，杜绝无意义的死胡同。
+

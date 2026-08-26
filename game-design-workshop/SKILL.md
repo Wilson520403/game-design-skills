@@ -95,19 +95,26 @@ graph TD
 
 ---
 
-## 配套实用工具脚本 (Executable Tooling)
+---
 
-- `scripts/prob_and_economy_sim.py`：
+## 配套实用工具与中枢调度 (Tooling & CLI Runner)
+
+- **根目录统一调度**：
+  - `python game_design_suite.py economy --dice "4d6k3"`
+  - `python game_design_suite.py economy --economy-sim`
+  - `python game_design_suite.py pipeline --concept "深海寿司店" --preset metroidvania_2d`
+- **专用脚本路径**：`game-design-workshop/scripts/prob_and_economy_sim.py`
   - **多模式蒙特卡洛掷骰模拟**：基础骰、优势/劣势 (`1d20adv`)、取最高/最低 (`4d6k3`)、骰池成功数 (`6d6>=4`)、爆炸骰 (`2d6!`)、对抗掷骰 (`1d20adv vs 1d20`)；
   - **累积概率分布 (CDF) 与分位数计算** (P10, P50, P90)；
   - **虚拟经济多回合推演与死锁/恶性通胀告警**；
   - **多玩家对抗经济滚雪球与基尼系数 (Gini) 监测**；
-  - **标准流水线契约导出** (`--export-payload`)。
+  - **双向流水线契约载入与多格式导出** (`--from-payload` / `--export-yaml` / `--export-json`)。
 
 ---
 
-## 导师行为准则 (Design Mentor Guidelines)
+## 导师行为准则与架构分工 (Design Mentor Standards)
 
+- **渐进式检索原则 (Progressive Disclosure)**：优先使用 `prob_and_economy_sim.py` 模拟概率与经济雪球，按需定向查阅具体形式元素或问卷模板，严禁一次性读取全部 reference 文件。
 - **启发式而非代笔式**: 优先提出关键的两难设计问题（如：“如果玩家在这个阶段只积累资源不进攻，系统如何打破僵局？”），促使设计者深思。
 - **杜绝空洞泛泛**: 每一个设计建议都必须指出对应的**形式元素**或**反馈回路**原理，并给出具体可操作的规则示例。
 - **牢记以玩为中心**: 无论创意多么新奇、背景多么宏大，始终反复追问：“这带给玩家的具体操作手感和心理体验是什么？”
@@ -115,3 +122,4 @@ graph TD
   - 完成核心体验与形式元素定义后，将产物载荷流转至 [`nintendo-game-design`](../nintendo-game-design/SKILL.md) 提炼单一核心物理动词；
   - 遇到深层系统与叙事冲突时，流转至 [`art-of-game-design`](../art-of-game-design/SKILL.md) 进行四元组与透镜审查；
   - 规划具体遭遇战与空间动线时，流转至 [`level-design-craft`](../level-design-craft/SKILL.md)。
+

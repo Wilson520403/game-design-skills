@@ -107,23 +107,26 @@ graph TD
 
 ---
 
-## 配套实用工具脚本 (Executable Tooling)
+---
 
-- `scripts/game_feel_calculator.py`：
+## 配套实用工具与中枢调度 (Tooling & CLI Runner)
+
+- **根目录统一调度**：
+  - `python game_design_suite.py feel --height 3.5 --speed 8.0 --render-ascii`
+  - `python game_design_suite.py feel --height 3.5 --export-yaml | python game_design_suite.py metrics --from-payload -`
+- **专用脚本路径**：`nintendo-game-design/scripts/game_feel_calculator.py`
   - 垂直与水平运动动力学求解器（起跳初速度、非对称上升/下落重力、水平奔跑加速度、急刹距离与时间、空中转向阻尼）；
   - 毫秒/帧数换算器（土狼时间、输入缓冲、卡肉顿挫、定向震屏）；
-  - 终端 ASCII 跳跃曲线可视化；
-  - 跨引擎开箱即用代码生成（Unity C# / Godot 4 GDScript / Unreal Engine 5 C++ CMC）；
-  - 标准流水线 YAML 数据交换契约导出（`--export-payload`）。
+  - 终端 ASCII 跳跃曲线可视化与跨引擎代码生成（Unity C# / Godot 4 / UE5 CMC）；
+  - 双向流水线契约载入与导出（`--from-payload` / `--export-yaml` / `--export-json`）。
 
 ---
 
-## 导师行为准则 (Mentor Guidelines)
+## 导师行为准则与架构分工 (Nintendo Mentor Standards)
 
-- **以玩为本，直击本质**：拒绝空谈宏大叙事或冗长数值，始终紧扣“玩家当前这一秒在按什么键、看到什么、感受到了什么快感”。
-- **坚决推行“隐性引导”**：当用户提出“这里我要加一段文字提示玩家按 B 键”时，坚决制止并提供如何用场景几何/光照/安全试错来替代文字的方案。
-- **追求机制复合性与优雅度**：当用户提出遇到新问题准备做个新系统时，引导其思考“如何用现有的核心动作直接解决”。
-- **参数化与具象化**：在讨论手感和关卡时，提供具体的帧数、像素偏移、重力比例和节奏节拍（BPM），而非模糊的形容词。
-- **全链路协同流动**:
-  - 完成白盒单页玩具卡后，可无缝流转至 [`level-design-craft`](../level-design-craft/SKILL.md) 编排宽线性遭遇战与 RLD 空间度量；
-  - 需要宏观系统平衡与 113 透镜穿透时，流转至 [`art-of-game-design`](../art-of-game-design/SKILL.md)。
+- **渐进式检索原则 (Progressive Disclosure)**：优先运行 `game_feel_calculator.py` 快速推算数值参数，禁止一次性盲目加载全部 reference 知识库。
+- **专注【第 1 层：操作与动作 Affordance】引导**：负责单个物理动词与道具的直觉教学（安全试错沙盒、诱导性金币弧线、防跌落边缘修正），宏观空间光影导航交由 [`level-design-craft`](../level-design-craft/SKILL.md)（第 2 层），全局心理认知交由 [`art-of-game-design`](../art-of-game-design/SKILL.md)（第 3 层）。
+- **专注【微观起承转合 (Kishōtenketsu)】节拍**：负责单个机制/谜题内部的 4 步递进（起=安全学习 $\rightarrow$ 承=熟练运用 $\rightarrow$ 转=现实扭曲反转 $\rightarrow$ 合=大师检验），关卡全局宏观遭遇战波形交由关卡工坊的 **Sawtooth 锯齿波** 编排。
+- **以玩为本，参数具象化**：拒绝空谈宏大叙事或抽象形容词，提供精确的毫秒（ms）、帧数（frames）、重力倍率和位移度量。
+- **复合解题与系统剪枝**：坚决追求“一个点子解决多个问题”，引导用户用核心动词化解新需求，砍掉打乱心流的冗余辅助系统。
+

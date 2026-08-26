@@ -22,7 +22,9 @@ Usage:
 """
 
 import argparse
+import json
 import math
+import os
 import random
 import re
 import sys
@@ -35,6 +37,89 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8")
     except Exception:
         pass
+
+
+def parse_payload_data(source: str) -> Dict[str, Any]:
+    """
+    零第三方依赖解析 YAML / JSON 格式的流水线标准契约 (Data Payload)
+    source 支持文件路径、stdin 标识符 '-' 或原始 YAML/JSON 字符串。
+    """
+    raw_text = source
+    if source == "-":
+        raw_text = sys.stdin.read()
+    elif os.path.isfile(source):
+        with open(source, "r", encoding="utf-8") as f:
+            raw_text = f.read()
+
+    raw_text = raw_text.strip()
+    if not raw_text:
+        return {}
+
+    try:
+        return json.loads(raw_text)
+    except Exception:
+        pass
+
+    result: Dict[str, Any] = {}
+    lines = raw_text.splitlines()
+
+    def parse_val(v_str: str) -> Any:
+        v = v_str.strip()
+        if (v.startswith('"') and v.endswith('"')) or (v.startswith("'") and v.endswith("'")):
+            return v[1:-1]
+        if v.lower() == "true":
+            return True
+        if v.lower() == "false":
+            return False
+        if v.lower() in ("null", "none", "~"):
+            return None
+        if v.startswith("[") and v.endswith("]"):
+            items = v[1:-1].split(",")
+            return [parse_val(it) for it in items if it.strip()]
+        try:
+            if "." in v or "e" in v.lower():
+                return float(v)
+            return int(v)
+        except ValueError:
+            return v
+
+    stack: List[tuple] = [(-1, result)]
+
+    for line in lines:
+        clean = line.rstrip()
+        if not clean or clean.strip().startswith("#"):
+            continue
+
+        indent = len(clean) - len(clean.lstrip())
+        stripped = clean.strip()
+
+        while len(stack) > 1 and indent <= stack[-1][0]:
+            stack.pop()
+
+        target = stack[-1][1]
+
+        if stripped.startswith("- "):
+            item_str = stripped[2:].strip()
+            if isinstance(target, list):
+                target.append(parse_val(item_str))
+            continue
+
+        if ":" in stripped:
+            key_part, _, val_part = stripped.partition(":")
+            key = key_part.strip().strip('"').strip("'")
+            val_part = val_part.strip()
+
+            if not val_part:
+                sub: Dict[str, Any] = {}
+                if isinstance(target, dict):
+                    target[key] = sub
+                    stack.append((indent, sub))
+            else:
+                if isinstance(target, dict):
+                    target[key] = parse_val(val_part)
+
+    return result
+
 
 
 def parse_single_roll(expr: str) -> Dict[str, Any]:
@@ -470,9 +555,13 @@ def main():
         help="蒙特卡洛模拟次数 (默认 10000)",
     )
 
+    # 双向契约管道输入
+    parser.add_argument("--from-payload", "--from_payload", "-i", type=str, help="从文件路径、原始字符串或 stdin ('-') 载入上游标准契约 YAML/JSON 载荷")
+
     parser.add_argument("--economy-sim", action="store_true", help="运行单实体虚拟经济推演")
     parser.add_argument("--economy-multiplayer", action="store_true", help="运行多玩家经济对抗与基尼系数监测")
-    parser.add_argument("--export-payload", action="store_true", help="导出标准流水线 YAML 契约载荷")
+    parser.add_argument("--export-payload", "--export-yaml", "--export_yaml", action="store_true", help="导出标准流水线 YAML 契约载荷")
+    parser.add_argument("--export-json", "--export_json", action="store_true", help="导出 JSON 结构化数据")
 
     parser.add_argument("--initial", type=float, default=100.0, help="经济初始资金 (默认 100)")
     parser.add_argument("--source", type=float, default=20.0, help="每回合基础产出 Source (默认 20)")
@@ -482,6 +571,22 @@ def main():
     parser.add_argument("--rounds", type=int, default=25, help="推演回合数 (默认 25)")
 
     args = parser.parse_args()
+
+    # 处理双向管道输入
+    if args.from_payload:
+        loaded = parse_payload_data(args.from_payload)
+        if loaded:
+            p_type = loaded.get("payload_type", "Unknown")
+            print(f"📥 成功载入上游契约载荷 [{p_type}]")
+            # 若包含 formal_elements / economy 参数，自动提取
+            fe = loaded.get("formal_elements", {})
+            if "initial_wealth" in fe:
+                args.initial = float(fe["initial_wealth"])
+            if "source_rate" in fe:
+                args.source = float(fe["source_rate"])
+            if "sink_rate" in fe:
+                args.sink = float(fe["sink_rate"])
+            args.economy_sim = True
 
     if args.export_payload:
         print("=" * 70)
@@ -502,6 +607,10 @@ def main():
             {"name": "受挫落后方 C", "initial": 70.0, "source": 15.0, "growth": 0.00, "sink": 14.0},
         ]
         res = simulate_multiplayer_economy(players, args.rounds)
+        if args.export_json:
+            print(json.dumps(res, indent=2, ensure_ascii=False))
+            return
+
         print(f"📊 推演回合数: {res['rounds']} | 参战方: {', '.join(res['players'])}")
         print("-" * 70)
         for p_name, w in res["final_wealths"].items():
@@ -526,6 +635,10 @@ def main():
             f"基础消耗: -{args.sink:.1f}/轮 | 正反馈系数: {args.growth * 100:.1f}% | 阶梯递增税: {args.dynamic_sink * 100:.1f}%"
         )
         history = simulate_economy(args.initial, args.source, args.growth, args.sink, args.rounds, args.dynamic_sink)
+
+        if args.export_json:
+            print(json.dumps({"history": history}, indent=2, ensure_ascii=False))
+            return
 
         ends = [h["end"] for h in history]
         print("-" * 70)
@@ -552,6 +665,9 @@ def main():
                 print("❌ 对抗掷骰格式错误。有效示例: '2d6 vs 1d10', '1d20adv vs 1d20'")
                 sys.exit(1)
             res = simulate_versus_dice(parts[0], parts[1], args.trials)
+            if args.export_json:
+                print(json.dumps(res, indent=2, ensure_ascii=False))
+                return
             print("=" * 70)
             print(f"⚔️ 蒙特卡洛对抗掷骰模拟: [{res['expr_a']}] VS [{res['expr_b']}] ({res['trials']:,} 次试验)")
             print("=" * 70)
@@ -562,6 +678,9 @@ def main():
             print("=" * 70)
         else:
             res = simulate_single_dice(expr, args.trials)
+            if args.export_json:
+                print(json.dumps(res, indent=2, ensure_ascii=False))
+                return
             print("=" * 70)
             print(f"🎲 蒙特卡洛单边掷骰模拟: [{res['expr']}] ({res['trials']:,} 次试验)")
             print("=" * 70)
@@ -579,3 +698,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

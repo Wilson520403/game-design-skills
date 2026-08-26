@@ -13,8 +13,11 @@ Usage:
 """
 
 import argparse
+import json
 import math
+import os
 import sys
+from typing import Dict, Any, List, Optional
 
 # 确保在 Windows 控制台下正确输出 UTF-8
 if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
@@ -23,6 +26,89 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8")
     except Exception:
         pass
+
+
+def parse_payload_data(source: str) -> Dict[str, Any]:
+    """
+    零第三方依赖解析 YAML / JSON 格式的流水线标准契约 (Data Payload)
+    source 支持文件路径、stdin 标识符 '-' 或原始 YAML/JSON 字符串。
+    """
+    raw_text = source
+    if source == "-":
+        raw_text = sys.stdin.read()
+    elif os.path.isfile(source):
+        with open(source, "r", encoding="utf-8") as f:
+            raw_text = f.read()
+
+    raw_text = raw_text.strip()
+    if not raw_text:
+        return {}
+
+    try:
+        return json.loads(raw_text)
+    except Exception:
+        pass
+
+    result: Dict[str, Any] = {}
+    lines = raw_text.splitlines()
+
+    def parse_val(v_str: str) -> Any:
+        v = v_str.strip()
+        if (v.startswith('"') and v.endswith('"')) or (v.startswith("'") and v.endswith("'")):
+            return v[1:-1]
+        if v.lower() == "true":
+            return True
+        if v.lower() == "false":
+            return False
+        if v.lower() in ("null", "none", "~"):
+            return None
+        if v.startswith("[") and v.endswith("]"):
+            items = v[1:-1].split(",")
+            return [parse_val(it) for it in items if it.strip()]
+        try:
+            if "." in v or "e" in v.lower():
+                return float(v)
+            return int(v)
+        except ValueError:
+            return v
+
+    stack: List[tuple] = [(-1, result)]
+
+    for line in lines:
+        clean = line.rstrip()
+        if not clean or clean.strip().startswith("#"):
+            continue
+
+        indent = len(clean) - len(clean.lstrip())
+        stripped = clean.strip()
+
+        while len(stack) > 1 and indent <= stack[-1][0]:
+            stack.pop()
+
+        target = stack[-1][1]
+
+        if stripped.startswith("- "):
+            item_str = stripped[2:].strip()
+            if isinstance(target, list):
+                target.append(parse_val(item_str))
+            continue
+
+        if ":" in stripped:
+            key_part, _, val_part = stripped.partition(":")
+            key = key_part.strip().strip('"').strip("'")
+            val_part = val_part.strip()
+
+            if not val_part:
+                sub: Dict[str, Any] = {}
+                if isinstance(target, dict):
+                    target[key] = sub
+                    stack.append((indent, sub))
+            else:
+                if isinstance(target, dict):
+                    target[key] = parse_val(val_part)
+
+    return result
+
 
 
 def solve_jump_kinematics(height: float, apex_time: float, fall_multiplier: float = 1.8):
@@ -446,23 +532,63 @@ def main():
     parser.add_argument("--skid_time", type=float, default=0.12, help="反向急刹至停稳时间 (秒，默认 0.12)")
     parser.add_argument("--air_control", type=float, default=0.65, help="空中操控阻尼因子 (默认 0.65)")
     parser.add_argument("--fps", type=int, default=60, help="基准目标帧率 (默认 60fps)")
+    parser.add_argument("--toy-verb", "--toy_verb", type=str, default="Mario Standard Jump & Skid", help="核心玩具动词名称")
+
+    # 双向契约管道输入
+    parser.add_argument("--from-payload", "--from_payload", "-i", type=str, help="从文件路径、原始字符串或 stdin ('-') 载入上游标准契约 YAML/JSON 载荷")
+
     parser.add_argument("--render-ascii", action="store_true", help="在终端绘制 ASCII 跳跃轨迹曲线")
-    parser.add_argument("--export-code", choices=["unity", "godot", "unreal", "none"], default="none", help="生成开箱即用代码")
-    parser.add_argument("--export-payload", action="store_true", help="生成标准 Pipeline YAML 数据交换契约")
+    parser.add_argument("--export-code", "--export_code", choices=["unity", "godot", "unreal", "none"], default="none", help="生成开箱即用代码")
+    parser.add_argument("--export-payload", "--export-yaml", "--export_yaml", action="store_true", help="生成标准 Pipeline YAML 数据交换契约")
+    parser.add_argument("--export-json", "--export_json", action="store_true", help="生成 JSON 结构化数据")
 
     args = parser.parse_args()
+
+    # 处理双向管道输入
+    if args.from_payload:
+        loaded = parse_payload_data(args.from_payload)
+        if loaded:
+            p_type = loaded.get("payload_type", "Unknown")
+            print(f"📥 成功载入上游契约载荷 [{p_type}]")
+            if "toy_verb" in loaded:
+                args.toy_verb = str(loaded["toy_verb"])
+            elif "high_concept" in loaded:
+                args.toy_verb = str(loaded["high_concept"])
+
+            kp = loaded.get("kinematics_parameters", {})
+            if "jump_height" in kp:
+                args.height = float(kp["jump_height"])
+            if "time_to_apex" in kp:
+                args.apex_time = float(kp["time_to_apex"])
+            if "fall_multiplier" in kp:
+                args.fall_multiplier = float(kp["fall_multiplier"])
+            if "max_speed" in kp:
+                args.speed = float(kp["max_speed"])
+            elif "speed" in kp:
+                args.speed = float(kp["speed"])
 
     k_vert = solve_jump_kinematics(args.height, args.apex_time, args.fall_multiplier)
     k_horiz = solve_horizontal_kinematics(args.speed, args.acc_time, args.skid_time, args.air_control)
     t = calculate_tolerances(args.fps)
 
     if args.export_payload:
-        print(generate_yaml_payload(k_vert, k_horiz, t))
+        print(generate_yaml_payload(k_vert, k_horiz, t, args.toy_verb))
+        return
+
+    if args.export_json:
+        export_dict = {
+            "toy_verb": args.toy_verb,
+            "vertical_kinematics": k_vert,
+            "horizontal_kinematics": k_horiz,
+            "tolerances": t
+        }
+        print(json.dumps(export_dict, indent=2, ensure_ascii=False))
         return
 
     print("=" * 76)
     print("🍄 任天堂手感动力学计算报告 (Nintendo Kinematics & Game Feel Report)")
     print("=" * 76)
+    print(f"🎯 核心动词: 【{args.toy_verb}】")
     print(f"🎯 基础输入: 跳跃高度 = {k_vert['height']:.2f}m | 上升顶点时间 = {k_vert['apex_time']:.2f}s | 下落倍率 = {k_vert['fall_multiplier']:.2f}x | 跑速 = {k_horiz['max_speed']:.2f}m/s")
     print("-" * 76)
     print("📐 1. 垂直跳跃动力学 (Vertical Kinematics):")
@@ -504,3 +630,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

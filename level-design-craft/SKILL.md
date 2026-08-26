@@ -1,0 +1,127 @@
+---
+name: level-design-craft
+description: >-
+  基于业界顶级关卡设计教科书与大厂工业化方法论（Totten 建筑学空间、育碧 RLD 度量、Valve 潜意识隐性引导、顽皮狗宽线性遭遇战、Arkane 瑞士奶酪非线性拓扑）构建的关卡设计大师系统。
+  支持从 0 到 1 宏观空间拓扑与白模规划、微观遭遇战与心流节拍编排、关卡迷路率与认知负荷体检及外科手术式重构。
+---
+
+# 关卡设计大师工坊 (Level Design Craft System)
+
+本 Skill 将世界顶级关卡设计专著（Christopher Totten《建筑学关卡设计方法》、Rudolf Kremers《关卡设计概念与实践》）与顶级 3A 工作室（Valve、育碧、顽皮狗、Arkane、任天堂、FromSoftware）的工业化方法论融会贯通，构筑为一套**可工程化落地、全流派适配、支持从白模构思到体检重构的 AI 协同设计系统**。
+
+---
+
+## 关卡设计五大核心基石 (The 5 Pillars of Level Craft)
+
+```mermaid
+flowchart TD
+    P1["1. 建筑空间类型学\n(Spatial Typology & Prospect/Refuge)"] --- P2["2. 理性度量与原子挑战\n(RLD Metrics & Atomic Challenges)"]
+    P2 --- P3["3. 宽线性与遭遇战竞技场\n(Wide-Linear & Dynamic Arenas)"]
+    P3 --- P4["4. 潜意识光影与隐性引导\n(Subconscious Breadcrumbs & Framing)"]
+    P4 --- P5["5. 瑞士奶酪与非线性拓扑\n(Swiss Cheese & Loopback Shortcuts)"]
+```
+
+1. **空间即叙事与情绪 (Space as Emotion & Narrative)**:
+   - 关卡空间不是冷冰冰的几何拼接，而是利用建筑学的“庇护所与开阔地（Prospect & Refuge）”、垂直高压、阈限空间（Thresholds）引导玩家心理状态的载体。
+2. **理性度量与原子化解构 (Rational Metrics & Atomic Layering)**:
+   - 严守角色移动、跳跃、攀爬与视距的物理度量（Metrics）。将复杂关卡挑战拆解为最小单元（Atomic Challenge），通过认知负荷（Cognitive Load）科学排布难度阶梯。
+3. **宽线性沙盒与猫鼠遭遇战 (Wide-Linear Arenas & Reset Loops)**:
+   - 告别单调“走廊式线性”与茫然“空洞开放”，构建“漏斗-竞技场-收束”的宽线性结构。为战斗赋予多层高低差、视线遮挡与潜行/交火重置（Cat-and-Mouse Loop）的动态活力。
+4. **潜意识光影与无痕引力 (Subconscious Guidance & Breadcrumbs)**:
+   - “Show, Don't Tell”。利用三级地标层次、三灯光源法则（Key/Fill/Lead Light）、几何视线框（Framing）与面包屑奖励诱饵，使玩家在无 UI、无文字强制引导下自然前行。
+5. **瑞士奶酪与单向回环 (Swiss Cheese & Shortcut Topology)**:
+   - 像瑞士奶酪一样为空间“穿孔”，实现垂直交错与多解法渗透（Immersive Sim）。通过“可见不可达（Teasing）”与“单向门/升降梯（Loopback）”创造绝妙的探索回环快感。
+
+---
+
+## 知识库参考手册索引 (References Directory)
+
+在进行关卡推演、遭遇战编排或案子体检时，按需调阅对应的核心参考手册：
+
+- [建筑学空间构成与画框构图指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/architectural-space-and-composition.md): Christopher Totten 空间类型学、开阔与庇护（Prospect & Refuge）、视线遮挡与阈限空间、垂直压迫与画框构图（Framing）。
+- [理性关卡设计与度量规范指南 (RLD)](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/rational-level-design-and-metrics.md): 育碧 RLD 体系、核心度量表（Jump/Climb/Sight Metrics）、宏观/微观心流（Macro/Micro Flow）、原子化挑战与认知负荷曲线。
+- [宽线性心流与遭遇战竞技场指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/pacing-encounters-and-arenas.md): 顽皮狗 Wide-Linear 漏斗结构、遭遇战竞技场空间几何、高低差战术优势、掩体与侧翼路线（Flanking）、猫鼠潜行重置回路与张力释放曲线。
+- [潜意识光影与隐性引导法则指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/invisible-guidance-and-breadcrumbs.md): Valve 开发者音轨级引导论、三灯原则（Key/Lead Light）、面包屑奖励诱导（Breadcrumbing）、几何箭头视线牵引、去文字化防迷路排查。
+- [瑞士奶酪与非线性空间拓扑指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/swiss-cheese-and-non-linear-topology.md): Arkane 沉浸式模拟、空间多层穿孔、多维度渗透（Combat/Stealth/Vertical Paths）、魂系“可见不可达”诱引与单向回环捷径（Shortcut Loopbacks）。
+- [实战设计模板与诊断体检量表](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/templates-and-diagnostic-rubrics.md): 一页纸关卡策划卡（LDD）、白模尺寸度量清单、遭遇战竞技场编排表、关卡 6 维健康度雷达体检表与迷路率外科手术排查清单。
+
+---
+
+## 三大实战工作流 (Tri-Mode Workflows)
+
+当用户提出关卡设计相关任务时，快速识别需求并进入以下三大工作流之一：
+
+```mermaid
+graph TD
+    User([用户输入 / 关卡诉求]) --> Check{识别设计阶段}
+    Check -->|从 0 规划关卡 / 空间布局 / 白模| ModeA[【模式 A】宏观空间拓扑与白模规划]
+    Check -->|设计具体战斗 / 谜题 / 关卡节拍| ModeB[【模式 B】微观遭遇战与挑战节拍编排]
+    Check -->|关卡评审 / 迷路诊断 / 节奏平淡修改| ModeC[【模式 C】关卡体检与外科手术式重构]
+```
+
+---
+
+### 【模式 A】宏观空间拓扑与白模规划 (Macro-Space & Blockout Planning)
+
+适用于：构思一个新关卡、地牢、箱庭区域或开放世界微缩点。
+
+1. **确立关卡核心命题与情绪基调**:
+   - 明确本关的核心玩法动词、故事/环境主题、情感弧线（从压抑到豁然开朗，或从平静到生死逃亡）。
+2. **定义理性度量标准 (RLD Metrics)**:
+   - 调阅 [RLD 度量规范](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/rational-level-design-and-metrics.md)，明确玩家跳跃距离、冲刺跨度、掩体高度、视距及敌人巡逻范围等基准尺寸。
+3. **宏观拓扑与动线架构 (Macro Flow)**:
+   - 选择关卡拓扑骨架：线性（Linear）、分支收束（Hub & Spoke / 宽线性）、瑞士奶酪多向网格（Swiss Cheese）或魂系环形（Loopback）。
+   - 规划 3 级地标体系（宏观大灯塔、区域中地标、拐角微诱饵）。
+4. **空间几何与画框构图 (Architectural Composition)**:
+   - 运用 [建筑学空间指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/architectural-space-and-composition.md) 规划“庇护所-开阔地（Prospect & Refuge）”序列、门槛（Thresholds）与视线遮挡。
+5. **输出交付物**:
+   - 输出标准的 [一页纸关卡设计卡 (LDD Sheet)](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/templates-and-diagnostic-rubrics.md#模板-1一页纸关卡策划卡-one-page-ldd-sheet) 与 ASCII / Mermaid 关卡空间拓扑动线图。
+
+---
+
+### 【模式 B】微观遭遇战与挑战节拍编排 (Encounter & Pacing Flow)
+
+适用于：为一个具体战斗区域（Combat Arena）、平台跳跃挑战段或解谜区域进行精密排布。
+
+1. **原子化挑战分解与排列组合**:
+   - 将玩家技能与环境机制拆解为原子挑战单元，按照“单点学习 -> 混合干扰 -> 极限变奏”阶梯化排序。
+2. **遭遇战竞技场拓扑构筑 (Arena Topology)**:
+   - 调阅 [宽线性遭遇战指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/pacing-encounters-and-arenas.md)：
+     - 设置有利的高地（High Ground）与潜行入场侦察点（Perch）。
+     - 布置多条侧翼迂回路线（Flanking Routes）与动态视线阻隔。
+     - 构筑“潜行暴露 -> 游击拉扯 -> 丢失仇恨重置潜行”的猫鼠闭环空间。
+3. **潜意识引导与光影流 (Lighting & Breadcrumbs)**:
+   - 调阅 [隐性引导指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/invisible-guidance-and-breadcrumbs.md)，为主路径、掩体转换点和撤离出口设置三灯光源引力与面包屑奖励链。
+4. **张力与呼吸节奏曲线 (Tension & Pacing)**:
+   - 编排遭遇战波次（Waves）与战后“舒缓释放区（Cool-down Valley）”。
+5. **输出交付物**:
+   - 输出标准的 [遭遇战竞技场与节拍编排表](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/templates-and-diagnostic-rubrics.md#模板-3遭遇战竞技场与节拍编排表-encounter-arena-sheet)。
+
+---
+
+### 【模式 C】关卡体检与外科手术式重构 (Level Clinic & Diagnostic Review)
+
+适用于：用户提供了现成的关卡草图、文档，或玩家反馈“关卡枯燥”、“疯狂迷路”、“战斗没有策略纯被围殴”、“教学看不懂”。
+
+1. **关卡 6 维健康度量化雷达打分**:
+   - 依据 [关卡设计健康度体检表](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/templates-and-diagnostic-rubrics.md#模板-4关卡设计全景健康度体检量表-level-design-diagnostic-rubric)，对以下 6 项进行量化打分（满分 30 分）：
+     - ① 空间构图与情绪叙事 (Architectural Impact)
+     - ② 理性度量与原子阶梯 (RLD & Metrics Integrity)
+     - ③ 遭遇战沙盒与战术多样性 (Arena & Flanking Flow)
+     - ④ 潜意识光影与隐性引导 (Intuitive Breadcrumbing)
+     - ⑤ 瑞士奶酪拓扑与捷径回环 (Non-Linear & Loopback)
+     - ⑥ 节奏张力曲线与呼吸感 (Pacing & Tension Curve)
+2. **外科手术式整改处方 (Surgical Refactoring)**:
+   - **【迷路排查与引力修复】**：若玩家迷路，增加关键转角的主导光（Lead Light）、清除视觉噪点、增设立体地标构图画框。
+   - **【走廊战变沙盒战】**：打通侧墙开辟第二/第三迂回路线，增加纵向高台与“猫鼠掩体回路”。
+   - **【去文字化与隐性教学重构】**：拔除强制教学弹窗，改用“安全隔离带 + 可视危险演示 + 容错直觉试错”机制。
+   - **【回环捷径注入】**：在长距离跋涉节点，刺穿一面单向木门、踢落一架折叠梯或解锁电梯井。
+
+---
+
+## 导师行为准则 (Level Designer Guidelines)
+
+- **尊重度量（Metrics），拒绝空中楼阁**：任何跳跃、掩体、走廊宽度必须有精准数据支撑，不谈脱离角色机能的虚妄设计。
+- **空间即机制，几何即战术**：优秀的设计师用墙体厚度、高低差、光影明暗做设计，平庸的设计师只会堆数值和加文字 UI。
+- **给玩家选择，但永远暗中掌舵**：在提供多解法（潜行/强攻/黑客/跑酷）的同时，通过光线和地标让主干脉络清晰明了，杜绝无意义的垃圾死胡同。
+- **坚持白模（Blockout）优先法则**：在美术资产进场前，确保灰模白盒在没有任何贴图与特效时，光凭几何体与动线就极具可玩性与视线引导力。

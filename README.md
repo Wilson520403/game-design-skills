@@ -60,21 +60,6 @@ python game_design_suite.py pipeline --concept "Magnetic Hook Ruins" --verb "Mag
 
 ---
 
-## 📊 Feature & Tooling Matrix
-
-| Capability / Feature | `game_design_suite` | `prob_and_economy_sim` | `lens_picker` | `game_feel_calculator` | `level_metrics_and_pacing` |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Central CLI & Subcommand Dispatch** | ✅ Master | ❌ | ❌ | ❌ | ❌ |
-| **Unix Piping & Data Ingestion (`|`)** | ✅ Full | ✅ Input/Output | ✅ Input/Output | ✅ Input/Output | ✅ Input/Output |
-| **Interactive Triage Wizard** | ✅ Built-in | ❌ | ✅ 10 Syndromes | ❌ | ❌ |
-| **Terminal ASCII Visualization** | ✅ Integrated | ❌ | ❌ | ✅ Jump Trajectory | ✅ Jump Arc & Waveform |
-| **Multi-Engine Code Generation** | ✅ Integrated | ❌ | ❌ | ✅ Unity/Godot/Unreal | ✅ Unity Gizmo C# |
-| **Monte Carlo & Gini Economy Sim** | ✅ Integrated | ✅ 10,000 Rounds | ❌ | ❌ | ❌ |
-| **RLD 3A Metrics & Sawtooth Audit** | ✅ Integrated | ❌ | ❌ | ❌ | ✅ 5 Genre Presets |
-| **YAML Pipeline Contract Export** | ✅ Standardized | ✅ Contract 1 | ✅ Contract 4 | ✅ Contract 2 | ✅ Contract 3 |
-
----
-
 ## 🛠️ Unified Central Orchestrator & CLI Tooling Suite
 
 All four skills are equipped with a root-level master orchestrator **`game_design_suite.py`** and zero-external-dependency Python tools:

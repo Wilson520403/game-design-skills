@@ -1,16 +1,17 @@
 # Game Design Skills Suite: Pipeline Routing & Interoperability Protocol 🌐
 
-> A formal data contract and decision routing specification for multi-skill and multi-agent game design orchestration.
+> A formal data contract and decision routing specification for multi-skill and multi-agent game design orchestration, managed by **`game-design-orchestrator`**.
 
 ---
 
 ## 🧭 Executive Architecture
 
-The **Game Design Skills Suite** consists of four specialized, highly integrated design engines. When an AI Agent handles a game design request, it follows a standardized **Pipeline Routing Protocol**:
+The **Game Design Skills Suite** is orchestrated by **`game-design-orchestrator`** across four specialized domain engines. When an AI Agent handles a game design request, it follows a standardized **Pipeline Routing Protocol**:
 
 ```mermaid
 graph TD
-    A[💡 User Prompt / Raw Game Idea] --> R{Orchestration Router}
+    A[💡 User Prompt / Raw Idea / Disease Symptom] --> Orch[🎮 game-design-orchestrator Master Conductor]
+    Orch --> R{Orchestration Router}
     
     R -->|Phase 1: 0-to-1 Concept, Goals & Rules| GDW[🎮 game-design-workshop]
     R -->|Phase 2: Core Toy Verb, Kinematics & Feel| NIN[🍄 nintendo-game-design]
@@ -20,7 +21,8 @@ graph TD
     GDW -->|Payload 1: Concept & 8 Formal Elements| NIN
     NIN -->|Payload 2: One-Page Toy & Kinematics| LVL
     LVL -->|Payload 3: LDD & Arena Pacing Beat| AGD
-    AGD -->|Payload 4: Surgical Tuning & Balance Matrix| GDW
+    AGD -->|Payload 4: Surgical Audit Report & Action List| Orch
+    Orch --> Out[🏆 Production-Ready Master GDD / Triage Report]
 ```
 
 ---
@@ -29,6 +31,8 @@ graph TD
 
 | User Task / Problem Symptom | Primary Entry Skill | Secondary / Downstream Skill | CLI Tool Support |
 | :--- | :--- | :--- | :--- |
+| **Full 0-to-1 Game Incubation** | `game-design-orchestrator` | `Workshop` $\rightarrow$ `Nintendo` $\rightarrow$ `Level` $\rightarrow$ `Lenses` | `game_design_suite.py pipeline` |
+| **Multi-Expert Cross-Domain Triage** | `game-design-orchestrator` | 4-Mentor Roundtable Panel (Keep/Cut/Tune) | `game_design_suite.py triage` |
 | **New game idea from scratch** | `game-design-workshop` | `nintendo-game-design` -> `level-design-craft` | `game_design_suite.py pipeline` |
 | **Mechanics feel floaty / clunky** | `nintendo-game-design` | `art-of-game-design` (Lens #44 Control) | `game_design_suite.py feel` |
 | **Combat arena boring / corridor-like**| `level-design-craft` | `art-of-game-design` (Lens #21 Space) | `game_design_suite.py metrics` |

@@ -582,6 +582,53 @@ kinematics_parameters:
         self.assertIn("Contract 4", report)
 
 
+class TestGameDesignOrchestratorSkillStructure(unittest.TestCase):
+    """测试 game-design-orchestrator 技能目录结构、SKILL.md 元数据与参考文档完整性"""
+
+    def setUp(self):
+        self.orchestrator_dir = os.path.join(BASE_DIR, "game-design-orchestrator")
+        self.skill_md = os.path.join(self.orchestrator_dir, "SKILL.md")
+        self.readme_en = os.path.join(self.orchestrator_dir, "README.md")
+        self.readme_cn = os.path.join(self.orchestrator_dir, "README_CN.md")
+        self.ref_dir = os.path.join(self.orchestrator_dir, "references")
+
+    def test_orchestrator_files_exist(self):
+        """验证协同中枢核心技能文件与文档存在"""
+        self.assertTrue(os.path.isdir(self.orchestrator_dir), "game-design-orchestrator 目录必须存在")
+        self.assertTrue(os.path.isfile(self.skill_md), "SKILL.md 必须存在")
+        self.assertTrue(os.path.isfile(self.readme_en), "README.md 必须存在")
+        self.assertTrue(os.path.isfile(self.readme_cn), "README_CN.md 必须存在")
+        self.assertTrue(os.path.isdir(self.ref_dir), "references 目录必须存在")
+
+    def test_skill_md_frontmatter_and_content(self):
+        """验证 SKILL.md 遵循标准 YAML frontmatter 并且包含三模式工作流"""
+        with open(self.skill_md, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        self.assertTrue(content.startswith("---"), "SKILL.md 必须以 YAML frontmatter 开头")
+        self.assertIn("name: game-design-orchestrator", content)
+        self.assertIn("description:", content)
+        self.assertIn("模式 A：端到端全景流水线", content)
+        self.assertIn("模式 B：多专家圆桌联合会诊", content)
+        self.assertIn("模式 C：多 AI Agent 集群调度派发", content)
+        self.assertIn("game_design_suite.py", content)
+
+    def test_references_manuals_complete(self):
+        """验证 3 篇核心协同参考手册齐全"""
+        expected_refs = [
+            "orchestration-protocol.md",
+            "subagent-swarm-guide.md",
+            "master-templates.md"
+        ]
+        for ref_name in expected_refs:
+            ref_path = os.path.join(self.ref_dir, ref_name)
+            self.assertTrue(os.path.isfile(ref_path), f"参考手册 {ref_name} 必须存在")
+            with open(ref_path, "r", encoding="utf-8") as f:
+                ref_content = f.read()
+            self.assertGreater(len(ref_content), 200, f"手册 {ref_name} 内容必须充实")
+
+
 if __name__ == "__main__":
     unittest.main()
+
 

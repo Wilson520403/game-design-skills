@@ -1,16 +1,17 @@
 # 游戏设计套件协同总线与流水线协议 (Pipeline Routing Protocol) 🌐
 
-> 本协议定义了多 Skill 与多 AI Agent 在协同处理复杂游戏设计任务时的**决策分流树、标准数据交换契约（Data Payload Contracts）与端到端协同流转规范**。
+> 本协议定义了多 Skill 与多 AI Agent 在协同处理复杂游戏设计任务时的**决策分流树、标准数据交换契约（Data Payload Contracts）与端到端协同流转规范**。由 **`game-design-orchestrator`** 统一驱动与管理。
 
 ---
 
 ## 🧭 全景协同架构 (Executive Architecture)
 
-**Game Design Skills Suite** 由四大高度互补的设计引擎构成。当 AI Agent 接到用户的游戏设计诉求时，按照以下**标准化流水线协议**流转：
+**Game Design Skills Suite** 由 **`game-design-orchestrator`** 统领四大专业设计引擎。当 AI Agent 接到用户的游戏设计诉求时，按照以下**标准化流水线协议**流转：
 
 ```mermaid
 graph TD
-    A[💡 用户原始创意 / 诉求] --> R{中枢决策路由 Router}
+    A[💡 用户原始创意 / 诉求 / 病灶] --> Orch[🎮 game-design-orchestrator 协同总中枢]
+    Orch --> R{中枢决策路由 Router}
     
     R -->|阶段 1: 0到1 体验目标/形式元素/纸面验证| GDW[🎮 game-design-workshop 梦工厂]
     R -->|阶段 2: 核心玩具动词/复合解题/微观手感| NIN[🍄 nintendo-game-design 任天堂]
@@ -20,7 +21,8 @@ graph TD
     GDW -->|载荷 1: 概念提案与 8 大形式元素| NIN
     NIN -->|载荷 2: 单页玩具动词与手感动力学| LVL
     LVL -->|载荷 3: 关卡 LDD 与遭遇战锯齿波形| AGD
-    AGD -->|载荷 4: 外科手术体检报告与平衡矩阵| GDW
+    AGD -->|载荷 4: 外科手术体检报告与平衡矩阵| Orch
+    Orch --> Out[🏆 商业就绪全景 GDD 提案 / 外科体检报告]
 ```
 
 ---
@@ -29,7 +31,9 @@ graph TD
 
 | 用户诉求 / 遇到的设计痛点 | 首选进入技能 (Entry Skill) | 下游联动技能 (Downstream Skill) | 配套 CLI 工具脚本 |
 | :--- | :--- | :--- | :--- |
-| **从 0 到 1 构想全新游戏** | `game-design-workshop` | `nintendo-game-design` $\rightarrow$ `level-design-craft` | `game_design_suite.py pipeline` |
+| **全流程从 0 到 1 打造新游戏** | `game-design-orchestrator` | `梦工厂` $\rightarrow$ `任天堂` $\rightarrow$ `关卡` $\rightarrow$ `透镜` | `game_design_suite.py pipeline` |
+| **跨领域疑难杂症多维体检** | `game-design-orchestrator` | 四大导师圆桌交叉会诊 (Keep/Cut/Tune) | `game_design_suite.py triage` |
+| **从 0 到 1 体验目标与形式规则** | `game-design-workshop` | `nintendo-game-design` $\rightarrow$ `level-design-craft` | `game_design_suite.py pipeline` |
 | **角色手感发飘/操作生硬/打击感差** | `nintendo-game-design` | `art-of-game-design` (【#44 控制感】) | `game_design_suite.py feel` |
 | **战斗区域单调/变成走廊打桩** | `level-design-craft` | `art-of-game-design` (【#21 空间】) | `game_design_suite.py metrics` |
 | **玩家疯狂迷路/需要弹窗说明书** | `level-design-craft` | `nintendo-game-design` (隐性教学) | `game_design_suite.py metrics` |

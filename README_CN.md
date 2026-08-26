@@ -3,9 +3,9 @@
 > 基于世界顶级游戏设计经典著作、3A 工业化关卡设计规范与任天堂传奇设计哲学构建的 **AI Agent 游戏设计导师套件与量化工具库**。专为独立开发者、系统/关卡策划及创意团队量身定制。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Skills Suite](https://img.shields.io/badge/Skills-4%20Integrated-blueviolet.svg)](#-四大核心技能概览)
+[![Skills Suite](https://img.shields.io/badge/Skills-5%20Integrated-blueviolet.svg)](#-五大核心技能概览)
 [![Python Version](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/Tests-42%20Passing-brightgreen.svg)](#-运行自动化单元测试套件-42-个用例全部通过)
+[![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen.svg)](#-运行自动化单元测试套件)
 [![Pipeline Protocol](https://img.shields.io/badge/Pipeline-Routing%20Contract-orange.svg)](PIPELINE_ROUTING_CN.md)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](https://github.com/Wilson520403/game-design-skills/pulls)
 
@@ -15,11 +15,12 @@
 
 ## 🌟 为什么需要本技能套件？
 
-游戏设计是一门融合了**艺术直觉**与**严密工程**的复杂学科。本套件将游戏设计的四大基石转化为结构化、可执行的 AI 协同设计能力与零外部依赖的 Python 定量工具链：
+游戏设计是一门融合了**艺术直觉**与**严密工程**的复杂学科。本套件将游戏设计的四大基石与全景协同中枢转化为结构化、可执行的 AI 协同设计能力与零外部依赖的 Python 定量工具链：
 
 ```mermaid
 graph TD
-    A[💡 灵感发散与体验目标] --> B[🎮 游戏设计梦工厂<br/>以玩为中心流程 & 纸面/经济模拟]
+    A[💡 灵感发散与体验目标] --> O[🎮 全景协同中枢 Master Orchestrator<br/>流水线调度 · 圆桌会诊 · 多Agent协作]
+    O --> B[🎮 游戏设计梦工厂<br/>以玩为中心流程 & 纸面/经济模拟]
     B -->|8大形式元素与灰模极简原型| C[🔮 透镜之书<br/>113 透镜诊断 & 智能抽卡 CLI]
     C -->|四元组平衡与 113+ 透镜靶向体检| D[🍄 任天堂设计哲学<br/>微观玩具感 & 手感动力学计算器]
     D -->|起承转合与 Game Feel 调校| E[🏛️ 关卡设计大师<br/>空间拓扑、RLD 度量 & 锯齿心流]
@@ -47,10 +48,11 @@ python game_design_suite.py pipeline --concept "磁力钩爪废墟探险" --verb
 
 ---
 
-## 📦 四大核心技能概览
+## 📦 五大核心技能概览
 
 | 技能目录 | 奠基著作 / 工业界源流 | 核心能力与解决的问题 | 配套 Python 工具脚本 |
 | :--- | :--- | :--- | :--- |
+| [**/game-design-orchestrator**](./game-design-orchestrator) | 顶级游戏总制作人 / 主策划总监方法论 | **全景协同中枢**：0到1全景流水线调度、四大流派导师圆桌联合会诊（Keep/Cut/Tune 清单）、多 Subagent 并行协作与数据载荷合成。 | `game_design_suite.py` |
 | [**/game-design-workshop**](./game-design-workshop) | Tracy Fullerton《游戏设计梦工厂》 | 从 0 到 1 体验目标确立、8 大形式元素与 4 大戏剧元素定义、纸面原型极速验证、5 阶段盲测方案设计、核心 GDD 规范编写。 | `scripts/prob_and_economy_sim.py` |
 | [**/art-of-game-design**](./art-of-game-design) | Jesse Schell《游戏设计的艺术：透镜之书》 | 元素四元组（机制/故事/美学/技术）平衡、113+ 全景透镜多维靶向问诊、12 维游戏平衡调校、间接心理控制艺术。 | `scripts/lens_picker.py` |
 | [**/nintendo-game-design**](./nintendo-game-design) | 宫本茂、横井军平、岩田聪、樱井政博任天堂哲学 | “枯竭技术的水平思考”、一个动词解决多个问题、林田宏一“起承转合”4步关卡法、藤林秀麿“三角法则”箱庭探索、Game Feel 毫秒级微调。 | `scripts/game_feel_calculator.py` |
@@ -121,7 +123,7 @@ python tests/test_skills_scripts.py
 将以下提示词直接发送给你的 AI Agent（Claude Code、Gemini CLI、Cursor、Windsurf 等）：
 
 ```text
-请克隆 https://github.com/Wilson520403/game-design-skills.git，并将仓库中的四个技能目录 (game-design-workshop, art-of-game-design, nintendo-game-design, level-design-craft) 安装到我的全局 skills 目录中。
+请克隆 https://github.com/Wilson520403/game-design-skills.git，并将仓库中的五个技能目录 (game-design-orchestrator, game-design-workshop, art-of-game-design, nintendo-game-design, level-design-craft) 安装到我的全局 skills 目录中。
 ```
 
 ### 方式二：多平台手动命令行安装
@@ -139,8 +141,9 @@ python tests/test_skills_scripts.py
 # 1. 克隆到临时目录
 git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
 
-# 2. 复制 4 个技能目录到全局配置 (如 ~/.config/skills)
+# 2. 复制 5 个技能目录到全局配置 (如 ~/.config/skills)
 mkdir -p ~/.config/skills
+cp -r temp-skills/game-design-orchestrator ~/.config/skills/
 cp -r temp-skills/game-design-workshop ~/.config/skills/
 cp -r temp-skills/art-of-game-design ~/.config/skills/
 cp -r temp-skills/nintendo-game-design ~/.config/skills/
@@ -155,9 +158,10 @@ rm -rf temp-skills
 # 1. 克隆到临时目录
 git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
 
-# 2. 复制 4 个技能目录到目标路径 (如 $HOME\.gemini\config\skills 或 $HOME\.config\skills)
+# 2. 复制 5 个技能目录到目标路径 (如 $HOME\.gemini\config\skills 或 $HOME\.config\skills)
 $targetDir = "$HOME\.config\skills"
 New-Item -ItemType Directory -Force -Path $targetDir
+Copy-Item -Recurse -Force temp-skills\game-design-orchestrator $targetDir\
 Copy-Item -Recurse -Force temp-skills\game-design-workshop $targetDir\
 Copy-Item -Recurse -Force temp-skills\art-of-game-design $targetDir\
 Copy-Item -Recurse -Force temp-skills\nintendo-game-design $targetDir\
@@ -199,7 +203,16 @@ game-design-skills/
 ├── game_design_suite.py                      # 🌐 统一中枢调度器与全流程流水线执行引擎
 │
 ├── tests/                                    # 自动化测试套件
-│   └── test_skills_scripts.py                # 42 个零外部依赖 Python 单元测试
+│   └── test_skills_scripts.py                # 零外部依赖 Python 单元测试
+│
+├── game-design-orchestrator/                 # 技能 0: 游戏设计全景协同中枢 (Master)
+│   ├── SKILL.md                              # 技能主提示词与全景协同工作流
+│   ├── README.md                             # 英文说明
+│   ├── README_CN.md                          # 中文说明
+│   └── references/                           # 3 篇核心协同参考手册
+│       ├── orchestration-protocol.md         # 全景协同总线协议与数据契约
+│       ├── subagent-swarm-guide.md           # 多 Agent 角色卡与调度指南
+│       └── master-templates.md               # 工业级全景 GDD 与体检交付模版
 │
 ├── game-design-workshop/                     # 技能 1: 游戏设计梦工厂
 │   ├── SKILL.md                              # 技能主提示词与双模式工作流

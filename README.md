@@ -3,9 +3,9 @@
 > A unified suite of AI Agent mentor skills based on world-class game design literature, AAA industrial level craft, and Nintendo's legendary design methodologies. Built for indie developers, game systems/level designers, and creative teams.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Skills Suite](https://img.shields.io/badge/Skills-4%20Integrated-blueviolet.svg)](#-the-4-integrated-skills)
+[![Skills Suite](https://img.shields.io/badge/Skills-5%20Integrated-blueviolet.svg)](#-the-5-integrated-skills)
 [![Python Version](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/Tests-42%20Passing-brightgreen.svg)](#-run-automated-verification-suite-42-unit-tests-passing)
+[![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen.svg)](#-run-automated-verification-suite)
 [![Pipeline Protocol](https://img.shields.io/badge/Pipeline-Routing%20Contract-orange.svg)](PIPELINE_ROUTING.md)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](https://github.com/Wilson520403/game-design-skills/pulls)
 
@@ -15,11 +15,12 @@ English | [简体中文](README_CN.md)
 
 ## 🌟 Why This Suite?
 
-Game design merges **artistic intuition** with **rigorous engineering**. This suite transforms four foundational game design pillars into actionable, structured AI capabilities and zero-dependency Python quantitative tooling:
+Game design merges **artistic intuition** with **rigorous engineering**. This suite transforms four foundational game design pillars into an actionable, structured AI master orchestration system and zero-dependency Python quantitative tooling:
 
 ```mermaid
 graph TD
-    A[💡 Concept & Ideation] --> B[🎮 Game Design Workshop<br/>Playcentric Workflow & Prob/Economy Sim]
+    A[💡 Concept & Ideation] --> O[🎮 Master Orchestrator<br/>Pipeline Routing · Multi-Expert Panel · Subagent Swarm]
+    O --> B[🎮 Game Design Workshop<br/>Playcentric Workflow & Prob/Economy Sim]
     B -->|Formal/Dramatic Elements & Greybox Prototype| C[🔮 Art of Game Design<br/>113 Lenses Diagnostics & Picker CLI]
     C -->|Elemental Tetrad & 113+ Lenses Audit| D[🍄 Nintendo Game Design<br/>Micro-Mechanics, Juice & Kinematics Calculator]
     D -->|Kishōtenketsu & Game Feel & Juice| E[🏛️ Level Design Craft<br/>Spatial Topology, RLD Metrics & Sawtooth Pacing]
@@ -47,10 +48,11 @@ python game_design_suite.py pipeline --concept "Magnetic Hook Ruins" --verb "Mag
 
 ---
 
-## 📦 The 4 Integrated Skills
+## 📦 The 5 Integrated Skills
 
 | Skill Directory | Foundational Literature | Core Capabilities & Problems Solved | Executable Script Tooling |
 | :--- | :--- | :--- | :--- |
+| [**/game-design-orchestrator**](./game-design-orchestrator) | Game Director & Master Orchestrator | **Master Conductor**: 0-to-1 pipeline routing, 4-expert roundtable panel diagnostics (Keep/Cut/Tune lists), subagent swarm dispatcher & contract payload aggregation. | `game_design_suite.py` |
 | [**/game-design-workshop**](./game-design-workshop) | Tracy Fullerton, *Game Design Workshop* | 0-to-1 Player Experience Goals, 8 Formal / 4 Dramatic Elements, Prototyping, 5-stage blind playtest protocols, and GDD authoring. | `scripts/prob_and_economy_sim.py` |
 | [**/art-of-game-design**](./art-of-game-design) | Jesse Schell, *The Art of Game Design: A Book of Lenses* | Elemental Tetrad balance (Mechanics/Story/Aesthetics/Tech), 113+ Lenses targeted audit, 12 dimensions of game balance, and indirect control psychology. | `scripts/lens_picker.py` |
 | [**/nintendo-game-design**](./nintendo-game-design) | Miyamoto, Yokoi, Sakurai, Fujibayashi Nintendo Philosophy | *Lateral Thinking with Withered Technology*, Multi-Solution Rule, Kishōtenketsu 4-step levels, Triangle Rule Hakoniwa exploration, Game Feel, and Invisible Tutorials. | `scripts/game_feel_calculator.py` |
@@ -121,7 +123,7 @@ python tests/test_skills_scripts.py
 Paste this prompt into your AI Agent (Claude Code, Gemini CLI, Cursor, Windsurf, etc.):
 
 ```text
-Please clone https://github.com/Wilson520403/game-design-skills.git and install all four skill directories (game-design-workshop, art-of-game-design, nintendo-game-design, level-design-craft) into my global skills directory.
+Please clone https://github.com/Wilson520403/game-design-skills.git and install all five skill directories (game-design-orchestrator, game-design-workshop, art-of-game-design, nintendo-game-design, level-design-craft) into my global skills directory.
 ```
 
 ### Option 2: Multi-Platform Manual Installation
@@ -139,8 +141,9 @@ Please clone https://github.com/Wilson520403/game-design-skills.git and install 
 # 1. Clone into a temporary folder
 git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
 
-# 2. Copy the 4 skills into your target skills directory (e.g. ~/.config/skills)
+# 2. Copy the 5 skills into your target skills directory (e.g. ~/.config/skills)
 mkdir -p ~/.config/skills
+cp -r temp-skills/game-design-orchestrator ~/.config/skills/
 cp -r temp-skills/game-design-workshop ~/.config/skills/
 cp -r temp-skills/art-of-game-design ~/.config/skills/
 cp -r temp-skills/nintendo-game-design ~/.config/skills/
@@ -155,9 +158,10 @@ rm -rf temp-skills
 # 1. Clone into a temporary folder
 git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
 
-# 2. Copy the 4 skills into your target skills directory (e.g. $HOME\.gemini\config\skills or $HOME\.config\skills)
+# 2. Copy the 5 skills into your target skills directory (e.g. $HOME\.gemini\config\skills or $HOME\.config\skills)
 $targetDir = "$HOME\.config\skills"
 New-Item -ItemType Directory -Force -Path $targetDir
+Copy-Item -Recurse -Force temp-skills\game-design-orchestrator $targetDir\
 Copy-Item -Recurse -Force temp-skills\game-design-workshop $targetDir\
 Copy-Item -Recurse -Force temp-skills\art-of-game-design $targetDir\
 Copy-Item -Recurse -Force temp-skills\nintendo-game-design $targetDir\
@@ -199,7 +203,16 @@ game-design-skills/
 ├── game_design_suite.py                      # 🌐 Central CLI Orchestrator & Pipeline Engine
 │
 ├── tests/                                    # Automated Test Suite
-│   └── test_skills_scripts.py                # 42 Zero-dependency Python unit tests
+│   └── test_skills_scripts.py                # Zero-dependency Python unit tests
+│
+├── game-design-orchestrator/                 # Skill 0: Game Design Master Orchestrator
+│   ├── SKILL.md                              # Skill Prompt & Tri-Mode Orchestrator Workflows
+│   ├── README.md                             # English README
+│   ├── README_CN.md                          # Chinese README
+│   └── references/                           # 3 Master reference manuals
+│       ├── orchestration-protocol.md         # Pipeline state machine and payload contracts
+│       ├── subagent-swarm-guide.md           # Subagent archetype prompts and merge rules
+│       └── master-templates.md               # Master GDD and surgical triage report templates
 │
 ├── game-design-workshop/                     # Skill 1: Game Design Workshop
 │   ├── SKILL.md                              # Skill Prompt & Dual Workflows

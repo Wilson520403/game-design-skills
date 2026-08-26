@@ -3,9 +3,11 @@
 > A unified suite of AI Agent mentor skills based on world-class game design literature, AAA industrial level craft, and Nintendo's legendary design methodologies. Built for indie developers, game systems/level designers, and creative teams.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Skills Suite](https://img.shields.io/badge/Skills-4%20Integrated-blueviolet.svg)](https://github.com/Wilson520403/game-design-skills#the-4-integrated-skills)
-[![Python Tooling](https://img.shields.io/badge/Python-Zero%20Dependency-brightgreen.svg)](https://github.com/Wilson520403/game-design-skills#%EF%B8%8F-integrated-cli-tooling-suite)
+[![Skills Suite](https://img.shields.io/badge/Skills-4%20Integrated-blueviolet.svg)](#-the-4-integrated-skills)
+[![Python Version](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/Tests-42%20Passing-brightgreen.svg)](#-run-automated-verification-suite-42-unit-tests-passing)
 [![Pipeline Protocol](https://img.shields.io/badge/Pipeline-Routing%20Contract-orange.svg)](PIPELINE_ROUTING.md)
+[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](https://github.com/Wilson520403/game-design-skills/pulls)
 
 English | [简体中文](README_CN.md)
 
@@ -13,7 +15,7 @@ English | [简体中文](README_CN.md)
 
 ## 🌟 Why This Suite?
 
-Game design merges **artistic intuition** with **rigorous engineering**. This suite transforms four foundational game design pillars into actionable, structured AI capabilities and executable Python tooling:
+Game design merges **artistic intuition** with **rigorous engineering**. This suite transforms four foundational game design pillars into actionable, structured AI capabilities and zero-dependency Python quantitative tooling:
 
 ```mermaid
 graph TD
@@ -28,6 +30,23 @@ graph TD
 
 ---
 
+## 🚀 5-Minute Quick Start
+
+Get instant design insights and calculations without installing external dependencies:
+
+```bash
+# 1. Launch interactive diagnostic triage wizard (Instant symptom-to-lens matching)
+python game_design_suite.py triage
+
+# 2. Render Mario jump arc directly in terminal & export Unity C# script
+python game_design_suite.py feel --height 3.5 --apex_time 0.38 --render-ascii --export-code unity
+
+# 3. Run full-pipeline multi-skill game design orchestration & export Markdown report
+python game_design_suite.py pipeline --concept "Magnetic Hook Ruins" --verb "Magnetic Hook" --preset souls_arpg --export-md
+```
+
+---
+
 ## 📦 The 4 Integrated Skills
 
 | Skill Directory | Foundational Literature | Core Capabilities & Problems Solved | Executable Script Tooling |
@@ -36,6 +55,21 @@ graph TD
 | [**/art-of-game-design**](./art-of-game-design) | Jesse Schell, *The Art of Game Design: A Book of Lenses* | Elemental Tetrad balance (Mechanics/Story/Aesthetics/Tech), 113+ Lenses targeted audit, 12 dimensions of game balance, and indirect control psychology. | `scripts/lens_picker.py` |
 | [**/nintendo-game-design**](./nintendo-game-design) | Miyamoto, Yokoi, Sakurai, Fujibayashi Nintendo Philosophy | *Lateral Thinking with Withered Technology*, Multi-Solution Rule, Kishōtenketsu 4-step levels, Triangle Rule Hakoniwa exploration, Game Feel, and Invisible Tutorials. | `scripts/game_feel_calculator.py` |
 | [**/level-design-craft**](./level-design-craft) | Totten, Kremers, Valve, Ubisoft, Naughty Dog, Arkane | Spatial architecture, Prospect & Refuge, Rational Level Design (RLD), metrics, wide-linear encounter arenas, Valve lighting guidance, and Swiss-cheese non-linear topology. | `scripts/level_metrics_and_pacing.py` |
+
+---
+
+## 📊 Feature & Tooling Matrix
+
+| Capability / Feature | `game_design_suite` | `prob_and_economy_sim` | `lens_picker` | `game_feel_calculator` | `level_metrics_and_pacing` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Central CLI & Subcommand Dispatch** | ✅ Master | ❌ | ❌ | ❌ | ❌ |
+| **Unix Piping & Data Ingestion (`|`)** | ✅ Full | ✅ Input/Output | ✅ Input/Output | ✅ Input/Output | ✅ Input/Output |
+| **Interactive Triage Wizard** | ✅ Built-in | ❌ | ✅ 10 Syndromes | ❌ | ❌ |
+| **Terminal ASCII Visualization** | ✅ Integrated | ❌ | ❌ | ✅ Jump Trajectory | ✅ Jump Arc & Waveform |
+| **Multi-Engine Code Generation** | ✅ Integrated | ❌ | ❌ | ✅ Unity/Godot/Unreal | ✅ Unity Gizmo C# |
+| **Monte Carlo & Gini Economy Sim** | ✅ Integrated | ✅ 10,000 Rounds | ❌ | ❌ | ❌ |
+| **RLD 3A Metrics & Sawtooth Audit** | ✅ Integrated | ❌ | ❌ | ❌ | ✅ 5 Genre Presets |
+| **YAML Pipeline Contract Export** | ✅ Standardized | ✅ Contract 1 | ✅ Contract 4 | ✅ Contract 2 | ✅ Contract 3 |
 
 ---
 
@@ -61,7 +95,7 @@ python game_design_suite.py triage
 python art-of-game-design/scripts/lens_picker.py --tag combat --export-md
 python art-of-game-design/scripts/lens_picker.py --random 3
 
-# 2. Nintendo Game Design: Mario Kinematics solver & Unity/Godot code generator
+# 2. Nintendo Game Design: Mario Kinematics solver & Unity/Godot/Unreal code generator
 python nintendo-game-design/scripts/game_feel_calculator.py --height 3.5 --apex_time 0.38 --fall_multiplier 1.8 --export-code unity
 
 # 3. Game Design Workshop: Monte Carlo dice combat & virtual economy sources/sinks simulator
@@ -78,26 +112,34 @@ python level-design-craft/scripts/level_metrics_and_pacing.py --pacing_curve "25
 python tests/test_skills_scripts.py
 ```
 
-
 ---
 
 ## ⚡ Installation
 
 ### Option 1: AI Prompt Installation (Recommended)
 
-Paste this prompt into your AI Agent (Claude Code, Gemini CLI, Cursor, etc.):
+Paste this prompt into your AI Agent (Claude Code, Gemini CLI, Cursor, Windsurf, etc.):
 
 ```text
 Please clone https://github.com/Wilson520403/game-design-skills.git and install all four skill directories (game-design-workshop, art-of-game-design, nintendo-game-design, level-design-craft) into my global skills directory.
 ```
 
-### Option 2: Command-Line Installation
+### Option 2: Multi-Platform Manual Installation
 
+#### Recommended Global Skills Path by Platform & Agent
+
+| AI Agent / Environment | Target Skills Directory |
+| :--- | :--- |
+| **Google Antigravity / Gemini CLI** | `~/.gemini/config/skills/` or `%USERPROFILE%\.gemini\config\skills\` |
+| **Claude Code** | `~/.claude/skills/` or `~/.config/skills/` |
+| **Cursor / Windsurf / Codex / Trae** | Copy directly into project workspace root `<project>/skills/` |
+
+#### Linux / macOS (Bash / Zsh)
 ```bash
 # 1. Clone into a temporary folder
 git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
 
-# 2. Copy the 4 skills into your global skills directory
+# 2. Copy the 4 skills into your target skills directory (e.g. ~/.config/skills)
 mkdir -p ~/.config/skills
 cp -r temp-skills/game-design-workshop ~/.config/skills/
 cp -r temp-skills/art-of-game-design ~/.config/skills/
@@ -106,6 +148,23 @@ cp -r temp-skills/level-design-craft ~/.config/skills/
 
 # 3. Clean up
 rm -rf temp-skills
+```
+
+#### Windows (PowerShell)
+```powershell
+# 1. Clone into a temporary folder
+git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
+
+# 2. Copy the 4 skills into your target skills directory (e.g. $HOME\.gemini\config\skills or $HOME\.config\skills)
+$targetDir = "$HOME\.config\skills"
+New-Item -ItemType Directory -Force -Path $targetDir
+Copy-Item -Recurse -Force temp-skills\game-design-workshop $targetDir\
+Copy-Item -Recurse -Force temp-skills\art-of-game-design $targetDir\
+Copy-Item -Recurse -Force temp-skills\nintendo-game-design $targetDir\
+Copy-Item -Recurse -Force temp-skills\level-design-craft $targetDir\
+
+# 3. Clean up
+Remove-Item -Recurse -Force temp-skills
 ```
 
 ---
@@ -137,9 +196,10 @@ game-design-skills/
 ├── PIPELINE_ROUTING.md                       # English Pipeline & Data Contracts
 ├── PIPELINE_ROUTING_CN.md                    # Chinese Pipeline & Data Contracts
 ├── LICENSE                                   # MIT License
+├── game_design_suite.py                      # 🌐 Central CLI Orchestrator & Pipeline Engine
 │
 ├── tests/                                    # Automated Test Suite
-│   └── test_skills_scripts.py                # Zero-dependency Python unit tests
+│   └── test_skills_scripts.py                # 42 Zero-dependency Python unit tests
 │
 ├── game-design-workshop/                     # Skill 1: Game Design Workshop
 │   ├── SKILL.md                              # Skill Prompt & Dual Workflows
@@ -147,7 +207,7 @@ game-design-skills/
 │   ├── README_CN.md                          # Chinese README
 │   ├── scripts/                              # Executable Python Tooling
 │   │   └── prob_and_economy_sim.py           # Dice & Economy Simulator
-│   └── references/                           # 5 Knowledge references
+│   └── references/                           # 6 Knowledge references
 │
 ├── art-of-game-design/                       # Skill 2: The Art of Game Design
 │   ├── SKILL.md                              # Skill Prompt & Tri-Mode Workflows

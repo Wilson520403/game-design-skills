@@ -4,8 +4,10 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Skills Suite](https://img.shields.io/badge/Skills-4%20Integrated-blueviolet.svg)](#-四大核心技能概览)
-[![Python Tooling](https://img.shields.io/badge/Python-Zero%20Dependency-brightgreen.svg)](#%EF%B8%8F-配套-python-自动化计算工具箱)
+[![Python Version](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/Tests-42%20Passing-brightgreen.svg)](#-运行自动化单元测试套件-42-个用例全部通过)
 [![Pipeline Protocol](https://img.shields.io/badge/Pipeline-Routing%20Contract-orange.svg)](PIPELINE_ROUTING_CN.md)
+[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](https://github.com/Wilson520403/game-design-skills/pulls)
 
 [English](README.md) | 简体中文
 
@@ -28,6 +30,23 @@ graph TD
 
 ---
 
+## 🚀 5 分钟极速上手
+
+无需安装任何第三方依赖，一键体验核心计算与设计诊断工具：
+
+```bash
+# 1. 启动终端交互式设计病灶问诊向导（10 大痛点秒级匹配透镜组合）
+python game_design_suite.py triage
+
+# 2. 终端直接绘制马力欧跳跃轨迹 ASCII 抛物线，并生成 Unity C# 脚本
+python game_design_suite.py feel --height 3.5 --apex_time 0.38 --render-ascii --export-code unity
+
+# 3. 运行跨技能全流程自动化设计推演，导出完整 Markdown 策划方案
+python game_design_suite.py pipeline --concept "磁力钩爪废墟探险" --verb "磁力钩爪" --preset souls_arpg --export-md
+```
+
+---
+
 ## 📦 四大核心技能概览
 
 | 技能目录 | 奠基著作 / 工业界源流 | 核心能力与解决的问题 | 配套 Python 工具脚本 |
@@ -36,6 +55,21 @@ graph TD
 | [**/art-of-game-design**](./art-of-game-design) | Jesse Schell《游戏设计的艺术：透镜之书》 | 元素四元组（机制/故事/美学/技术）平衡、113+ 全景透镜多维靶向问诊、12 维游戏平衡调校、间接心理控制艺术。 | `scripts/lens_picker.py` |
 | [**/nintendo-game-design**](./nintendo-game-design) | 宫本茂、横井军平、岩田聪、樱井政博任天堂哲学 | “枯竭技术的水平思考”、一个动词解决多个问题、林田宏一“起承转合”4步关卡法、藤林秀麿“三角法则”箱庭探索、Game Feel 毫秒级微调。 | `scripts/game_feel_calculator.py` |
 | [**/level-design-craft**](./level-design-craft) | Totten、Kremers、Valve、育碧、顽皮狗、Arkane | 建筑学空间类型学、育碧理性关卡设计（RLD）度量衡、顽皮狗宽线性遭遇战沙盒、Valve 潜意识光影引导、Arkane 瑞士奶酪非线性拓扑。 | `scripts/level_metrics_and_pacing.py` |
+
+---
+
+## 📊 全景工具链特性矩阵
+
+| 特性 / 能力 | `game_design_suite` | `prob_and_economy_sim` | `lens_picker` | `game_feel_calculator` | `level_metrics_and_pacing` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **中枢统一调度与子命令分发** | ✅ 统一调度 | ❌ | ❌ | ❌ | ❌ |
+| **Unix 管道流转 (`\|`)** | ✅ 完整支持 | ✅ 双向输入输出 | ✅ 双向输入输出 | ✅ 双向输入输出 | ✅ 双向输入输出 |
+| **交互式病灶向导** | ✅ 内置集成 | ❌ | ✅ 10 大病灶组合 | ❌ | ❌ |
+| **终端 ASCII 动态可视化** | ✅ 统一支持 | ❌ | ❌ | ✅ 跳跃抛物线 | ✅ 跳跃弧度与心流波形 |
+| **多引擎代码导出** | ✅ 统一支持 | ❌ | ❌ | ✅ Unity/Godot/Unreal | ✅ Unity Gizmo C# |
+| **蒙特卡洛与基尼经济推演** | ✅ 统一支持 | ✅ 万次掷骰与财富基尼 | ❌ | ❌ | ❌ |
+| **3A RLD 度量与锯齿心流** | ✅ 统一支持 | ❌ | ❌ | ❌ | ✅ 5 大类型预设 |
+| **YAML 跨技能契约导出** | ✅ 统一校验 | ✅ 契约 1 (梦工厂) | ✅ 契约 4 (透镜) | ✅ 契约 2 (手感) | ✅ 契约 3 (关卡) |
 
 ---
 
@@ -61,7 +95,7 @@ python game_design_suite.py triage
 python art-of-game-design/scripts/lens_picker.py --tag combat --export-md
 python art-of-game-design/scripts/lens_picker.py --random 3
 
-# 2. 任天堂手感：马力欧跳跃动力学反解器与 Unity/Godot 代码生成
+# 2. 任天堂手感：马力欧跳跃动力学反解器与 Unity/Godot/Unreal 代码生成
 python nintendo-game-design/scripts/game_feel_calculator.py --height 3.5 --apex_time 0.38 --fall_multiplier 1.8 --export-code unity
 
 # 3. 梦工厂：蒙特卡洛掷骰期望模拟与虚拟经济水龙头/沉没口多回合推演
@@ -78,26 +112,34 @@ python level-design-craft/scripts/level_metrics_and_pacing.py --pacing_curve "25
 python tests/test_skills_scripts.py
 ```
 
-
 ---
 
 ## ⚡ 安装指引
 
 ### 方式一：AI 提示词一键安装（推荐）
 
-将以下提示词直接发送给你的 AI Agent（Claude Code、Gemini CLI、Cursor 等）：
+将以下提示词直接发送给你的 AI Agent（Claude Code、Gemini CLI、Cursor、Windsurf 等）：
 
 ```text
 请克隆 https://github.com/Wilson520403/game-design-skills.git，并将仓库中的四个技能目录 (game-design-workshop, art-of-game-design, nintendo-game-design, level-design-craft) 安装到我的全局 skills 目录中。
 ```
 
-### 方式二：命令行手动安装
+### 方式二：多平台手动命令行安装
 
+#### 各平台与 Agent 推荐安装路径
+
+| AI Agent / 客户端环境 | 推荐 Skills 存放目录 |
+| :--- | :--- |
+| **Google Antigravity / Gemini CLI** | `~/.gemini/config/skills/` 或 `%USERPROFILE%\.gemini\config\skills\` |
+| **Claude Code** | `~/.claude/skills/` 或 `~/.config/skills/` |
+| **Cursor / Windsurf / Codex / Trae** | 直接复制到项目根目录 `<project>/skills/` |
+
+#### Linux / macOS (Bash / Zsh)
 ```bash
 # 1. 克隆到临时目录
 git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
 
-# 2. 复制 4 个技能目录到全局配置
+# 2. 复制 4 个技能目录到全局配置 (如 ~/.config/skills)
 mkdir -p ~/.config/skills
 cp -r temp-skills/game-design-workshop ~/.config/skills/
 cp -r temp-skills/art-of-game-design ~/.config/skills/
@@ -106,6 +148,23 @@ cp -r temp-skills/level-design-craft ~/.config/skills/
 
 # 3. 清理临时目录
 rm -rf temp-skills
+```
+
+#### Windows (PowerShell)
+```powershell
+# 1. 克隆到临时目录
+git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
+
+# 2. 复制 4 个技能目录到目标路径 (如 $HOME\.gemini\config\skills 或 $HOME\.config\skills)
+$targetDir = "$HOME\.config\skills"
+New-Item -ItemType Directory -Force -Path $targetDir
+Copy-Item -Recurse -Force temp-skills\game-design-workshop $targetDir\
+Copy-Item -Recurse -Force temp-skills\art-of-game-design $targetDir\
+Copy-Item -Recurse -Force temp-skills\nintendo-game-design $targetDir\
+Copy-Item -Recurse -Force temp-skills\level-design-craft $targetDir\
+
+# 3. 清理临时目录
+Remove-Item -Recurse -Force temp-skills
 ```
 
 ---
@@ -137,9 +196,10 @@ game-design-skills/
 ├── PIPELINE_ROUTING.md                       # 英文端到端协同总线与数据契约
 ├── PIPELINE_ROUTING_CN.md                    # 中文端到端协同总线与数据契约
 ├── LICENSE                                   # MIT 开源协议
+├── game_design_suite.py                      # 🌐 统一中枢调度器与全流程流水线执行引擎
 │
 ├── tests/                                    # 自动化测试套件
-│   └── test_skills_scripts.py                # 零外部依赖 Python 单元测试
+│   └── test_skills_scripts.py                # 42 个零外部依赖 Python 单元测试
 │
 ├── game-design-workshop/                     # 技能 1: 游戏设计梦工厂
 │   ├── SKILL.md                              # 技能主提示词与双模式工作流
@@ -147,7 +207,7 @@ game-design-skills/
 │   ├── README_CN.md                          # 中文说明
 │   ├── scripts/                              # 配套 Python 量化工具
 │   │   └── prob_and_economy_sim.py           # 掷骰期望与经济推演模拟器
-│   └── references/                           # 5 篇深度核心参考手册
+│   └── references/                           # 6 篇深度核心参考手册
 │
 ├── art-of-game-design/                       # 技能 2: 游戏设计的艺术（透镜之书）
 │   ├── SKILL.md                              # 技能主提示词与三模式工作流

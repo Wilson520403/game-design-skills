@@ -285,10 +285,28 @@ class TestGameDesignWorkshopTooling(unittest.TestCase):
         self.assertEqual(spec["die_faces"], 20)
         self.assertEqual(spec["modifier"], -4)
 
-        # 优势 / 劣势
+        # 隐式单骰简写 (d20, d6+2, d100, D20, 带空格)
+        spec_shorthand = parse_single_roll("d20")
+        self.assertEqual(spec_shorthand["num_dice"], 1)
+        self.assertEqual(spec_shorthand["die_faces"], 20)
+        self.assertEqual(spec_shorthand["modifier"], 0)
+
+        spec_space = parse_single_roll("d6 + 3")
+        self.assertEqual(spec_space["num_dice"], 1)
+        self.assertEqual(spec_space["die_faces"], 6)
+        self.assertEqual(spec_space["modifier"], 3)
+
+        spec_upper = parse_single_roll("D100")
+        self.assertEqual(spec_upper["die_faces"], 100)
+
+        # 优势 / 劣势 (支持 1d20adv 与 d20adv)
         spec_adv = parse_single_roll("1d20adv+2")
         self.assertEqual(spec_adv["type"], "advantage")
         self.assertEqual(spec_adv["modifier"], 2)
+
+        spec_adv_short = parse_single_roll("d20adv")
+        self.assertEqual(spec_adv_short["type"], "advantage")
+        self.assertEqual(spec_adv_short["num_dice"], 1)
 
         spec_dis = parse_single_roll("1d20dis")
         self.assertEqual(spec_dis["type"], "disadvantage")
@@ -302,17 +320,25 @@ class TestGameDesignWorkshopTooling(unittest.TestCase):
         self.assertEqual(spec_kl["type"], "keep_lowest")
         self.assertEqual(spec_kl["keep_count"], 1)
 
-        # 骰池成功数
+        # 骰池成功数 (支持 6d6>=4 与 d6>=4)
         spec_pool = parse_single_roll("6d6>=4")
         self.assertEqual(spec_pool["type"], "pool_success")
         self.assertEqual(spec_pool["target_num"], 4)
 
-        # 爆炸骰
+        spec_pool_short = parse_single_roll("d6>=4")
+        self.assertEqual(spec_pool_short["num_dice"], 1)
+        self.assertEqual(spec_pool_short["target_num"], 4)
+
+        # 爆炸骰 (支持 2d6! 与 d6!)
         spec_exp = parse_single_roll("2d6!")
         self.assertEqual(spec_exp["type"], "exploding")
 
+        spec_exp_short = parse_single_roll("d6!")
+        self.assertEqual(spec_exp_short["num_dice"], 1)
+        self.assertEqual(spec_exp_short["die_faces"], 6)
+
     def test_parse_dice_invalid_expressions(self):
-        invalid_cases = ["abc", "d6", "2d", "2d6++2", "4d6k5", ""]
+        invalid_cases = ["abc", "2d", "2d6++2", "4d6k5", "d", ""]
         for case in invalid_cases:
             with self.assertRaises(ValueError):
                 parse_single_roll(case)
@@ -476,6 +502,19 @@ class TestLevelDesignCraftTooling(unittest.TestCase):
 
     def test_pacing_curve_empty_or_edge(self):
         self.assertEqual(analyze_pacing_curve([]), {})
+
+    def test_pacing_curve_flat_warning(self):
+        """测试全局平淡无高潮心流预警"""
+        flat_curve = [20, 30, 25, 35, 20]
+        res = analyze_pacing_curve(flat_curve)
+        self.assertFalse(res["is_healthy"])
+        self.assertTrue(any("全局平淡预警" in w for w in res["warnings"]))
+
+    def test_pacing_curve_erratic_spike(self):
+        """测试断崖式张力跳变建议"""
+        spike_curve = [15, 85, 30, 95]
+        res = analyze_pacing_curve(spike_curve)
+        self.assertTrue(any("断崖式张力跳变" in r for r in res["recommendations"]))
 
 
 class TestPipelinePayloadContracts(unittest.TestCase):

@@ -125,31 +125,33 @@ def parse_payload_data(source: str) -> Dict[str, Any]:
 def parse_single_roll(expr: str) -> Dict[str, Any]:
     """
     解析丰富的掷骰表达式：
-    - 基础: '3d6', '1d20+4', '2d10-3'
-    - 优势/劣势: '1d20adv', '1d20dis'
+    - 基础: '3d6', '1d20+4', 'd20', 'd6+2', '2d10-3'
+    - 优势/劣势: '1d20adv', 'd20adv', '1d20dis', 'd20dis'
     - 取最高/最低: '4d6k3' (keep highest 3), '4d6kl1' (keep lowest 1)
-    - 骰池成功数: '6d6>=4', '5d10>=7'
-    - 爆炸骰: '2d6!', '1d10!+2'
+    - 骰池成功数: '6d6>=4', '5d10>=7', 'd6>=4'
+    - 爆炸骰: '2d6!', 'd6!', '1d10!+2'
     返回解析字典 spec
     """
     original_expr = expr.strip()
-    clean_expr = original_expr.lower()
+    clean_expr = re.sub(r"\s+", "", original_expr.lower())
 
-    # 1. 检查骰池成功数模式 (e.g. 6d6>=4, 5d10>=7)
-    pool_match = re.match(r"^(\d+)d(\d+)>=\s*(\d+)$", clean_expr)
+    # 1. 检查骰池成功数模式 (e.g. 6d6>=4, 5d10>=7, d6>=4)
+    pool_match = re.match(r"^(?:(\d+))?d(\d+)>=\s*(\d+)$", clean_expr)
     if pool_match:
+        num = int(pool_match.group(1)) if pool_match.group(1) else 1
+        faces = int(pool_match.group(2))
         return {
             "type": "pool_success",
-            "num_dice": int(pool_match.group(1)),
-            "die_faces": int(pool_match.group(2)),
+            "num_dice": num,
+            "die_faces": faces,
             "target_num": int(pool_match.group(3)),
             "expr": original_expr,
         }
 
-    # 2. 检查优势/劣势模式 (e.g. 1d20adv, 1d20dis)
-    adv_match = re.match(r"^(\d+)d(\d+)(adv|dis)(?:([+-])(\d+))?$", clean_expr)
+    # 2. 检查优势/劣势模式 (e.g. 1d20adv, d20adv, 1d20dis)
+    adv_match = re.match(r"^(?:(\d+))?d(\d+)(adv|dis)(?:([+-])(\d+))?$", clean_expr)
     if adv_match:
-        num = int(adv_match.group(1))
+        num = int(adv_match.group(1)) if adv_match.group(1) else 1
         faces = int(adv_match.group(2))
         mode = adv_match.group(3)
         sign = adv_match.group(4)
@@ -164,9 +166,9 @@ def parse_single_roll(expr: str) -> Dict[str, Any]:
         }
 
     # 3. 检查取最高/最低模式 (e.g. 4d6k3, 4d6kl1)
-    keep_match = re.match(r"^(\d+)d(\d+)k(l)?(\d+)(?:([+-])(\d+))?$", clean_expr)
+    keep_match = re.match(r"^(?:(\d+))?d(\d+)k(l)?(\d+)(?:([+-])(\d+))?$", clean_expr)
     if keep_match:
-        num = int(keep_match.group(1))
+        num = int(keep_match.group(1)) if keep_match.group(1) else 1
         faces = int(keep_match.group(2))
         is_lowest = keep_match.group(3) == "l"
         keep_count = int(keep_match.group(4))
@@ -184,10 +186,10 @@ def parse_single_roll(expr: str) -> Dict[str, Any]:
             "expr": original_expr,
         }
 
-    # 4. 检查爆炸骰模式 (e.g. 2d6!, 1d10!+3)
-    explode_match = re.match(r"^(\d+)d(\d+)!(?:([+-])(\d+))?$", clean_expr)
+    # 4. 检查爆炸骰模式 (e.g. 2d6!, d6!, 1d10!+3)
+    explode_match = re.match(r"^(?:(\d+))?d(\d+)!(?:([+-])(\d+))?$", clean_expr)
     if explode_match:
-        num = int(explode_match.group(1))
+        num = int(explode_match.group(1)) if explode_match.group(1) else 1
         faces = int(explode_match.group(2))
         sign = explode_match.group(3)
         mod_val = int(explode_match.group(4)) if explode_match.group(4) else 0
@@ -200,10 +202,10 @@ def parse_single_roll(expr: str) -> Dict[str, Any]:
             "expr": original_expr,
         }
 
-    # 5. 基础掷骰模式 (e.g. 3d6, 1d20+5, 2d8-2)
-    base_match = re.match(r"^(\d+)d(\d+)(?:([+-])(\d+))?$", clean_expr)
+    # 5. 基础掷骰模式 (e.g. 3d6, d20, 1d20+5, d6-2)
+    base_match = re.match(r"^(?:(\d+))?d(\d+)(?:([+-])(\d+))?$", clean_expr)
     if base_match:
-        num = int(base_match.group(1))
+        num = int(base_match.group(1)) if base_match.group(1) else 1
         faces = int(base_match.group(2))
         sign = base_match.group(3)
         mod_val = int(base_match.group(4)) if base_match.group(4) else 0
@@ -219,11 +221,11 @@ def parse_single_roll(expr: str) -> Dict[str, Any]:
     raise ValueError(
         f"无法解析掷骰表达式: '{expr}'。\n"
         f"支持格式示例:\n"
-        f"  - 基础: 1d20, 3d6+2, 2d8-1\n"
-        f"  - 优势/劣势: 1d20adv, 1d20dis\n"
+        f"  - 基础: 1d20, d20, 3d6+2, d8-1\n"
+        f"  - 优势/劣势: 1d20adv, d20adv, 1d20dis\n"
         f"  - 取高/低: 4d6k3 (取最高3个), 4d6kl1 (取最低1个)\n"
-        f"  - 骰池成功数: 6d6>=4, 5d10>=7\n"
-        f"  - 爆炸骰: 2d6!, 1d10!+2"
+        f"  - 骰池成功数: 6d6>=4, d6>=4, 5d10>=7\n"
+        f"  - 爆炸骰: 2d6!, d6!, 1d10!+2"
     )
 
 

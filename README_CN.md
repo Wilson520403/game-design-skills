@@ -94,7 +94,7 @@ python level-design-craft/scripts/level_metrics_and_pacing.py --preset souls_arp
 python level-design-craft/scripts/level_metrics_and_pacing.py --pacing_curve "25,60,85,20,65,95,30"
 ```
 
-### 🔬 运行自动化单元测试套件 (42 个用例全部通过)
+### 🔬 运行自动化单元测试套件 (47 个用例全部通过)
 ```bash
 python tests/test_skills_scripts.py
 ```

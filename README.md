@@ -94,7 +94,7 @@ python level-design-craft/scripts/level_metrics_and_pacing.py --preset souls_arp
 python level-design-craft/scripts/level_metrics_and_pacing.py --pacing_curve "25,60,85,20,65,95,30"
 ```
 
-### 🔬 Run Automated Verification Suite (42 Unit Tests Passing)
+### 🔬 Run Automated Verification Suite (47 Unit Tests Passing)
 ```bash
 python tests/test_skills_scripts.py
 ```

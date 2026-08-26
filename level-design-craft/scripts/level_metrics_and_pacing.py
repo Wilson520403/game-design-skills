@@ -404,7 +404,17 @@ def analyze_pacing_curve(tensions: List[int]) -> Dict[str, Any]:
     if relative_pos < 0.6 and len(tensions) >= 4:
         warnings.append(f"⚠️ 关卡高潮过早预警：最高张力出现在进度 {relative_pos*100:.0f}% 处（节点 #{peak_idx+1}），导致关卡后半程反高潮（Anticlimax）。")
 
-    # 4. 释放区检测：每次峰值 (>=80) 后是否有 Cool-down
+    # 4. 全局平淡心流检测 (Flat Pacing / Lack of Climax)
+    if len(tensions) >= 3 and max_val < 50:
+        warnings.append(f"⚠️ 全局平淡预警：关卡全局最高张力仅为 {max_val} (< 50)，缺乏核心危机或情绪高潮点（建议引入【#35 挑战透镜】或【#44 难度透镜】强化峰值体验）。")
+
+    # 5. 断崖式难度跳变检测 (Erratic Spike)
+    for i in range(len(tensions) - 1):
+        diff = tensions[i+1] - tensions[i]
+        if diff >= 60:
+            recommendations.append(f"💡 节点 #{i+1} -> #{i+2} 存在断崖式张力跳变 (+{diff} 点: {tensions[i]} -> {tensions[i+1]})，建议增加前置微型遭遇战或环境预警铺垫。")
+
+    # 6. 释放区检测：每次峰值 (>=80) 后是否有 Cool-down
     for i in range(len(tensions) - 1):
         if tensions[i] >= 80 and tensions[i+1] > 60:
             recommendations.append(f"💡 建议在节点 #{i+1} (张力 {tensions[i]}) 战斗结束后，插入 15~30 秒低压搜刮/叙事呼吸区 (张力降低至 20~35)。")

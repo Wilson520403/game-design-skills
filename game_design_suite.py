@@ -382,8 +382,20 @@ def main():
 
     # 执行 pipeline
     if args.subcommand == "pipeline":
-        pacing_vals = [int(x.strip()) for x in args.pacing.split(",") if x.strip()]
-        rubric_vals = [float(x.strip()) for x in args.rubric.split(",") if x.strip()]
+        try:
+            pacing_vals = [int(x.strip()) for x in args.pacing.split(",") if x.strip()]
+        except ValueError:
+            print("❌ 参数错误: --pacing 必须是逗号分隔的整数序列，例如 '25,60,85,20,65,95,30'")
+            sys.exit(1)
+
+        try:
+            rubric_vals = [float(x.strip()) for x in args.rubric.split(",") if x.strip()]
+            if len(rubric_vals) != 12:
+                print(f"❌ 参数错误: --rubric 必须包含 12 个维度的打分 (当前收到 {len(rubric_vals)} 个)")
+                sys.exit(1)
+        except ValueError:
+            print("❌ 参数错误: --rubric 必须是逗号分隔的数值序列 (1.0 ~ 5.0)，例如 '4,3.5,4.5,4,3,4,4.5,4,3,4,3.5,4'")
+            sys.exit(1)
 
         data = run_full_pipeline(
             concept=args.concept,
@@ -413,7 +425,11 @@ def main():
 
     # 执行 validate
     if args.subcommand == "validate":
-        raw_data = parse_level_payload(args.file)
+        try:
+            raw_data = parse_level_payload(args.file)
+        except Exception as e:
+            print(f"❌ 读取文件失败: {e}")
+            sys.exit(1)
         res = validate_payload(raw_data)
         if res["valid"]:
             print(f"✅ 契约校验通过！[{res['payload_type']} (v{res['version']}) - {res['description']}]")
@@ -429,9 +445,14 @@ def main():
 
     # 代理 feel
     if args.subcommand == "feel":
-        k_v = solve_jump_kinematics(args.height, args.apex_time, args.fall_multiplier)
-        k_h = solve_horizontal_kinematics(args.speed)
-        tol = calculate_tolerances(60)
+        try:
+            k_v = solve_jump_kinematics(args.height, args.apex_time, args.fall_multiplier)
+            k_h = solve_horizontal_kinematics(args.speed)
+            tol = calculate_tolerances(60)
+        except ValueError as e:
+            print(f"❌ 参数计算错误: {e}")
+            sys.exit(1)
+
         if args.from_payload:
             p = parse_feel_payload(args.from_payload)
             if p:
@@ -456,13 +477,23 @@ def main():
 
     # 代理 metrics
     if args.subcommand == "metrics":
-        m = calculate_rld_metrics(args.player_height, args.preset)
+        try:
+            m = calculate_rld_metrics(args.player_height, args.preset)
+        except Exception as e:
+            print(f"❌ 度量计算错误: {e}")
+            sys.exit(1)
+
         arc = None
         if args.jump_arc:
             arc = solve_jump_arc_metrics(speed=8.0)
         pacing = None
         if args.pacing_curve:
-            pacing = analyze_pacing_curve([int(x.strip()) for x in args.pacing_curve.split(",") if x.strip()])
+            try:
+                pacing = analyze_pacing_curve([int(x.strip()) for x in args.pacing_curve.split(",") if x.strip()])
+            except ValueError:
+                print("❌ 参数错误: --pacing_curve 必须是逗号分隔的整数序列 (0 ~ 100)")
+                sys.exit(1)
+
         if args.from_payload:
             p = parse_level_payload(args.from_payload)
             if p:
@@ -489,13 +520,17 @@ def main():
     # 代理 economy
     if args.subcommand == "economy":
         if args.dice:
-            if "vs" in args.dice.lower():
-                p1, _, p2 = args.dice.partition("vs")
-                res = simulate_versus_dice(p1.strip(), p2.strip(), args.trials)
-                print(f"⚔️ 对抗掷骰: [{res['expr_a']}] 胜率 {res['win_rate_a']:.2f}% | [{res['expr_b']}] 胜率 {res['win_rate_b']:.2f}%")
-            else:
-                res = simulate_single_dice(args.dice, args.trials)
-                print(f"🎲 掷骰期望均值: {res['mean']:.2f} (极值: {res['min']}~{res['max']}, 中位数: {res['p50_median']:.1f})")
+            try:
+                if "vs" in args.dice.lower():
+                    p1, _, p2 = args.dice.partition("vs")
+                    res = simulate_versus_dice(p1.strip(), p2.strip(), args.trials)
+                    print(f"⚔️ 对抗掷骰: [{res['expr_a']}] 胜率 {res['win_rate_a']:.2f}% | [{res['expr_b']}] 胜率 {res['win_rate_b']:.2f}%")
+                else:
+                    res = simulate_single_dice(args.dice, args.trials)
+                    print(f"🎲 掷骰期望均值: {res['mean']:.2f} (极值: {res['min']}~{res['max']}, 中位数: {res['p50_median']:.1f})")
+            except ValueError as e:
+                print(f"❌ 掷骰模拟错误: {e}")
+                sys.exit(1)
         elif args.economy_sim:
             hist = simulate_economy(100.0, 20.0, 0.0, 15.0, 25)
             print(f"💰 单人经济推演 25 轮结余: {hist[-1]['end']:.2f}")
@@ -511,9 +546,13 @@ def main():
     # 代理 lens
     if args.subcommand == "lens":
         if args.rubric_eval:
-            scores = [float(x.strip()) for x in args.rubric_eval.split(",") if x.strip()]
-            eval_res = evaluate_balance_rubric(scores)
-            print(eval_res["formatted_text"])
+            try:
+                scores = [float(x.strip()) for x in args.rubric_eval.split(",") if x.strip()]
+                eval_res = evaluate_balance_rubric(scores)
+                print(eval_res["formatted_text"])
+            except ValueError as e:
+                print(f"❌ 平衡打分评估错误: {e}")
+                sys.exit(1)
             return
         selected = []
         if args.bundle:

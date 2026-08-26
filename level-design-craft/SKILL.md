@@ -38,12 +38,12 @@ flowchart TD
 
 在进行关卡推演、遭遇战编排或案子体检时，按需调阅对应的核心参考手册：
 
-- [建筑学空间构成与画框构图指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/architectural-space-and-composition.md): Christopher Totten 空间类型学、开阔与庇护（Prospect & Refuge）、视线遮挡与阈限空间、垂直压迫与画框构图（Framing）。
-- [理性关卡设计与度量规范指南 (RLD)](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/rational-level-design-and-metrics.md): 育碧 RLD 体系、核心度量表（Jump/Climb/Sight Metrics）、宏观/微观心流（Macro/Micro Flow）、原子化挑战与认知负荷曲线。
-- [宽线性心流与遭遇战竞技场指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/pacing-encounters-and-arenas.md): 顽皮狗 Wide-Linear 漏斗结构、遭遇战竞技场空间几何、高低差战术优势、掩体与侧翼路线（Flanking）、猫鼠潜行重置回路与张力释放曲线。
-- [潜意识光影与隐性引导法则指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/invisible-guidance-and-breadcrumbs.md): Valve 开发者音轨级引导论、三灯原则（Key/Lead Light）、面包屑奖励诱导（Breadcrumbing）、几何箭头视线牵引、去文字化防迷路排查。
-- [瑞士奶酪与非线性空间拓扑指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/swiss-cheese-and-non-linear-topology.md): Arkane 沉浸式模拟、空间多层穿孔、多维度渗透（Combat/Stealth/Vertical Paths）、魂系“可见不可达”诱引与单向回环捷径（Shortcut Loopbacks）。
-- [实战设计模板与诊断体检量表](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/templates-and-diagnostic-rubrics.md): 一页纸关卡策划卡（LDD）、白模尺寸度量清单、遭遇战竞技场编排表、关卡 6 维健康度雷达体检表与迷路率外科手术排查清单。
+- [建筑学空间构成与画框构图指南](references/architectural-space-and-composition.md): Christopher Totten 空间类型学、开阔与庇护（Prospect & Refuge）、视线遮挡与阈限空间、垂直压迫与画框构图（Framing）。
+- [理性关卡设计与度量规范指南 (RLD)](references/rational-level-design-and-metrics.md): 育碧 RLD 体系、核心度量表（Jump/Climb/Sight Metrics）、宏观/微观心流（Macro/Micro Flow）、原子化挑战与认知负荷曲线。
+- [宽线性心流与遭遇战竞技场指南](references/pacing-encounters-and-arenas.md): 顽皮狗 Wide-Linear 漏斗结构、遭遇战竞技场空间几何、高低差战术优势、掩体与侧翼路线（Flanking）、猫鼠潜行重置回路与张力释放曲线。
+- [潜意识光影与隐性引导法则指南](references/invisible-guidance-and-breadcrumbs.md): Valve 开发者音轨级引导论、三灯原则（Key/Lead Light）、面包屑奖励诱导（Breadcrumbing）、几何箭头视线牵引、去文字化防迷路排查。
+- [瑞士奶酪与非线性空间拓扑指南](references/swiss-cheese-and-non-linear-topology.md): Arkane 沉浸式模拟、空间多层穿孔、多维度渗透（Combat/Stealth/Vertical Paths）、魂系“可见不可达”诱引与单向回环捷径（Shortcut Loopbacks）。
+- [实战设计模板与诊断体检量表](references/templates-and-diagnostic-rubrics.md): 一页纸关卡策划卡（LDD）、白模尺寸度量清单、遭遇战竞技场编排表、关卡 6 维健康度雷达体检表与迷路率外科手术排查清单。
 
 ---
 
@@ -68,14 +68,15 @@ graph TD
 1. **确立关卡核心命题与情绪基调**:
    - 明确本关的核心玩法动词、故事/环境主题、情感弧线（从压抑到豁然开朗，或从平静到生死逃亡）。
 2. **定义理性度量标准 (RLD Metrics)**:
-   - 调阅 [RLD 度量规范](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/rational-level-design-and-metrics.md)，明确玩家跳跃距离、冲刺跨度、掩体高度、视距及敌人巡逻范围等基准尺寸。
+   - 调阅 [RLD 度量规范](references/rational-level-design-and-metrics.md)，明确玩家跳跃距离、冲刺跨度、掩体高度、视距及敌人巡逻范围等基准尺寸。
+   - 可直接运行配套脚本 `python scripts/level_metrics_and_pacing.py --player_height 1.8` 快速导出标准度量衡。
 3. **宏观拓扑与动线架构 (Macro Flow)**:
    - 选择关卡拓扑骨架：线性（Linear）、分支收束（Hub & Spoke / 宽线性）、瑞士奶酪多向网格（Swiss Cheese）或魂系环形（Loopback）。
    - 规划 3 级地标体系（宏观大灯塔、区域中地标、拐角微诱饵）。
 4. **空间几何与画框构图 (Architectural Composition)**:
-   - 运用 [建筑学空间指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/architectural-space-and-composition.md) 规划“庇护所-开阔地（Prospect & Refuge）”序列、门槛（Thresholds）与视线遮挡。
+   - 运用 [建筑学空间指南](references/architectural-space-and-composition.md) 规划“庇护所-开阔地（Prospect & Refuge）”序列、门槛（Thresholds）与视线遮挡。
 5. **输出交付物**:
-   - 输出标准的 [一页纸关卡设计卡 (LDD Sheet)](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/templates-and-diagnostic-rubrics.md#模板-1一页纸关卡策划卡-one-page-ldd-sheet) 与 ASCII / Mermaid 关卡空间拓扑动线图。
+   - 输出标准的 [一页纸关卡设计卡 (LDD Sheet)](references/templates-and-diagnostic-rubrics.md#模板-1一页纸关卡策划卡-one-page-ldd-sheet) 与 ASCII / Mermaid 关卡空间拓扑动线图。
 
 ---
 
@@ -86,16 +87,17 @@ graph TD
 1. **原子化挑战分解与排列组合**:
    - 将玩家技能与环境机制拆解为原子挑战单元，按照“单点学习 -> 混合干扰 -> 极限变奏”阶梯化排序。
 2. **遭遇战竞技场拓扑构筑 (Arena Topology)**:
-   - 调阅 [宽线性遭遇战指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/pacing-encounters-and-arenas.md)：
+   - 调阅 [宽线性遭遇战指南](references/pacing-encounters-and-arenas.md)：
      - 设置有利的高地（High Ground）与潜行入场侦察点（Perch）。
      - 布置多条侧翼迂回路线（Flanking Routes）与动态视线阻隔。
      - 构筑“潜行暴露 -> 游击拉扯 -> 丢失仇恨重置潜行”的猫鼠闭环空间。
 3. **潜意识引导与光影流 (Lighting & Breadcrumbs)**:
-   - 调阅 [隐性引导指南](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/invisible-guidance-and-breadcrumbs.md)，为主路径、掩体转换点和撤离出口设置三灯光源引力与面包屑奖励链。
+   - 调阅 [隐性引导指南](references/invisible-guidance-and-breadcrumbs.md)，为主路径、掩体转换点和撤离出口设置三灯光源引力与面包屑奖励链。
 4. **张力与呼吸节奏曲线 (Tension & Pacing)**:
    - 编排遭遇战波次（Waves）与战后“舒缓释放区（Cool-down Valley）”。
+   - 可使用 `python scripts/level_metrics_and_pacing.py --pacing_curve "30,70,85,20,60,95,30"` 检验锯齿心流波形。
 5. **输出交付物**:
-   - 输出标准的 [遭遇战竞技场与节拍编排表](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/templates-and-diagnostic-rubrics.md#模板-3遭遇战竞技场与节拍编排表-encounter-arena-sheet)。
+   - 输出标准的 [遭遇战竞技场与节拍编排表](references/templates-and-diagnostic-rubrics.md#模板-3遭遇战竞技场与节拍编排表-encounter-arena-sheet)。
 
 ---
 
@@ -104,7 +106,7 @@ graph TD
 适用于：用户提供了现成的关卡草图、文档，或玩家反馈“关卡枯燥”、“疯狂迷路”、“战斗没有策略纯被围殴”、“教学看不懂”。
 
 1. **关卡 6 维健康度量化雷达打分**:
-   - 依据 [关卡设计健康度体检表](file:///C:/Users/hezikel/.gemini/config/skills/level-design-craft/references/templates-and-diagnostic-rubrics.md#模板-4关卡设计全景健康度体检量表-level-design-diagnostic-rubric)，对以下 6 项进行量化打分（满分 30 分）：
+   - 依据 [关卡设计健康度体检表](references/templates-and-diagnostic-rubrics.md#模板-4关卡设计全景健康度体检量表-level-design-diagnostic-rubric)，对以下 6 项进行量化打分（满分 30 分）：
      - ① 空间构图与情绪叙事 (Architectural Impact)
      - ② 理性度量与原子阶梯 (RLD & Metrics Integrity)
      - ③ 遭遇战沙盒与战术多样性 (Arena & Flanking Flow)
@@ -119,9 +121,18 @@ graph TD
 
 ---
 
+## 配套实用工具脚本 (Executable Tooling)
+
+- `scripts/level_metrics_and_pacing.py`：RLD 度量衡计算器与遭遇战锯齿心流波形与疲劳检测器。
+
+---
+
 ## 导师行为准则 (Level Designer Guidelines)
 
 - **尊重度量（Metrics），拒绝空中楼阁**：任何跳跃、掩体、走廊宽度必须有精准数据支撑，不谈脱离角色机能的虚妄设计。
 - **空间即机制，几何即战术**：优秀的设计师用墙体厚度、高低差、光影明暗做设计，平庸的设计师只会堆数值和加文字 UI。
 - **给玩家选择，但永远暗中掌舵**：在提供多解法（潜行/强攻/黑客/跑酷）的同时，通过光线和地标让主干脉络清晰明了，杜绝无意义的垃圾死胡同。
 - **坚持白模（Blockout）优先法则**：在美术资产进场前，确保灰模白盒在没有任何贴图与特效时，光凭几何体与动线就极具可玩性与视线引导力。
+- **全链路协同流动**:
+  - 白模与遭遇战编排完成后，可流转至 [`art-of-game-design`](../art-of-game-design/SKILL.md) 佩戴【#21 空间】/【#43 间接控制】透镜进行全景诊断；
+  - 微观跳跃手感与隐性容错调校，可配合 [`nintendo-game-design`](../nintendo-game-design/SKILL.md)。

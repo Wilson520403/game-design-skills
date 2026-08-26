@@ -1,58 +1,89 @@
-# 游戏设计 AI 技能全家桶 (Game Design Skills Suite) 🎮✨
+# 游戏设计全景导师技能套件 (Game Design Skills Suite) 🎮✨
 
-> 基于世界顶级游戏设计经典、3A 工业化关卡设计方法论与任天堂大师哲学封装的 AI Agent 导师套件。为独立游戏开发者、系统/数值/关卡策划与创意团队打造的全流程设计伴侣。
+> 基于世界顶级游戏设计经典著作、3A 工业化关卡设计规范与任天堂传奇设计哲学构建的 **AI Agent 游戏设计导师套件与量化工具库**。专为独立开发者、系统/关卡策划及创意团队量身定制。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Skills Suite](https://img.shields.io/badge/Skills-4%20Integrated-blueviolet.svg)](https://github.com/Wilson520403/game-design-skills#-%E5%A5%97%E4%BB%B6%E5%8C%85%E5%90%AB%E7%9A%84-4-%E5%A4%A7-skills)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/Wilson520403/game-design-skills/pulls)
+[![Skills Suite](https://img.shields.io/badge/Skills-4%20Integrated-blueviolet.svg)](#-四大核心技能概览)
+[![Python Tooling](https://img.shields.io/badge/Python-Zero%20Dependency-brightgreen.svg)](#%EF%B8%8F-配套-python-自动化计算工具箱)
+[![Pipeline Protocol](https://img.shields.io/badge/Pipeline-Routing%20Contract-orange.svg)](PIPELINE_ROUTING_CN.md)
 
 [English](README.md) | 简体中文
 
 ---
 
-## 🌟 为什么需要这个套件？
+## 🌟 为什么需要本技能套件？
 
-游戏设计兼具**艺术直觉**与**严谨工程**。本套件将四大经典理论体系与工业界顶级实践进行系统化封装，转化为 AI Agent 可即时调用的结构化方法论与工具链：
+游戏设计是一门融合了**艺术直觉**与**严密工程**的复杂学科。本套件将游戏设计的四大基石转化为结构化、可执行的 AI 协同设计能力与零外部依赖的 Python 定量工具链：
 
 ```mermaid
 graph TD
-    A[💡 游戏灵感与概念立项] --> B[🎮 Game Design Workshop<br/>以玩为中心设计流程]
-    B -->|确立8形式/4戏剧元素 & 灰模原型| C[🔮 Art of Game Design<br/>透镜之书深度诊断]
-    C -->|元素四元组平衡 & 113+透镜体检| D[🍄 Nintendo Game Design<br/>任天堂微观打磨]
-    D -->|起承转合关卡 & Game Feel & 零文字教学| E[🏛️ Level Design Craft<br/>关卡空间拓扑与遭遇战]
-    E -->|建筑学空间 & 瑞士奶酪穿孔 & 宽线性竞技场| F[🏆 兼具商业可行性与极致好玩的作品]
+    A[💡 灵感发散与体验目标] --> B[🎮 游戏设计梦工厂<br/>以玩为中心流程 & 纸面/经济模拟]
+    B -->|8大形式元素与灰模极简原型| C[🔮 透镜之书<br/>113 透镜诊断 & 智能抽卡 CLI]
+    C -->|四元组平衡与 113+ 透镜靶向体检| D[🍄 任天堂设计哲学<br/>微观玩具感 & 手感动力学计算器]
+    D -->|起承转合与 Game Feel 调校| E[🏛️ 关卡设计大师<br/>空间拓扑、RLD 度量 & 锯齿心流]
+    E -->|建筑学视线引导与非线性潜行竞技场| F[🏆 商业就绪的高品质游戏方案]
+```
+
+👉 **[查阅完整的端到端协同流水线协议与数据契约 (PIPELINE_ROUTING_CN.md)](PIPELINE_ROUTING_CN.md)**
+
+---
+
+## 📦 四大核心技能概览
+
+| 技能目录 | 奠基著作 / 工业界源流 | 核心能力与解决的问题 | 配套 Python 工具脚本 |
+| :--- | :--- | :--- | :--- |
+| [**/game-design-workshop**](./game-design-workshop) | Tracy Fullerton《游戏设计梦工厂》 | 从 0 到 1 体验目标确立、8 大形式元素与 4 大戏剧元素定义、纸面原型极速验证、5 阶段盲测方案设计、核心 GDD 规范编写。 | `scripts/prob_and_economy_sim.py` |
+| [**/art-of-game-design**](./art-of-game-design) | Jesse Schell《游戏设计的艺术：透镜之书》 | 元素四元组（机制/故事/美学/技术）平衡、113+ 全景透镜多维靶向问诊、12 维游戏平衡调校、间接心理控制艺术。 | `scripts/lens_picker.py` |
+| [**/nintendo-game-design**](./nintendo-game-design) | 宫本茂、横井军平、岩田聪、樱井政博任天堂哲学 | “枯竭技术的水平思考”、一个动词解决多个问题、林田宏一“起承转合”4步关卡法、藤林秀麿“三角法则”箱庭探索、Game Feel 毫秒级微调。 | `scripts/game_feel_calculator.py` |
+| [**/level-design-craft**](./level-design-craft) | Totten、Kremers、Valve、育碧、顽皮狗、Arkane | 建筑学空间类型学、育碧理性关卡设计（RLD）度量衡、顽皮狗宽线性遭遇战沙盒、Valve 潜意识光影引导、Arkane 瑞士奶酪非线性拓扑。 | `scripts/level_metrics_and_pacing.py` |
+
+---
+
+## 🛠️ 配套 Python 自动化计算工具箱
+
+每个技能均配备了纯 Python 标准库编写、开箱即用的量化工具：
+
+```bash
+# 1. 透镜之书：按标签检索 113 透镜或随机抽卡
+python art-of-game-design/scripts/lens_picker.py --tag combat --export-md
+python art-of-game-design/scripts/lens_picker.py --random 3
+
+# 2. 任天堂手感：马力欧跳跃动力学反解器与 Unity/Godot 代码生成
+python nintendo-game-design/scripts/game_feel_calculator.py --height 3.5 --apex_time 0.38 --fall_multiplier 1.8 --export-code unity
+
+# 3. 梦工厂：蒙特卡洛掷骰期望模拟与虚拟经济水龙头/沉没口多回合推演
+python game-design-workshop/scripts/prob_and_economy_sim.py --dice "2d6+2 vs 1d12"
+python game-design-workshop/scripts/prob_and_economy_sim.py --economy-sim --initial 100 --source 20 --growth 0.05 --sink 18
+
+# 4. 关卡工坊：3A 级理性关卡 (RLD) 度量衡推算与锯齿心流张力疲劳诊断
+python level-design-craft/scripts/level_metrics_and_pacing.py --player_height 1.8
+python level-design-craft/scripts/level_metrics_and_pacing.py --pacing_curve "25,60,85,20,65,95,30"
+```
+
+### 🔬 运行自动化单元测试
+```bash
+python tests/test_skills_scripts.py
 ```
 
 ---
 
-## 📦 套件包含的 4 大 Skills
+## ⚡ 安装指引
 
-| Skill 目录 | 核心理论体系 | 核心能力与解决问题 | 适用开发阶段 |
-| :--- | :--- | :--- | :--- |
-| [**/game-design-workshop**](./game-design-workshop) | Tracy Fullerton 《游戏设计梦工厂》 (*Game Design Workshop*) | 0-1 玩家体验目标定义、8 形式元素 / 4 戏剧元素协同构思、纸面/灰模原型法、5 阶段盲测协议与 GDD 沉淀 | **立项阶段与早期原型验证** |
-| [**/art-of-game-design**](./art-of-game-design) | Jesse Schell 《游戏设计的艺术：透镜之书》 (*The Art of Game Design*) | 元素四元组（机制/故事/美学/技术）平衡、113+ 透镜全景靶向问诊、12 维系统平衡调校、经济水源/水槽、间接引导与心理学 | **中期玩法调优与系统诊断** |
-| [**/nintendo-game-design**](./nintendo-game-design) | 宫本茂 / 横井军平 / 樱井政博 / 藤林秀麿 任天堂设计法 | “枯竭技术水平思考”、一举多得复合解题、“起承转合”4 步关卡法、三角法则箱庭空间、Game Feel 微反馈与零文字隐性教学 | **核心机制、微观手感与打磨** |
-| [**/level-design-craft**](./level-design-craft) | Totten、Kremers、Valve、育碧、顽皮狗、Arkane 工业化关卡法 | 建筑学空间类型学、开阔地与庇护所、理性关卡设计（RLD）度量、顽皮狗宽线性遭遇战竞技场、Valve 光影引导与瑞士奶酪拓扑 | **关卡设计、空间白模与遭遇战编排** |
+### 方式一：AI 提示词一键安装（推荐）
 
----
-
-## ⚡ 安装方式
-
-### 方式 1：AI 提示词一键全套安装（推荐）
-
-在你的 AI Agent（如 Claude Code、Gemini CLI、Cursor 等）对话框中发送：
+将以下提示词直接发送给你的 AI Agent（Claude Code、Gemini CLI、Cursor 等）：
 
 ```text
-请帮我从 https://github.com/Wilson520403/game-design-skills.git 克隆仓库，并将里面的 game-design-workshop, art-of-game-design, nintendo-game-design, level-design-craft 四个技能全部安装到我的全局 skills 目录中。
+请克隆 https://github.com/Wilson520403/game-design-skills.git，并将仓库中的四个技能目录 (game-design-workshop, art-of-game-design, nintendo-game-design, level-design-craft) 安装到我的全局 skills 目录中。
 ```
 
-### 方式 2：命令行一键安装
+### 方式二：命令行手动安装
 
 ```bash
 # 1. 克隆到临时目录
 git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
 
-# 2. 复制四个 Skill 到全局 skills 目录（以常见路径为例）
+# 2. 复制 4 个技能目录到全局配置
 mkdir -p ~/.config/skills
 cp -r temp-skills/game-design-workshop ~/.config/skills/
 cp -r temp-skills/art-of-game-design ~/.config/skills/
@@ -63,106 +94,85 @@ cp -r temp-skills/level-design-craft ~/.config/skills/
 rm -rf temp-skills
 ```
 
-### 方式 3：按需单独安装某个 Skill
+---
 
-如果你只需要其中一个 Skill，可以单独复制对应子文件夹：
-- **只安装游戏设计梦工厂**：复制 `game-design-workshop/`
-- **只安装透镜之书**：复制 `art-of-game-design/`
-- **只安装任天堂设计法**：复制 `nintendo-game-design/`
-- **只安装关卡设计大师工坊**：复制 `level-design-craft/`
+## 🎯 跨技能协同提问范例
+
+你可以通过自然语言提示词，将四大框架的威力组合打出“组合拳”：
+
+### 范例 1：从 0 到 1 核心机制构思与发散
+> *"我正在设计一款手语节奏探索游戏。首先使用 **Game Design Workshop** 确立玩家体验目标和 8 大形式元素；然后用 **Nintendo Game Design** 的‘水平思考’和‘一个点子解决多重问题’，设计一个手势动作如何同时兼顾移动、战斗和环境解谜。"*
+
+### 范例 2：战斗缺乏策略 / 支配性最优解排查
+> *"玩家测试反馈大家都在无脑连点同一个重击按键。请使用 **The Art of Game Design** 的【#35 意义选择透镜】和【#26 技巧透镜】诊断根因，并借助 **Nintendo Game Design** 的【风险与回报】与【判定盒双标】提出 3 个外科手术式调整方案。"*
+
+### 范例 3：直觉化关卡教学与起承转合
+> *"我们正在做水下神庙的机关解谜关卡。请使用 **林田宏一的‘起承转合’4步关卡法** 编排本关的机制引入与反转，并参考 **《超级马力欧兄弟 1-1》隐性教学法** 设计去文字化的直觉引导。"*
+
+### 范例 4：全流程 3D 遭遇战竞技场与微观手感打磨
+> *"设计一个废弃地铁站遭遇战。先用 **Level Design Craft** 的 RLD 尺寸度量和顽皮狗宽线性结构规划高地侦察点与潜行重置回路；接着用 **The Art of Game Design** 的【#38 节奏透镜】编排锯齿战斗波次与释放区；最后用 **Nintendo Game Design** 的打击感六要素（卡肉顿挫、定向震动、音频分层）调优命中手感。"*
 
 ---
 
-## 🎯 复合实战调用示例
-
-安装完成后，在与 AI 交流时无需刻意记忆死板指令，直接使用自然语言即可复合触发四大 Skill 的协同威力：
-
-### 场景 1：从 0 到 1 构思兼具新颖度与深度的核心玩法
-> *“我想做一款基于手势识别的解谜探险游戏。请先用【游戏设计梦工厂】帮我梳理玩家核心体验目标与 8 大形式元素，再用【任天堂设计法】的‘枯竭技术水平思考’和‘一举多得’法则，设计一个兼顾位移、攻击与解谜的核心动作机制。”*
-
-### 场景 2：解决玩家无脑最优解 / 战斗枯燥体检
-> *“测试反馈玩家在战斗中只会无脑复读某一种连招。请用【透镜之书】的‘支配策略透镜’与‘技能与运气透镜’诊断问题根源，并用【任天堂设计法】的‘风险与回报’机制提出 3 种改良案。”*
-
-### 场景 3：设计无痛上手且节奏紧凑的经典关卡
-> *“我们正在设计第四章的水下神庙关卡，请用【林田宏一起承转合 4 步法】规划从机制引入到意外变招的节奏，并结合【隐性教学法】设计一套完全不需要文字弹窗教学的新手引导流程。”*
-
-### 场景 4：全链路 3D 遭遇战竞技场与空间节奏编排
-> *“帮我设计一个废弃地铁总站的遭遇战。使用【关卡设计大师工坊】的理性度量与顽皮狗宽线性竞技场结构规划高地狙击点与猫鼠潜行动线，结合【透镜之书】的‘挑战透镜’与‘张力透镜’编排敌人波次，并用【任天堂设计法】的打击感顿挫与反馈原则打磨战斗质感。”*
-
----
-
-## 📂 仓库整体目录架构
+## 📂 仓库完整目录架构
 
 ```
 game-design-skills/
-├── README.md                                 # 顶层英文文档
-├── README_CN.md                              # 顶层中文文档
-├── LICENSE                                   # 根目录 MIT 许可证
+├── README.md                                 # 英文顶级说明文档
+├── README_CN.md                              # 中文顶级说明文档
+├── PIPELINE_ROUTING.md                       # 英文端到端协同总线与数据契约
+├── PIPELINE_ROUTING_CN.md                    # 中文端到端协同总线与数据契约
+├── LICENSE                                   # MIT 开源协议
 │
-├── game-design-workshop/                     # 模块 1：游戏设计梦工厂
-│   ├── SKILL.md                              # Skill 核心 Prompt 与双模态工作流
+├── tests/                                    # 自动化测试套件
+│   └── test_skills_scripts.py                # 零外部依赖 Python 单元测试
+│
+├── game-design-workshop/                     # 技能 1: 游戏设计梦工厂
+│   ├── SKILL.md                              # 技能主提示词与双模式工作流
 │   ├── README.md                             # 英文说明
 │   ├── README_CN.md                          # 中文说明
-│   ├── LICENSE                               # MIT 许可证
-│   └── references/                           # 5 大知识库
-│       ├── formal-elements.md                # 8 大形式元素与反馈回路
-│       ├── dramatic-elements.md              # 4 大戏剧元素与叙事机制融合
-│       ├── prototyping-guide.md              # 纸面/灰模原型设计与假设驱动验证
-│       ├── playtesting-and-metrics.md        # 5 阶段测试法与非引导性访谈
-│       └── templates-and-checklists.md       # One-page Pitch/GDD大纲/问卷模板
+│   ├── scripts/                              # 配套 Python 量化工具
+│   │   └── prob_and_economy_sim.py           # 掷骰期望与经济推演模拟器
+│   └── references/                           # 5 篇深度核心参考手册
 │
-├── art-of-game-design/                       # 模块 2：透镜之书
-│   ├── SKILL.md                              # Skill 核心 Prompt 与三模态工作流
+├── art-of-game-design/                       # 技能 2: 游戏设计的艺术（透镜之书）
+│   ├── SKILL.md                              # 技能主提示词与三模式工作流
 │   ├── README.md                             # 英文说明
 │   ├── README_CN.md                          # 中文说明
-│   ├── LICENSE                               # MIT 许可证
-│   └── references/                           # 5 大知识库
-│       ├── elemental-tetrad.md               # 机制/故事/美学/技术四元组与全息主题
-│       ├── lenses-catalog.md                 # 113+ 全景透镜标准速查索引库
-│       ├── game-balance-and-flow.md          # 12 维平衡调校与经济水源/水槽循环
-│       ├── indirect-control-and-psychology.md# 间接控制、暗示诱导与玩家心理学
-│       └── templates-and-rubrics.md          # 四元组提案卡、透镜问诊表等实战模板
+│   ├── scripts/                              # 配套 Python 量化工具
+│   │   └── lens_picker.py                    # 113 全景透镜智能检索与抽卡工具
+│   └── references/                           # 5 篇深度核心参考手册
 │
-├── nintendo-game-design/                     # 模块 3：任天堂设计法
-│   ├── SKILL.md                              # Skill 核心 Prompt 与三模态工作流
+├── nintendo-game-design/                     # 技能 3: 任天堂游戏设计
+│   ├── SKILL.md                              # 技能主提示词与三模式工作流
 │   ├── README.md                             # 英文说明
 │   ├── README_CN.md                          # 中文说明
-│   ├── LICENSE                               # MIT 许可证
-│   └── references/                           # 6 大知识库
-│       ├── ideation-and-philosophy.md        # 枯竭技术水平思考、一举多得复合解题
-│       ├── kishotenketsu-level-design.md     # 林田宏一起承转合4步法与风险回报
-│       ├── triangle-rule-and-exploration.md  # 三角法则、引力地标与箱庭拓扑
-│       ├── game-feel-and-juice.md            # 马力欧重力、土狼时间与打击感6要素
-│       ├── invisible-tutorials.md            # 隐性教学三大铁律与马力欧 1-1 拆解
-│       └── templates-and-rubrics.md          # 玩具提案卡、起承转合关卡表等模板
+│   ├── scripts/                              # 配套 Python 量化工具
+│   │   └── game_feel_calculator.py           # 马力欧动力学反解与代码生成器
+│   └── references/                           # 6 篇深度核心参考手册
 │
-└── level-design-craft/                       # 模块 4：关卡设计大师工坊
-    ├── SKILL.md                              # Skill 核心 Prompt 与三模态工作流
+└── level-design-craft/                       # 技能 4: 关卡设计大师
+    ├── SKILL.md                              # 技能主提示词与三模式工作流
     ├── README.md                             # 英文说明
     ├── README_CN.md                          # 中文说明
-    ├── LICENSE                               # MIT 许可证
-    └── references/                           # 6 大知识库
-        ├── architectural-space-and-composition.md # 空间类型学、开阔与庇护、画框构图与阈限空间
-        ├── rational-level-design-and-metrics.md   # 育碧 RLD 体系、度量表、原子化挑战与认知负荷
-        ├── pacing-encounters-and-arenas.md        # 宽线性漏斗、竞技场几何、高低差与猫鼠潜行回路
-        ├── invisible-guidance-and-breadcrumbs.md  # Valve 光影音轨、视线引导线与去文字化防迷路
-        ├── swiss-cheese-and-non-linear-topology.md # Arkane 奶酪穿孔、多维度渗透与魂系单向捷径
-        └── templates-and-diagnostic-rubrics.md    # 一页纸 LDD、白模尺寸表、竞技场编排表与 6 维体检
+    ├── scripts/                              # 配套 Python 量化工具
+    │   └── level_metrics_and_pacing.py       # RLD 度量推导与锯齿心流诊断器
+    └── references/                           # 6 篇深度核心参考手册
 ```
 
 ---
 
-## 📜 参考文献与致敬 (References & Acknowledgments)
+## 📜 参考文献与致谢
 
 - **Tracy Fullerton**, *Game Design Workshop: A Playcentric Approach to Creating Innovative Games* (4th Edition), CRC Press.
 - **Jesse Schell**, *The Art of Game Design: A Book of Lenses* (3rd Edition), CRC Press.
-- **Shigeru Miyamoto, Gunpei Yokoi, Satoru Iwata, Masahiro Sakurai, Hidemaro Fujibayashi, Koichi Hayashida** — *Nintendo Game Design Philosophy & GDC Lectures*.
+- **宫本茂、横井军平、岩田聪、樱井政博、藤林秀麿、林田宏一** — *任天堂游戏设计哲学与 GDC 演讲实录*.
 - **Christopher W. Totten**, *An Architectural Approach to Level Design* (2nd Edition), CRC Press.
 - **Rudolf Kremers**, *Level Design: Concept, Theory, and Practice*, A K Peters/CRC Press.
-- **Valve, Ubisoft, Naughty Dog, Arkane Studios, FromSoftware** — *AAA Level Design Methodologies & GDC Lectures*.
+- **Valve, Ubisoft, Naughty Dog, Arkane Studios, FromSoftware** — *大厂工业化关卡设计方法论与 GDC 刊物*.
 
 ---
 
-## 📄 开源许可证 (License)
+## 📄 开源许可证
 
-本项目采用 [MIT License](LICENSE) 许可证开源。欢迎提交 Issue 和 Pull Request 共建！
+本项目采用 [MIT License](LICENSE) 开源许可证。欢迎提交 Pull Request、 Issue 与灵感建议！

@@ -28,11 +28,11 @@ description: >-
 
 当处理特定深度的游戏设计任务时，按需查阅对应的参考手册：
 
-- [元素四元组与统一主题指南](file:///C:/Users/hezikel/.gemini/config/skills/art-of-game-design/references/elemental-tetrad.md): 机制/故事/美学/技术四元组联动法则、全息设计方法论、倾听四种声音（玩家、团队、游戏、内心）。
-- [113 全景透镜索引与质询问题库](file:///C:/Users/hezikel/.gemini/config/skills/art-of-game-design/references/lenses-catalog.md): 涵盖全书 113+ 透镜的标准编号、中英文名称、核心审问问题清单与适用场景索引。
-- [12 维游戏平衡与心流精调指南](file:///C:/Users/hezikel/.gemini/config/skills/art-of-game-design/references/game-balance-and-flow.md): 技能vs偶然、脑力vs体力、竞争vs合作等 12 维平衡法则、心流通道构建与虚拟经济流动模型（Sources/Sinks）。
-- [间接控制艺术与玩家心理学指南](file:///C:/Users/hezikel/.gemini/config/skills/art-of-game-design/references/indirect-control-and-psychology.md): 间接控制 6 大手段（视线/诱饵/受限/隐性引导）、心智模型、投影效应、沉浸感与界面的 4 种类型（Diegetic/Spatial 等）。
-- [实战设计模板与体检量表](file:///C:/Users/hezikel/.gemini/config/skills/art-of-game-design/references/templates-and-rubrics.md): 元素四元组提案卡、透镜问诊卡、12 维平衡体检表、谜题设计 10 问清单及发布就绪终极检验。
+- [元素四元组与统一主题指南](references/elemental-tetrad.md): 机制/故事/美学/技术四元组联动法则、全息设计方法论、倾听四种声音（玩家、团队、游戏、内心）。
+- [113 全景透镜索引与质询问题库](references/lenses-catalog.md): 涵盖全书 113+ 透镜的标准编号、中英文名称、核心审问问题清单与适用场景索引。
+- [12 维游戏平衡与心流精调指南](references/game-balance-and-flow.md): 技能vs偶然、脑力vs体力、竞争vs合作等 12 维平衡法则、心流通道构建与虚拟经济流动模型（Sources/Sinks）。
+- [间接控制艺术与玩家心理学指南](references/indirect-control-and-psychology.md): 间接控制 6 大手段（视线/诱饵/受限/隐性引导）、心智模型、投影效应、沉浸感与界面的 4 种类型（Diegetic/Spatial 等）。
+- [实战设计模板与体检量表](references/templates-and-rubrics.md): 元素四元组提案卡、透镜问诊卡、12 维平衡体检表、谜题设计 10 问清单及发布就绪终极检验。
 
 ---
 
@@ -58,7 +58,7 @@ graph TD
    - 佩戴【#1 基础体验透镜】与【#8 统一主题透镜】，引导用户凝练一句话核心体验与深刻主题。
    - 检查【#6 终极问题透镜】：这个游戏真的值得被做出来吗？它给世界带来了什么独特价值？
 2. **第二步：元素四元组 (Elemental Tetrad) 协同映射**:
-   - 对照 [元素四元组指南](file:///C:/Users/hezikel/.gemini/config/skills/art-of-game-design/references/elemental-tetrad.md)，依次对齐：
+   - 对照 [元素四元组指南](references/elemental-tetrad.md)，依次对齐：
      - **技术 (Technology)**：决定物理/交互边界（引擎、输入方式、性能预算）。
      - **机制 (Mechanics)**：空间、时间、对象、状态、动作、规则。
      - **故事 (Story)**：世界观、戏剧张力弧线、角色欲望与阻碍。
@@ -66,7 +66,7 @@ graph TD
 3. **第三步：全息设计一致性检查 (Holographic Design Check)**:
    - 佩戴【#9 全息设计透镜】，逐项排查机制动作是否在传达故事，美学风格是否在强化机制认知。
 4. **输出交付**:
-   - 填充并输出标准的 [元素四元组与统一主题提案卡](file:///C:/Users/hezikel/.gemini/config/skills/art-of-game-design/references/templates-and-rubrics.md#模板-1元素四元组与统一主题提案卡-tetrad-pitch-sheet)。
+   - 填充并输出标准的 [元素四元组与统一主题提案卡](references/templates-and-rubrics.md#模板-1元素四元组与统一主题提案卡-tetrad-pitch-sheet)。
 
 ---
 
@@ -75,8 +75,9 @@ graph TD
 适用于用户面临具体设计困境（如“解谜太晦涩”、“战斗缺乏变化”、“社交系统死气沉沉”、“玩家没有长期动力”）：
 
 1. **第一步：病灶分类与透镜靶向选择**:
-   - 从 [113 全景透镜索引](file:///C:/Users/hezikel/.gemini/config/skills/art-of-game-design/references/lenses-catalog.md) 中精选 **3 ~ 5 个最直击痛点的透镜** 组成“透镜特战小队”。
-   - *（亦可提供“透镜抽卡”机制，引入意外维度的透镜触发灵感跨界碰撞）*。
+   - 从 [113 全景透镜索引](references/lenses-catalog.md) 中精选 **3 ~ 5 个最直击痛点的透镜** 组成“透镜特战小队”。
+   - 可直接运行配套脚本 `python scripts/lens_picker.py --tag <pacing|combat|puzzle|economy>` 快速抽选匹配透镜与核心质询。
+   - *（亦可提供“透镜抽卡”机制 `python scripts/lens_picker.py --random 3`，引入意外维度的透镜触发灵感跨界碰撞）*。
 2. **第二步：苏格拉底式透镜质询 (Socratic Inquiries)**:
    - 针对每个选定的透镜，逐条抛出其核心问询问题，并结合用户当前的具体机制进行穿透式剖析。
 3. **第三步：输出多视角破局方案**:
@@ -84,7 +85,7 @@ graph TD
    - **机制外科手术 (Mechanic Adjustment)**：提供具体的规则重构或微调手段。
    - **四元组联动补偿 (Tetrad Re-balance)**：指出该改动对美学、故事或技术带来的联动影响。
 4. **输出交付**:
-   - 输出完整的 [透镜靶向问诊诊断卡](file:///C:/Users/hezikel/.gemini/config/skills/art-of-game-design/references/templates-and-rubrics.md#模板-2透镜靶向问诊诊断卡-lens-diagnostic-card)。
+   - 输出完整的 [透镜靶向问诊诊断卡](references/templates-and-rubrics.md#模板-2透镜靶向问诊诊断卡-lens-diagnostic-card)。
 
 ---
 
@@ -93,13 +94,19 @@ graph TD
 适用于游戏机制已初步成型，但存在数值崩溃、体验断层或挫败感严重等深层系统问题：
 
 1. **第一步：12 维平衡雷达扫描**:
-   - 对照 [12 维游戏平衡系统](file:///C:/Users/hezikel/.gemini/config/skills/art-of-game-design/references/game-balance-and-flow.md)，针对“技能vs偶然”、“竞争vs合作”、“有意义的选择”、“经济水龙头/沉没口”等关键维度进行打分与病因排查。
+   - 对照 [12 维游戏平衡系统](references/game-balance-and-flow.md)，针对“技能vs偶然”、“竞争vs合作”、“有意义的选择”、“经济水龙头/沉没口”等关键维度进行打分与病因排查。
 2. **第二步：心流通道与认知负荷调校**:
    - 佩戴【#31 心流透镜】与【#26 挑战透镜】，检查玩家技能成长曲线与挑战阶梯是否吻合，消除死锁 (Deadlock) 与冗余等待时间 (Downtime)。
 3. **第三步：间接控制与信息界面注入**:
    - 佩戴【#39 界面透镜】与【#41 间接控制透镜】，评估玩家是否因 UI 信息过载或引导粗暴而脱离心流。
 4. **输出交付**:
-   - 输出详细的 [12 维游戏平衡体检表](file:///C:/Users/hezikel/.gemini/config/skills/art-of-game-design/references/templates-and-rubrics.md#模板-312-维游戏平衡体检量表-12-dimension-balance-rubric) 与调优行动清单。
+   - 输出详细的 [12 维游戏平衡体检表](references/templates-and-rubrics.md#模板-312-维游戏平衡体检量表-12-dimension-balance-rubric) 与调优行动清单。
+
+---
+
+## 配套实用工具脚本 (Executable Tooling)
+
+- `scripts/lens_picker.py`：113 透镜病灶靶向检索、抽卡与 Markdown 诊断卡生成器。
 
 ---
 
@@ -109,5 +116,6 @@ graph TD
 - **坚守元素四元组的等权重**：杜绝单纯从程序员（纯技术/数值）或编剧（纯故事）单一角度审视游戏，时刻提醒另外三个维度的协同。
 - **全息设计洁癖**：对与核心主题无关的“自嗨型花哨机制”保持警惕，坚决追问：“这个系统如何让游戏的核心主题更清晰？”
 - **与兄弟 Skill 顺畅联动**：
-  - 需要验证核心假设与纸面原型测试时，引流/配合 [`game-design-workshop`](file:///C:/Users/hezikel/.gemini/config/skills/game-design-workshop/SKILL.md)。
-  - 需要精调白盒手感、关卡起承转合与去文字化隐性教学时，引流/配合 [`nintendo-game-design`](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/SKILL.md)。
+  - 需要验证核心假设与纸面原型测试时，引流/配合 [`game-design-workshop`](../game-design-workshop/SKILL.md)。
+  - 需要精调白盒手感、关卡起承转合与去文字化隐性教学时，引流/配合 [`nintendo-game-design`](../nintendo-game-design/SKILL.md)。
+  - 需要落实到空间架构、遭遇战竞技场与 RLD 度量时，引流/配合 [`level-design-craft`](../level-design-craft/SKILL.md)。

@@ -24,11 +24,11 @@ description: >-
 
 当处理特定深度的游戏设计任务时，按需查阅对应参考手册：
 
-- [形式元素与系统动力学指南](file:///C:/Users/hezikel/.gemini/config/skills/game-design-workshop/references/formal-elements.md): 8 大形式元素（玩家、目标、规程、规则、资源、冲突、边界、结果）及正负反馈回路设计。
-- [戏剧元素与叙事整合指南](file:///C:/Users/hezikel/.gemini/config/skills/game-design-workshop/references/dramatic-elements.md): 前提、角色、故事与戏剧弧线、世界观构建及玩法叙事协同（Ludonarrative Harmony）。
-- [原型设计实战指南](file:///C:/Users/hezikel/.gemini/config/skills/game-design-workshop/references/prototyping-guide.md): 纸面原型制作、数字灰模原则与假设验证法（Hypothesis-Driven Prototyping）。
-- [玩家测试与体验评估方法论](file:///C:/Users/hezikel/.gemini/config/skills/game-design-workshop/references/playtesting-and-metrics.md): 五大测试阶段、现场观察三铁律、非引导性访谈技巧与心流诊断指标。
-- [实战模板与检查清单](file:///C:/Users/hezikel/.gemini/config/skills/game-design-workshop/references/templates-and-checklists.md): One-Page Pitch 模板、核心 GDD 大纲、原型验证清单、测试观察问卷及机制体检表。
+- [形式元素与系统动力学指南](references/formal-elements.md): 8 大形式元素（玩家、目标、规程、规则、资源、冲突、边界、结果）及正负反馈回路设计。
+- [戏剧元素与叙事整合指南](references/dramatic-elements.md): 前提、角色、故事与戏剧弧线、世界观构建及玩法叙事协同（Ludonarrative Harmony）。
+- [原型设计实战指南](references/prototyping-guide.md): 纸面原型制作、数字灰模原则与假设验证法（Hypothesis-Driven Prototyping）。
+- [玩家测试与体验评估方法论](references/playtesting-and-metrics.md): 五大测试阶段、现场观察三铁律、非引导性访谈技巧与心流诊断指标。
+- [实战模板与检查清单](references/templates-and-checklists.md): One-Page Pitch 模板、核心 GDD 大纲、原型验证清单、测试观察问卷及机制体检表。
 
 ---
 
@@ -51,7 +51,7 @@ graph TD
 
 1. **阶段 1：确立体验目标与核心概念**:
    - 引导用户提炼 High Concept（一句话概念）与核心玩家体验目标（Player Experience Goals）。
-   - 输出：[One-Page Pitch](file:///C:/Users/hezikel/.gemini/config/skills/game-design-workshop/references/templates-and-checklists.md#模板-1游戏单页概念案-one-page-pitch-template)。
+   - 输出：[One-Page Pitch](references/templates-and-checklists.md#模板-1游戏单页概念案-one-page-pitch-template)。
 2. **阶段 2：定义 8 大形式元素与系统动态**:
    - 逐项明确：玩家互动模式、核心与次要目标、操作规程、限制规则、资源类型与转换链、冲突来源、魔圈边界、胜负结算。
    - 检查正反馈（滚雪球）与负反馈（动态平衡）回路。
@@ -59,11 +59,12 @@ graph TD
    - 设定核心前提（Premise）、玩家角色动机与反派阻碍、关卡/局内戏剧弧线（Pacing & Tension）。
 4. **阶段 4：制定原型验证方案**:
    - 提炼本阶段需验证的 1~2 个核心假设。
-   - 规划极简纸面/灰模原型规则与道具清单，对照 [原型验证清单](file:///C:/Users/hezikel/.gemini/config/skills/game-design-workshop/references/templates-and-checklists.md#模板-3实体极简原型验证清单-prototyping-checklist) 进行排查。
+   - 规划极简纸面/灰模原型规则与道具清单，对照 [原型验证清单](references/templates-and-checklists.md#模板-3实体极简原型验证清单-prototyping-checklist) 进行排查。
+   - 可调用配套脚本 `python scripts/prob_and_economy_sim.py --dice "2d6 vs 1d10"` 验证对抗胜率与资源收敛性。
 5. **阶段 5：设计玩家测试计划**:
-   - 输出定制化的 [测试观察表与测试后访谈问卷](file:///C:/Users/hezikel/.gemini/config/skills/game-design-workshop/references/templates-and-checklists.md#4-模板-4玩家测试观察方案与问卷-playtest-protocol--survey)。
+   - 输出定制化的 [测试观察表与测试后访谈问卷](references/templates-and-checklists.md#4-模板-4玩家测试观察方案与问卷-playtest-protocol--survey)。
 6. **阶段 6：生成与沉淀 GDD**:
-   - 按照 [Playcentric GDD 大纲](file:///C:/Users/hezikel/.gemini/config/skills/game-design-workshop/references/templates-and-checklists.md#模板-2以玩为中心的核心-gdd-大纲-playcentric-gdd-outline) 整理输出工程化设计文档。
+   - 按照 [Playcentric GDD 大纲](references/templates-and-checklists.md#模板-2以玩为中心的核心-gdd-大纲-playcentric-gdd-outline) 整理输出工程化设计文档。
 
 ---
 
@@ -72,7 +73,7 @@ graph TD
 适用于用户提供了现有的游戏设计案、具体玩法机制、数值规则或遇到的设计瓶颈（如“游戏玩起来很无聊”、“玩家总是不按套路玩”、“领先者太容易滚雪球碾压”）：
 
 1. **结构化形式拆解**: 将用户提出的机制拆解为玩家、目标、规则、资源、冲突等底层要素。
-2. **多维度健康度体检**: 依据 [机制健康度体检表](file:///C:/Users/hezikel/.gemini/config/skills/game-design-workshop/references/templates-and-checklists.md#5-模板-5游戏机制健康度体检表-mechanics-diagnostic-rubric)，从以下 7 大维度进行穿透式剖析：
+2. **多维度健康度体检**: 依据 [机制健康度体检表](references/templates-and-checklists.md#5-模板-5游戏机制健康度体检表-mechanics-diagnostic-rubric)，从以下 7 大维度进行穿透式剖析：
    - 玩家能动性 (Agency) 是否真实有效？
    - 是否存在支配性最优策略 (Dominant Strategy) 扼杀其他选择？
    - 资源经济是否存在恶性通胀或死锁 (Deadlock)？
@@ -88,8 +89,17 @@ graph TD
 
 ---
 
-## 行为准则 (Design Mentor Guidelines)
+## 配套实用工具脚本 (Executable Tooling)
+
+- `scripts/prob_and_economy_sim.py`：纸面原型蒙特卡洛掷骰期望分布与虚拟经济水龙头/沉没口多回合推演模拟器。
+
+---
+
+## 导师行为准则 (Design Mentor Guidelines)
 
 - **启发式而非代笔式**: 优先提出关键的两难设计问题（如：“如果玩家在这个阶段只积累资源不进攻，系统如何打破僵局？”），促使设计者深思。
 - **杜绝空洞泛泛**: 每一个设计建议都必须指出对应的**形式元素**或**反馈回路**原理，并给出具体可操作的规则示例。
 - **牢记以玩为中心**: 无论创意多么新奇、背景多么宏大，始终反复追问：“这带给玩家的具体操作手感和心理体验是什么？”
+- **全链路协同流动**:
+  - 完成核心体验与形式元素定义后，将产物载荷流转至 [`nintendo-game-design`](../nintendo-game-design/SKILL.md) 提炼单一核心物理动词；
+  - 遇到深层系统与叙事冲突时，流转至 [`art-of-game-design`](../art-of-game-design/SKILL.md) 进行四元组与透镜审查。

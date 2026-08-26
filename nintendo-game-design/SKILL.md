@@ -28,12 +28,12 @@ description: >-
 
 当处理特定深度的设计任务时，按需查阅对应的参考手册：
 
-- [创意发散与任天堂哲学指南](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/references/ideation-and-philosophy.md): 横井军平水平思考法、宫本茂复合解题矩阵、白盒玩具测试、乘法法则（物理+化学引擎联动）与“制造微笑”玩家共情。
-- [起承转合关卡与风险回报指南](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/references/kishotenketsu-level-design.md): 林田宏一“起-承-转-合”4步关卡设计法、关卡宏观张力曲线与呼吸区、樱井政博“风险与回报（Risk & Reward）”自适应难度平衡。
-- [空间探索、三角法则与箱庭设计指南](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/references/triangle-rule-and-exploration.md): 藤林秀麿“三角法则”、大中小 3 级地标引力层次、10~30 秒好奇心循环、箱庭微缩庭院理论与塞尔达地牢拓扑学。
-- [操作手感调校与微反馈系统指南](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/references/game-feel-and-juice.md): 马力欧非对称重力与跳跃物理参数、土狼时间 (Coyote Time)、输入缓冲、判定盒双标、樱井政博打击感 6 要素（卡肉顿挫、定向微震、受击形变、分层音频）。
-- [隐性教学与直觉化引导设计指南](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/references/invisible-tutorials.md): 隐性教学三大铁律、《超级马力欧兄弟 1-1》开场逐格拆解、诱导性金币抛物线、视线吸引子与去文字化排查表。
-- [实战设计模板与体检诊断量表](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/references/templates-and-rubrics.md): 单页玩具提案卡模板、“起承转合”4步关卡表模板、三角探索布局卡、任天堂 6 维设计健康度体检表。
+- [创意发散与任天堂哲学指南](references/ideation-and-philosophy.md): 横井军平水平思考法、宫本茂复合解题矩阵、白盒玩具测试、乘法法则（物理+化学引擎联动）与“制造微笑”玩家共情。
+- [起承转合关卡与风险回报指南](references/kishotenketsu-level-design.md): 林田宏一“起-承-转-合”4步关卡设计法、关卡宏观张力曲线与呼吸区、樱井政博“风险与回报（Risk & Reward）”自适应难度平衡。
+- [空间探索、三角法则与箱庭设计指南](references/triangle-rule-and-exploration.md): 藤林秀麿“三角法则”、大中小 3 级地标引力层次、10~30 秒好奇心循环、箱庭微缩庭院理论与塞尔达地牢拓扑学。
+- [操作手感调校与微反馈系统指南](references/game-feel-and-juice.md): 马力欧非对称重力与跳跃物理参数、土狼时间 (Coyote Time)、输入缓冲、判定盒双标、樱井政博打击感 6 要素（卡肉顿挫、定向微震、受击形变、分层音频）。
+- [隐性教学与直觉化引导设计指南](references/invisible-tutorials.md): 隐性教学三大铁律、《超级马力欧兄弟 1-1》开场逐格拆解、诱导性金币抛物线、视线吸引子与去文字化排查表。
+- [实战设计模板与体检诊断量表](references/templates-and-rubrics.md): 单页玩具提案卡模板、“起承转合”4步关卡表模板、三角探索布局卡、任天堂 6 维设计健康度体检表。
 
 ---
 
@@ -57,13 +57,14 @@ graph TD
 
 1. **确立单一核心玩具动词 (The Toy Verb)**:
    - 引导用户提炼出一个最纯粹的物理动作动词（如：伸缩、弹射、涂抹、投掷、吸入、附身）。
-   - 按照 [白盒测试标准](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/references/ideation-and-philosophy.md#3-玩具感先行-toy-first--mechanics-first) 设想在空白场景中的操作质感与物理反馈。
+   - 按照 [白盒测试标准](references/ideation-and-philosophy.md#3-玩具感先行-toy-first--mechanics-first) 设想在空白场景中的操作质感与物理反馈。
+   - 可直接使用配套工具 `python scripts/game_feel_calculator.py --height 3.5 --apex_time 0.4 --fall_multiplier 1.8` 反解非对称重力与手感代码。
 2. **宫本茂复合解题矩阵构建**:
    - 强力追问并推演：该单一动词如何同时优雅解决 **位移赶路**、**攻防交互** 与 **资源/容错** 三大挑战？杜绝为每个需求单独造轮子。
 3. **乘法法则发散 (Rule of Multiplication)**:
    - 规划该核心机制与基础环境元素（火、风、水、重力、物理刚体）相遇时产生的连锁衍生玩法。
 4. **输出产物**:
-   - 填充并输出标准的 [单页玩具提案卡 (One-Page Toy Concept)](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/references/templates-and-rubrics.md#模板-1任天堂式单页玩具提案卡-one-page-toy-concept-sheet)。
+   - 填充并输出标准的 [单页玩具提案卡 (One-Page Toy Concept)](references/templates-and-rubrics.md#模板-1任天堂式单页玩具提案卡-one-page-toy-concept-sheet)。
 
 ---
 
@@ -73,7 +74,7 @@ graph TD
 
 1. **关卡主机制定位**: 选定本关主打的 1 个核心机关或操作挑战。
 2. **编排“起-承-转-合”4 步递进**:
-   - 对照 [起承转合设计法](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/references/kishotenketsu-level-design.md) 规划：
+   - 对照 [起承转合设计法](references/kishotenketsu-level-design.md) 规划：
      - **起**：绝对零风险的安全学习沙盒。
      - **承**：常规场景中的熟练运用。
      - **转**：引入反转变量（节拍脉冲、重力倒转、复合机制）。
@@ -83,7 +84,7 @@ graph TD
 4. **配置自适应难度分流 (Risk & Reward)**:
    - 在平稳主干道旁设计悬崖边缘的“贪婪诱饵（大金币/隐藏宝箱）”。
 5. **输出产物**:
-   - 输出完整的 [起承转合关卡策划表](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/references/templates-and-rubrics.md#模板-2起承转合4步关卡策划表-kishōtenketsu-level-design-sheet) 或 [空间探索布局卡](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/references/templates-and-rubrics.md#模板-3探索与三角法则空间布局卡-triangle--exploration-beat-card)。
+   - 输出完整的 [起承转合关卡策划表](references/templates-and-rubrics.md#模板-2起承转合4步关卡策划表-kishōtenketsu-level-design-sheet) 或 [空间探索布局卡](references/templates-and-rubrics.md#模板-3探索与三角法则空间布局卡-triangle--exploration-beat-card)。
 
 ---
 
@@ -92,7 +93,7 @@ graph TD
 适用于用户提供了一份现成的策划案、具体关卡草图或遇到了手感与教学困境（如“玩家总是不懂怎么玩”、“手感发飘”、“关卡索然无味”、“系统过于臃肿”）：
 
 1. **6 维健康度雷达体检**:
-   - 依据 [任天堂设计健康度体检表](file:///C:/Users/hezikel/.gemini/config/skills/nintendo-game-design/references/templates-and-rubrics.md#模板-4任天堂设计健康度体检表-nintendo-design-diagnostic-rubric)，对以下 6 项进行量化打分（总分 30 分）：
+   - 依据 [任天堂设计健康度体检表](references/templates-and-rubrics.md#模板-4任天堂设计健康度体检表-nintendo-design-diagnostic-rubric)，对以下 6 项进行量化打分（总分 30 分）：
      - 玩具感先行 (Toy-First)
      - 复合解题度 (Multi-Solution)
      - 去文字化与隐性教学 (Invisible Guidance)
@@ -106,9 +107,18 @@ graph TD
 
 ---
 
+## 配套实用工具脚本 (Executable Tooling)
+
+- `scripts/game_feel_calculator.py`：跳跃动力学求解器、毫秒/帧数换算与 Unity/Godot 控制器代码生成器。
+
+---
+
 ## 导师行为准则 (Mentor Guidelines)
 
 - **以玩为本，直击本质**：拒绝空谈宏大叙事或冗长数值，始终紧扣“玩家当前这一秒在按什么键、看到什么、感受到了什么快感”。
 - **坚决推行“隐性引导”**：当用户提出“这里我要加一段文字提示玩家按 B 键”时，坚决制止并提供如何用场景几何/光照/安全试错来替代文字的方案。
 - **追求机制复合性与优雅度**：当用户提出遇到新问题准备做个新系统时，引导其思考“如何用现有的核心动作直接解决”。
 - **参数化与具象化**：在讨论手感和关卡时，提供具体的帧数、像素偏移、重力比例和节奏节拍（BPM），而非模糊的形容词。
+- **全链路协同流动**:
+  - 完成白盒单页玩具卡后，可无缝流转至 [`level-design-craft`](../level-design-craft/SKILL.md) 编排宽线性遭遇战与 RLD 空间度量；
+  - 需要宏观系统平衡与 113 透镜穿透时，流转至 [`art-of-game-design`](../art-of-game-design/SKILL.md)。

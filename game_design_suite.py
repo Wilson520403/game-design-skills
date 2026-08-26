@@ -40,10 +40,17 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
 
 # 导入 4 大技能模块
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(BASE_DIR, "art-of-game-design", "scripts"))
-sys.path.insert(0, os.path.join(BASE_DIR, "nintendo-game-design", "scripts"))
-sys.path.insert(0, os.path.join(BASE_DIR, "game-design-workshop", "scripts"))
-sys.path.insert(0, os.path.join(BASE_DIR, "level-design-craft", "scripts"))
+candidate_bases = [
+    BASE_DIR,
+    os.path.abspath(os.path.join(BASE_DIR, "..")),
+    os.path.abspath(os.path.join(BASE_DIR, "..", "..")),
+]
+for base in candidate_bases:
+    for skill_name in ["art-of-game-design", "nintendo-game-design", "game-design-workshop", "level-design-craft"]:
+        script_dir = os.path.join(base, skill_name, "scripts")
+        if os.path.isdir(script_dir) and script_dir not in sys.path:
+            sys.path.insert(0, script_dir)
+
 
 from lens_picker import (
     find_lenses, format_markdown as format_lens_md, format_yaml_payload as format_lens_yaml,

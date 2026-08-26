@@ -163,3 +163,31 @@ graph TD
 
 ### 2.2 锯齿形心流张力曲线 (Sawtooth Pacing Curve)
 - 难度不能平直上升，而应呈现**“阶梯爬升 - 爆发决战 - 坠入安全呼吸区 - 再爬升”**的锯齿节拍。让玩家在击败 Boss 后有时间享受战利品、整理背包、品味成就感。
+
+---
+
+## 3. 数据驱动的透镜遥测指标映射 (Lens-to-Telemetry & Data-Driven Balance)
+
+在工业化开发与线上运营中，设计师必须将定性的“透镜质询”转化为**量化的数据埋点（Telemetry Events）与健康阈值报警**：
+
+```mermaid
+graph LR
+    Log[1. 运行时数据埋点 Telemetry] --> Agg[2. KPI 聚合与方差分析]
+    Agg --> Alert{3. 触发异常阈值?}
+    Alert -->|是| Trace[4. 佩戴特定透镜靶向溯源]
+    Trace --> Fix[5. 机制外科手术与热更精调]
+    Fix --> Log
+    Alert -->|否| OK[维持平衡监控]
+```
+
+### 3.1 核心透镜遥测对照表
+
+| 核心透镜 | 客户端/服务端埋点事件 (Telemetry Events) | 核心监控指标与量化公式 (KPI & Formulas) | 健康参考区间与失衡预警阈值 |
+| :--- | :--- | :--- | :--- |
+| **【#31 心流透镜】** | `level_start`, `player_death`, `checkpoint_pass`, `session_quit` | **通关难度与重试次数**：<br>$\text{RetryRate} = \frac{\text{Total Deaths}}{\text{Unique Cleared Players}}$ | 🟢 **健康**：首通率 45%~75%，平均重试 1~3 次。<br>🔴 **焦虑预警**：首通率 $<20\%$，重试 $\ge 6$ 次且退游率激增；<br>🟡 **厌倦预警**：首通率 $>95\%$，无伤通关率过高。 |
+| **【#32 有意义的选择】** | `weapon_equipped`, `skill_talent_upgraded`, `win_loss_settle` | **流派多样性信息熵 (Build Entropy)**：<br>$H(X) = -\sum_{i=1}^n p_i \log_2 p_i$<br>（$p_i$ 为流派 $i$ 的选用率） | 🟢 **健康**：$H(X)$ 接近理论最大值，无单一流派垄断；<br>🔴 **支配策略预警**：单一武器/流派选用率 $>35\%$ 且胜率显著偏高（$>55\%$）。 |
+| **【#88 经济水龙头与沉没口】** | `currency_minted` (产出), `currency_burned` (消耗), `wallet_snapshot` (每日存量) | **经济通胀指数 (Inflation Ratio)**：<br>$I = \frac{\sum \text{Currency Minted}}{\sum \text{Currency Burned}}$ | 🟢 **健康**：$0.95 \le I \le 1.15$（微通胀促进流动）；<br>🔴 **恶性通胀**：$I > 1.4$（金币沦为数字废纸）；<br>🔴 **通缩死锁**：$I < 0.7$（玩家无钱维修/卡关）。 |
+| **【#26 挑战透镜】** | `combat_hit_taken`, `ttk_player_vs_enemy` (击杀耗时), `potion_used` | **战斗时间与资源消耗方差**：<br>$\sigma^2(\text{TTK})$ 及平均耗药量 | 🟢 **健康**：TTK 符合关卡节奏规划（杂兵 3~6s，精英 20~40s）；<br>🔴 **数值崩塌**：TTK 方差过大，出现秒杀或刮痧。 |
+| **【#97 奖励时刻表】** | `loot_drop_trigger`, `gacha_pull`, `pity_counter_inc` | **变长比率强化方差与保底触发率**：<br>$\text{PityRate} = \frac{\text{Pity Hits}}{\text{Total High-Tier Drops}}$ | 🟢 **健康**：保底触发率维持在 30%~45%（大部分掉落在保底前产生惊喜）；<br>🔴 **伪随机挫败**：保底触发率 $>70\%$（失去惊喜感）。 |
+
+---

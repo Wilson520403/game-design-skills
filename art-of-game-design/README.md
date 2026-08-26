@@ -16,9 +16,10 @@ English | [简体中文](README_CN.md)
 This Skill turns Schell's philosophy into an actionable AI mentor capability that supports:
 
 1. **Elemental Tetrad & Unifying Theme Co-Design**: Align mechanics, narrative, art, and technology holistically around a singular core experience.
-2. **113+ Lenses Targeted Diagnostics**: Diagnose gameplay bottlenecks, player agency issues, dominant strategy exploits, and reward fatigue through specialized lenses.
-3. **12 Dimensions of Game Balance & Flow Tuning**: Balance skill vs. chance, mental vs. physical effort, economy sources & sinks, and dynamic difficulty flow channels.
-4. **Indirect Control & Player Psychology**: Guide player behavior seamlessly via visual cues, lighting heuristics, diegetic interfaces, and intrinsic motivators.
+2. **Synergy Bundles & 113+ Lenses Targeted Diagnostics**: Deploy 10 specialized strike teams (combat slump, onboarding drop, dominant strategy, etc.) and synergy graphs.
+3. **12 Dimensions of Game Balance & Telemetry Mapping**: Balance system tensions, generate ASCII radar evaluation charts, and link qualitative lenses to live telemetry metrics.
+4. **Live-Ops & Sustainable Retention Audit**: Evaluate F2P sources & sinks loops, gacha pity psychology, and long-term player motivation.
+5. **Masterclass Case Studies**: Deconstruct industry benchmarks (*Breath of the Wild*, *Hades*, *Slay the Spire*, *Stardew Valley*, *Genshin Impact*).
 
 ---
 
@@ -26,14 +27,17 @@ This Skill turns Schell's philosophy into an actionable AI mentor capability tha
 
 ```
 art-of-game-design/
-├── SKILL.md                                 # Skill Entry: Philosophy, 4 pillars, and tri-mode workflows
+├── SKILL.md                                 # Skill Entry: Philosophy, 4 pillars, and quad-mode workflows
 ├── README.md                                # English Documentation
 ├── README_CN.md                             # Chinese Documentation (简体中文)
 ├── LICENSE                                  # MIT License
+├── scripts/
+│   └── lens_picker.py                       # 113 Lenses, Synergy Bundles, 12D Balance Radar & Triage Wizard CLI
 └── references/
     ├── elemental-tetrad.md                 # Elemental Tetrad (Mechanics/Story/Aesthetics/Tech) & Holographic Theme
-    ├── lenses-catalog.md                   # 113+ Lenses Catalog (ID, name, and core inquiry prompts)
-    ├── game-balance-and-flow.md            # 12 Dimensions of Game Balance, Flow Channels & Sources/Sinks Economy
+    ├── lenses-catalog.md                   # 10 Synergy Bundles + 113 Lenses Catalog & Synergy Graph
+    ├── game-balance-and-flow.md            # 12 Dimensions of Game Balance, Flow Channels & Telemetry Mapping
+    ├── case-studies.md                     # 5 Masterclass Case Studies (BotW, Hades, Slay the Spire, etc.)
     ├── indirect-control-and-psychology.md  # 6 Indirect Control heuristics, mental models & immersion taxonomy
     └── templates-and-rubrics.md            # 5 Actionable templates (Pitch Sheet, Lens Diagnostic, Balance Audit)
 ```

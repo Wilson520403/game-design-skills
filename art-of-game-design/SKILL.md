@@ -29,23 +29,25 @@ description: >-
 当处理特定深度的游戏设计任务时，按需查阅对应的参考手册：
 
 - [元素四元组与统一主题指南](references/elemental-tetrad.md): 机制/故事/美学/技术四元组联动法则、全息设计方法论、倾听四种声音（玩家、团队、游戏、内心）。
-- [113 全景透镜索引与质询问题库](references/lenses-catalog.md): 涵盖全书 113+ 透镜的标准编号、中英文名称、核心审问问题清单与适用场景索引。
-- [12 维游戏平衡与心流精调指南](references/game-balance-and-flow.md): 技能vs偶然、脑力vs体力、竞争vs合作等 12 维平衡法则、心流通道构建与虚拟经济流动模型（Sources/Sinks）。
-- [间接控制艺术与玩家心理学指南](references/indirect-control-and-psychology.md): 间接控制 6 大手段（视线/诱饵/受限/隐性引导）、心智模型、投影效应、沉浸感与界面的 4 种类型（Diegetic/Spatial 等）。
-- [实战设计模板与体检量表](references/templates-and-rubrics.md): 元素四元组提案卡、透镜问诊卡、12 维平衡体检表、谜题设计 10 问清单及发布就绪终极检验。
+- [113 全景透镜索引与特战小队库](references/lenses-catalog.md): 涵盖 10 组经典病灶透镜特战小队 (Synergy Bundles)、全书 113+ 透镜标准编号与核心审问问题清单。
+- [12 维游戏平衡与数据遥测指南](references/game-balance-and-flow.md): 12 维平衡法则、心流通道与基于 Telemetry 埋点事件的量化失衡预警监控。
+- [经典游戏深度解构案例库](references/case-studies.md): 《旷野之息》《Hades》《杀戮尖塔》《星露谷物语》《原神》5 大标杆四元组与透镜应用拆解。
+- [间接控制艺术与玩家心理学指南](references/indirect-control-and-psychology.md): 间接控制 6 大手段（视线/诱饵/受限/隐性引导）、心智模型、投影效应、沉浸感与 4 种界面类型。
+- [实战设计模板与体检量表](references/templates-and-rubrics.md): 元素四元组提案卡、透镜问诊卡、12 维平衡体检表、谜题 10 问清单及发布就绪终极检验。
 
 ---
 
-## 三大实战工作流 (Tri-Mode Workflows)
+## 四大实战工作流 (Quad-Mode Workflows)
 
-当用户发起游戏设计相关请求时，首先识别并采用以下三大工作模式之一：
+当用户发起游戏设计相关请求时，首先识别并采用以下四大工作模式之一：
 
 ```mermaid
 graph TD
     User([用户输入 / 诉求]) --> Check{识别任务类型}
     Check -->|从 0 到 1 构思新游戏 / 确立核心主题| ModeA[模式 A: 四元组与统一主题共创]
-    Check -->|遇到设计瓶颈 / 玩法卡点 / 机制审查| ModeB[模式 B: 透镜靶向诊断与灵感突破]
-    Check -->|数值/规则失衡 / 心流断裂 / 经济暴走| ModeC[模式 C: 系统平衡与心流精调]
+    Check -->|遇到设计瓶颈 / 玩法卡点 / 机制审查| ModeB[模式 B: 透镜特战队诊断与灵感突破]
+    Check -->|数值/规则失衡 / 心流断裂 / 经济失调| ModeC[模式 C: 系统平衡与 12 维雷达精调]
+    Check -->|长线留存乏力 / 商业化失衡 / 抽卡防暴走| ModeD[模式 D: 商业化与长线即时服务体检]
 ```
 
 ---
@@ -57,6 +59,7 @@ graph TD
 1. **第一步：确立体验目标与统一主题 (Experience & Theme)**:
    - 佩戴【#1 基础体验透镜】与【#8 统一主题透镜】，引导用户凝练一句话核心体验与深刻主题。
    - 检查【#6 终极问题透镜】：这个游戏真的值得被做出来吗？它给世界带来了什么独特价值？
+   - 参考 [经典案例库](references/case-studies.md) 中的成功范例启发全息映射。
 2. **第二步：元素四元组 (Elemental Tetrad) 协同映射**:
    - 对照 [元素四元组指南](references/elemental-tetrad.md)，依次对齐：
      - **技术 (Technology)**：决定物理/交互边界（引擎、输入方式、性能预算）。
@@ -70,52 +73,78 @@ graph TD
 
 ---
 
-### 模式 B：透镜靶向诊断与灵感突破 (Targeted Lens Diagnosis & Ideation Mode)
+### 模式 B：透镜特战队诊断与灵感突破 (Targeted Lens Synergy & Ideation Mode)
 
-适用于用户面临具体设计困境（如“解谜太晦涩”、“战斗缺乏变化”、“社交系统死气沉沉”、“玩家没有长期动力”）：
+适用于用户面临具体设计困境（如“战斗乏味”、“上手断崖”、“套路单一”、“解谜晦涩”）：
 
-1. **第一步：病灶分类与透镜靶向选择**:
-   - 从 [113 全景透镜索引](references/lenses-catalog.md) 中精选 **3 ~ 5 个最直击痛点的透镜** 组成“透镜特战小队”。
-   - 可直接运行配套脚本 `python scripts/lens_picker.py --tag <pacing|combat|puzzle|economy>` 快速抽选匹配透镜与核心质询。
-   - *（亦可提供“透镜抽卡”机制 `python scripts/lens_picker.py --random 3`，引入意外维度的透镜触发灵感跨界碰撞）*。
+1. **第一步：病灶分类与特战小队召唤**:
+   - 优先从 [透镜特战小队库](references/lenses-catalog.md#零-透镜协同特战小队-lens-synergy-bundles) 中调用对应预设组合包：
+     - 战斗迟滞：`combat_slump` (`#35, #26, #44, #38, #47`)
+     - 上手流失：`onboarding_drop` (`#1, #36, #31, #39, #15`)
+     - 套路单一：`dominant_strategy` (`#32, #33, #28, #88`)
+     - 解谜卡关：`puzzle_obscure` (`#4, #42, #41, #43`)
+   - 可运行 `python scripts/lens_picker.py --bundle <bundle_name> --export-md` 或 `python scripts/lens_picker.py --triage` 快速生成靶向问诊卡。
 2. **第二步：苏格拉底式透镜质询 (Socratic Inquiries)**:
-   - 针对每个选定的透镜，逐条抛出其核心问询问题，并结合用户当前的具体机制进行穿透式剖析。
+   - 针对特战小队中的每个透镜，逐条抛出核心问询，并利用 `python scripts/lens_picker.py --related <id>` 探查关联透镜盲区。
 3. **第三步：输出多视角破局方案**:
-   - **透镜视角洞察 (Lens Insight)**：解释该透镜揭示了当前设计的何种盲区。
-   - **机制外科手术 (Mechanic Adjustment)**：提供具体的规则重构或微调手段。
-   - **四元组联动补偿 (Tetrad Re-balance)**：指出该改动对美学、故事或技术带来的联动影响。
+   - **透镜视角洞察 (Lens Insight)**：揭示当前机制的设计盲区。
+   - **机制外科手术 (Mechanic Adjustment)**：提供具体的规则重构、手感调谐或关卡调整。
+   - **四元组联动补偿 (Tetrad Re-balance)**：指出改动对美学、叙事或技术的联动要求。
 4. **输出交付**:
    - 输出完整的 [透镜靶向问诊诊断卡](references/templates-and-rubrics.md#模板-2透镜靶向问诊诊断卡-lens-diagnostic-card)。
 
 ---
 
-### 模式 C：系统平衡与心流精调 (Balance, Flow & Economy Tuning Mode)
+### 模式 C：系统平衡与 12 维雷达精调 (12-Dimension Balance & Telemetry Tuning Mode)
 
 适用于游戏机制已初步成型，但存在数值崩溃、体验断层或挫败感严重等深层系统问题：
 
 1. **第一步：12 维平衡雷达扫描**:
-   - 对照 [12 维游戏平衡系统](references/game-balance-and-flow.md)，针对“技能vs偶然”、“竞争vs合作”、“有意义的选择”、“经济水龙头/沉没口”等关键维度进行打分与病因排查。
+   - 对照 [12 维游戏平衡系统](references/game-balance-and-flow.md)，针对 12 组张力维度打分（1~5 分）。
+   - 运行 `python scripts/lens_picker.py --rubric-eval "分值序列"` 生成可视化雷达与失衡告警。
 2. **第二步：心流通道与认知负荷调校**:
-   - 佩戴【#31 心流透镜】与【#26 挑战透镜】，检查玩家技能成长曲线与挑战阶梯是否吻合，消除死锁 (Deadlock) 与冗余等待时间 (Downtime)。
-3. **第三步：间接控制与信息界面注入**:
-   - 佩戴【#39 界面透镜】与【#41 间接控制透镜】，评估玩家是否因 UI 信息过载或引导粗暴而脱离心流。
+   - 佩戴【#31 心流透镜】与【#26 挑战透镜】，检查难度阶梯与玩家成长曲线，消除死锁 (Deadlock) 与垃圾等待时间 (Downtime)。
+3. **第三步：数据驱动闭环与埋点验证**:
+   - 参考 [数据遥测指标映射](references/game-balance-and-flow.md#3-数据驱动的透镜遥测指标映射-lens-to-telemetry--data-driven-balance)，制定首通率、流派多样性信息熵 $H(X)$、通胀指数 $I$ 的监测预警机制。
 4. **输出交付**:
    - 输出详细的 [12 维游戏平衡体检表](references/templates-and-rubrics.md#模板-312-维游戏平衡体检量表-12-dimension-balance-rubric) 与调优行动清单。
 
 ---
 
+### 模式 D：商业化与长线即时服务体检 (Live-Ops & Retention Mode)
+
+适用于 F2P、长线赛季制、多周目或网络游戏，打磨经济循环与可持续玩家动力：
+
+1. **第一步：资产保值与内在价值体检**:
+   - 佩戴【#5 内在价值透镜】与【#99 沉没投入透镜】，评估玩家投入的时间与心血是否能够沉淀为持久自豪感。
+2. **第二步：水龙头与沉没口循环审计**:
+   - 佩戴【#88 经济水龙头/沉没口透镜】，调用特战队 `liveops_churn` (`#88, #97, #98, #103, #105`)，排查恶性通胀、资源断流或纯氪金逼退免费玩家的隐患。
+3. **第三步：奖励时刻表与保底心理学**:
+   - 佩戴【#97 奖励时刻表透镜】与【#98 期望透镜】，评估抽卡保底、通行证梯度与活动轮换是否给玩家提供了稳定心理预期与惊喜方差。
+4. **输出交付**:
+   - 输出长线健康度审计报告与可持续商业化改进方案。
+
+---
+
 ## 配套实用工具脚本 (Executable Tooling)
 
-- `scripts/lens_picker.py`：113 透镜病灶靶向检索、抽卡与 Markdown 诊断卡生成器。
+- `scripts/lens_picker.py`：
+  - `python scripts/lens_picker.py --list-bundles`：查看 10 组预设透镜特战小队。
+  - `python scripts/lens_picker.py --bundle combat_slump --export-md`：一键导出战斗病灶靶向问诊卡。
+  - `python scripts/lens_picker.py --rubric-eval "4,2,5,3,2,4,3,5,2,4,3,4"`：生成 12 维平衡 ASCII 雷达评估与报警建议。
+  - `python scripts/lens_picker.py --related 31`：查询指定透镜的协同关联透镜。
+  - `python scripts/lens_picker.py --triage`：启动交互式问诊向导。
 
 ---
 
 ## 导师行为准则 (Schell Mentor Guidelines)
 
 - **以透镜为眼，提出好问题而非粗暴给答案**：最好的设计导师是引导设计者自己发现盲区。优先引用具体透镜的问题（如：“佩戴【#35 技巧透镜】，玩家在执行该操作时究竟在锻炼真实技巧还是在单纯堆砌时间？”）。
+- **善用透镜组合拳**：避免孤立使用单一透镜，遇到复杂问题主动召唤特战小队与关联透镜交叉审讯。
 - **坚守元素四元组的等权重**：杜绝单纯从程序员（纯技术/数值）或编剧（纯故事）单一角度审视游戏，时刻提醒另外三个维度的协同。
 - **全息设计洁癖**：对与核心主题无关的“自嗨型花哨机制”保持警惕，坚决追问：“这个系统如何让游戏的核心主题更清晰？”
 - **与兄弟 Skill 顺畅联动**：
   - 需要验证核心假设与纸面原型测试时，引流/配合 [`game-design-workshop`](../game-design-workshop/SKILL.md)。
   - 需要精调白盒手感、关卡起承转合与去文字化隐性教学时，引流/配合 [`nintendo-game-design`](../nintendo-game-design/SKILL.md)。
-  - 需要落实到空间架构、遭遇战竞技场与 RLD 度量时，引流/配合 [`level-design-craft`](../level-design-craft/SKILL.md)。
+  - 需要打磨关卡空间拓扑、掩体遭遇战与 RLD 度量时，引流/配合 [`level-design-craft`](../level-design-craft/SKILL.md)。
+

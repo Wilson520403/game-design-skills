@@ -16,7 +16,11 @@ sys.path.insert(0, os.path.join(BASE_DIR, "nintendo-game-design", "scripts"))
 sys.path.insert(0, os.path.join(BASE_DIR, "game-design-workshop", "scripts"))
 sys.path.insert(0, os.path.join(BASE_DIR, "level-design-craft", "scripts"))
 
-from lens_picker import find_lenses, format_markdown, format_yaml_payload, LENSES_DB, TAG_ALIASES
+from lens_picker import (
+    find_lenses, format_markdown, format_yaml_payload, LENSES_DB, TAG_ALIASES,
+    SYNERGY_BUNDLES, SYNERGY_GRAPH, find_bundle, find_related_lenses,
+    evaluate_balance_rubric, run_triage_wizard
+)
 from game_feel_calculator import (
     solve_jump_kinematics, solve_horizontal_kinematics, calculate_tolerances,
     render_ascii_jump_trajectory, generate_unity_csharp, generate_godot_gdscript,
@@ -26,7 +30,11 @@ from prob_and_economy_sim import (
     parse_single_roll, simulate_single_dice, simulate_versus_dice, simulate_economy,
     calculate_gini, simulate_multiplayer_economy, generate_pipeline_yaml_payload
 )
-from level_metrics_and_pacing import calculate_rld_metrics, analyze_pacing_curve
+from level_metrics_and_pacing import (
+    calculate_rld_metrics, analyze_pacing_curve, solve_jump_arc_metrics,
+    render_ascii_jump_arc, solve_reaction_distance, generate_unity_csharp_gizmo,
+    generate_pipeline_yaml_payload as generate_level_yaml_payload, PRESETS
+)
 
 
 class TestArtOfGameDesignTooling(unittest.TestCase):
@@ -100,6 +108,60 @@ class TestArtOfGameDesignTooling(unittest.TestCase):
         yaml_str = format_yaml_payload(sample)
         self.assertIn("payload_type: FullSystemAudit", yaml_str)
         self.assertIn("#113", yaml_str)
+
+    def test_synergy_bundles_validity(self):
+        """测试 10 组透镜特战小队的完整性与检索"""
+        self.assertEqual(len(SYNERGY_BUNDLES), 10, "必须定义 10 组经典场景透镜特战小队")
+        for k, b in SYNERGY_BUNDLES.items():
+            self.assertIn("name_cn", b)
+            self.assertIn("description", b)
+            self.assertIn("lens_ids", b)
+            self.assertGreaterEqual(len(b["lens_ids"]), 3, f"特战小队 {k} 必须包含至少 3 个透镜")
+            for lid in b["lens_ids"]:
+                self.assertTrue(1 <= lid <= 113, f"透镜 ID #{lid} 超出 1~113 范围")
+
+        # 测试别名查找
+        combat_bundle = find_bundle("combat")
+        self.assertIsNotNone(combat_bundle)
+        self.assertEqual(combat_bundle["name_cn"], "战斗枯燥与手感迟滞特战队")
+
+        # 测试 find_lenses 通过 bundle 参数查询
+        lenses = find_lenses(bundle="onboarding_drop")
+        self.assertGreaterEqual(len(lenses), 4)
+
+    def test_synergy_graph_and_related_lenses(self):
+        """测试透镜关联图谱与协同推荐"""
+        for lid, related in SYNERGY_GRAPH.items():
+            self.assertTrue(1 <= lid <= 113)
+            for r_id in related:
+                self.assertTrue(1 <= r_id <= 113)
+
+        related_to_31 = find_related_lenses(31)
+        self.assertGreater(len(related_to_31), 0)
+        self.assertTrue(any(l["id"] == 26 for l in related_to_31))
+
+    def test_evaluate_balance_rubric(self):
+        """测试 12 维平衡打分评估与雷达报警"""
+        scores = [4.0, 2.0, 5.0, 3.0, 2.0, 4.0, 3.0, 5.0, 2.0, 4.0, 3.0, 4.0]
+        res = evaluate_balance_rubric(scores)
+        self.assertEqual(res["high_risk_count"], 3)
+        self.assertAlmostEqual(res["average_score"], 3.42, delta=0.01)
+        self.assertIn("12 维游戏平衡雷达评估报告", res["formatted_text"])
+        self.assertIn("严重失衡", res["formatted_text"])
+
+        # 非法长度测试
+        with self.assertRaises(ValueError):
+            evaluate_balance_rubric([4.0, 3.0])
+
+        # 非法分值测试
+        with self.assertRaises(ValueError):
+            evaluate_balance_rubric([6.0] * 12)
+
+    def test_triage_wizard_non_interactive(self):
+        """测试非交互式问诊向导安全执行"""
+        res = run_triage_wizard(interactive=False)
+        self.assertIsNone(res)
+
 
 
 class TestNintendoGameFeelTooling(unittest.TestCase):
@@ -305,13 +367,88 @@ class TestGameDesignWorkshopTooling(unittest.TestCase):
 
 
 class TestLevelDesignCraftTooling(unittest.TestCase):
-    """测试关卡度量与心流分析"""
+    """测试关卡度量、品类预设、跳跃抛物线动力学与心流分析"""
 
     def test_rld_metrics_scaling(self):
         m = calculate_rld_metrics(height=1.8)
         self.assertAlmostEqual(m["player_height"], 1.8)
         self.assertGreater(m["high_cover"], 1.8)
         self.assertLess(m["low_cover"], 1.8)
+
+    def test_presets_completeness(self):
+        """测试多品类预设的完整性与键值有效性"""
+        expected_presets = ["fps_3a", "souls_arpg", "metroidvania_2d", "tactical_cqb"]
+        for p in expected_presets:
+            self.assertIn(p, PRESETS)
+            m = calculate_rld_metrics(height=1.8, preset_name=p)
+            self.assertEqual(m["player_height"], 1.8)
+            self.assertGreater(m["high_cover"], m["low_cover"])
+            self.assertGreater(m["combat_corridor_width"], m["door_width_single"])
+
+        # 验证 souls_arpg 特有字段
+        souls = calculate_rld_metrics(1.8, "souls_arpg")
+        self.assertIn("dodge_roll_distance", souls)
+        self.assertIn("narrow_plank_width", souls)
+
+        # 验证 metroidvania_2d 特有字段
+        metroid = calculate_rld_metrics(1.8, "metroidvania_2d")
+        self.assertIn("wall_jump_gap_min", metroid)
+        self.assertIn("one_way_platform_thickness", metroid)
+
+    def test_jump_arc_metrics_calculation(self):
+        """测试跳跃抛物线轨迹计算与平台间距"""
+        arc = solve_jump_arc_metrics(
+            jump_velocity=12.0,
+            gravity_up=35.0,
+            gravity_down=60.0,
+            speed=8.0
+        )
+        self.assertAlmostEqual(arc["max_jump_height"], (12.0**2)/(2*35.0), places=2)
+        self.assertAlmostEqual(arc["time_to_apex"], 12.0/35.0, places=3)
+        self.assertGreater(arc["span_normal"], arc["span_safe"])
+        self.assertGreater(arc["span_sprint"], arc["span_normal"])
+        self.assertGreater(arc["span_drop_2m"], arc["span_normal"])
+
+        # 渲染测试
+        art = render_ascii_jump_arc(arc)
+        self.assertIn("H_max", art)
+        self.assertIn("安全宽容带", art)
+
+    def test_jump_arc_from_nintendo_kinematics(self):
+        """测试从任天堂风格的高度+滞空时间反推跳跃抛物线"""
+        arc = solve_jump_arc_metrics(
+            jump_height=3.5,
+            time_to_apex=0.38,
+            speed=8.0
+        )
+        self.assertAlmostEqual(arc["max_jump_height"], 3.5, places=2)
+        self.assertAlmostEqual(arc["time_to_apex"], 0.38, places=2)
+
+    def test_jump_arc_invalid_args(self):
+        with self.assertRaises(ValueError):
+            solve_jump_arc_metrics(jump_velocity=-5.0)
+
+    def test_reaction_distance_calculation(self):
+        """测试转角盲区反应视距"""
+        res = solve_reaction_distance(speed=6.0, reaction_time=0.35)
+        self.assertAlmostEqual(res["reaction_distance_m"], 2.1, places=2)
+        self.assertGreater(res["safe_corner_buffer_m"], res["reaction_distance_m"])
+
+    def test_unity_csharp_and_yaml_export(self):
+        """测试 Unity C# Gizmo 与 Contract 3 YAML 生成"""
+        m = calculate_rld_metrics(1.8, "fps_3a")
+        arc = solve_jump_arc_metrics(12.0, 35.0, 60.0, 8.0)
+        pacing = analyze_pacing_curve([25, 60, 85, 20, 65, 95, 30])
+
+        csharp = generate_unity_csharp_gizmo(m, arc)
+        self.assertIn("LevelMetricsGizmo", csharp)
+        self.assertIn("OnDrawGizmos", csharp)
+        self.assertIn("playerHeight", csharp)
+
+        yaml_str = generate_level_yaml_payload(m, pacing, arc)
+        self.assertIn("payload_type: SpatialTopologyAndEncounters", yaml_str)
+        self.assertIn("jump_kinematics:", yaml_str)
+        self.assertIn("Section_Encounter_Alpha", yaml_str)
 
     def test_pacing_curve_healthy(self):
         curve = [20, 60, 85, 25, 70, 95, 30]
@@ -353,6 +490,14 @@ class TestPipelinePayloadContracts(unittest.TestCase):
             "kinematics_parameters": {"jump_height": 3.5}
         }
         self.assertEqual(payload_2["payload_type"], "ToyAndKinematics")
+
+        payload_3 = {
+            "payload_type": "SpatialTopologyAndEncounters",
+            "version": "1.1",
+            "topology_type": "Wide-Linear",
+            "metrics_standards": {"player_height": 1.8}
+        }
+        self.assertEqual(payload_3["payload_type"], "SpatialTopologyAndEncounters")
 
 
 if __name__ == "__main__":

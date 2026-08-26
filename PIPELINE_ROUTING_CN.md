@@ -81,13 +81,18 @@ kinematics_parameters:
 ### 契约 3：`Spatial Topology & Encounter Payload`（关卡工坊 $\rightarrow$ 透镜之书）
 ```yaml
 payload_type: SpatialTopologyAndEncounters
-version: "1.0"
+version: "1.1"
 topology_type: "宽线性 Hub 结构 + 魂系单向回环捷径"
 metrics_standards:
   player_height: 1.8
   high_cover: 2.07
   low_cover: 0.99
   doorway_width: 1.30
+  jump_kinematics:
+    max_jump_height: 3.5
+    safe_span_m: 4.24
+    max_span_m: 5.30
+    sprint_span_m: 6.89
 encounter_arenas:
   - arena_id: "废弃地铁终端 A 区"
     tension_score: 85
@@ -126,7 +131,7 @@ surgical_fixes:
 3. **`game-design-workshop/scripts/prob_and_economy_sim.py`**：
    - 蒙特卡洛掷骰期望模拟（`--dice "2d6+2 vs 1d12"`）与虚拟经济水龙头/沉没口多回合推演与通胀/死锁检测（`--economy-sim`）。
 4. **`level-design-craft/scripts/level_metrics_and_pacing.py`**：
-   - 3A 级理性关卡设计 (RLD) 度量衡自动推导（`--player_height 1.8`）与遭遇战锯齿心流波形图与疲劳预警器（`--pacing_curve "25,60,85,20,65,95,30"`）。
+   - 多品类度量衡预设（`--preset fps_3a / souls_arpg / metroidvania_2d / tactical_cqb`）、跳跃抛物线轨迹与安全平台间距求解（`--jump_arc`）、转角盲区反应视距检测（`--reaction_check`）、遭遇战锯齿心流波形图与疲劳预警（`--pacing_curve`），以及 Unity C# Gizmo / 契约 YAML 导出（`--export_code unity --export_yaml`）。
 
 ---
 

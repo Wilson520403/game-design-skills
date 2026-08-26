@@ -1292,14 +1292,163 @@ TAG_ALIASES: Dict[str, List[str]] = {
     "business": ["business", "monetization", "pitch", "value", "profit"]
 }
 
+# 10 组经典场景透镜特战小队预设 (Synergy Bundles)
+SYNERGY_BUNDLES: Dict[str, Dict[str, Any]] = {
+    "combat_slump": {
+        "name_cn": "战斗枯燥与手感迟滞特战队",
+        "description": "针对动作单调、打击感欠缺、博弈乏味、操作延迟或反馈不足",
+        "lens_ids": [35, 26, 44, 38, 47],
+        "aliases": ["combat", "action", "battle", "combat_slump"]
+    },
+    "onboarding_drop": {
+        "name_cn": "开局流失与上手断崖特战队",
+        "description": "针对新手劝退、说明书繁重、初始目标迷茫、认知负荷过载",
+        "lens_ids": [1, 36, 31, 39, 15],
+        "aliases": ["onboarding", "tutorial", "beginner", "onboarding_drop"]
+    },
+    "dominant_strategy": {
+        "name_cn": "套路单一与支配策略泛滥特战队",
+        "description": "针对玩家无脑复读单一最优解、流派同质化、缺少策略抉择",
+        "lens_ids": [32, 33, 28, 88],
+        "aliases": ["strategy", "dominant", "exploit", "meta", "dominant_strategy"]
+    },
+    "endgame_burnout": {
+        "name_cn": "长线枯竭与终局目标丧失特战队",
+        "description": "针对后期刷刷刷疲倦、长线追求断层、虚拟资产贬值",
+        "lens_ids": [5, 96, 97, 99, 100],
+        "aliases": ["retention", "endgame", "burnout", "longterm", "endgame_burnout"]
+    },
+    "puzzle_obscure": {
+        "name_cn": "解谜晦涩与挫败卡关特战队",
+        "description": "针对谜题无从下手、机械试错、缺少顿悟、提示粗暴",
+        "lens_ids": [4, 42, 41, 43],
+        "aliases": ["puzzle", "riddle", "obscure", "puzzle_obscure"]
+    },
+    "social_cold": {
+        "name_cn": "社交死气与组队缺乏动力特战队",
+        "description": "针对多人合作缺乏粘性、玩家零交流、搭便车现象严重",
+        "lens_ids": [51, 52, 55, 59, 61],
+        "aliases": ["social", "multiplayer", "coop", "guild", "social_cold"]
+    },
+    "pacing_flat": {
+        "name_cn": "关卡冗长平淡与疲劳轰炸特战队",
+        "description": "针对心流单调无起伏、高潮平淡、长跑图垃圾时间过多",
+        "lens_ids": [38, 31, 2, 27],
+        "aliases": ["pacing", "fatigue", "rhythm", "sawtooth", "pacing_flat"]
+    },
+    "immersion_break": {
+        "name_cn": "世界观出戏与玩法叙事割裂特战队",
+        "description": "针对机制与故事冲突 (Ludonarrative Dissonance)、UI 破坏沉浸",
+        "lens_ids": [7, 8, 9, 70, 76],
+        "aliases": ["immersion", "narrative", "story_clash", "dissonance", "immersion_break"]
+    },
+    "liveops_churn": {
+        "name_cn": "长线运营流失与经济崩盘特战队",
+        "description": "针对数值恶性通胀、付费抽卡反感、活动枯燥、资源断流",
+        "lens_ids": [88, 97, 98, 103, 105],
+        "aliases": ["liveops", "economy", "f2p", "monetization", "churn", "liveops_churn"]
+    },
+    "difficulty_spike": {
+        "name_cn": "难度骤增与挫败失控特战队",
+        "description": "针对关卡难度陡峭、容错率过低、新手被连续劝退",
+        "lens_ids": [26, 31, 37, 40],
+        "aliases": ["difficulty", "spike", "hardcore", "balance_fail", "difficulty_spike"]
+    }
+}
+
+# 核心透镜协同关联图谱 (Synergy Graph: Top Companion Lenses)
+SYNERGY_GRAPH: Dict[int, List[int]] = {
+    1: [6, 8, 9, 10],       # 基础体验 -> 终极问题、统一主题、全息设计、倾听
+    2: [3, 4, 38, 77],      # 惊喜 -> 乐趣、好奇心、节奏、愉悦
+    3: [1, 2, 31, 35],      # 乐趣 -> 基础体验、惊喜、心流、技巧
+    4: [41, 42, 43, 63],    # 好奇心 -> 渐进展示、谜题、间接控制、世界构建
+    5: [86, 88, 96, 99],    # 内在价值 -> 状态机、水龙头/沉没口、动机、沉没投入
+    6: [1, 8, 105, 113],    # 终极问题 -> 基础体验、统一主题、商业可行性、魔法单词
+    7: [8, 9, 70, 76],      # 四元组 -> 统一主题、全息设计、故事世界、氛围
+    8: [1, 7, 9, 113],      # 统一主题 -> 基础体验、四元组、全息设计、魔法单词
+    9: [7, 8, 113],         # 全息设计 -> 四元组、统一主题、魔法单词
+    15: [36, 39, 44],       # 心智模型 -> 隐性教程、界面、角色控制
+    21: [43, 45, 63],       # 空间 -> 间接控制、环境指引、世界构建
+    26: [31, 35, 37, 40],   # 挑战 -> 心流、技巧、隐性容错、动态难度 DDA
+    28: [32, 35, 87],       # 偶然 -> 有意义的选择、技巧、概率
+    31: [26, 35, 38, 40],   # 心流 -> 挑战、技巧、节奏、动态难度
+    32: [28, 33, 35, 88],   # 有意义的选择 -> 偶然、三角法则、技巧、经济水龙头
+    33: [32, 35, 89],       # 三角法则 -> 有意义的选择、技巧、对称性
+    35: [26, 31, 44, 47],   # 技巧 -> 挑战、心流、角色控制、触觉反馈
+    36: [1, 15, 39, 43],    # 隐性教程 -> 基础体验、心智模型、界面、间接控制
+    37: [26, 31, 44],       # 隐性容错 -> 挑战、心流、角色控制
+    38: [2, 27, 31, 78],    # 节奏 -> 惊喜、紧迫感、心流、重音与高潮
+    39: [15, 36, 44, 48],   # 界面 -> 心智模型、隐性教程、角色控制、信息可见性
+    40: [26, 31, 37],       # 动态难度 -> 挑战、心流、隐性容错
+    42: [4, 41, 43],        # 谜题 -> 好奇心、渐进展示、间接控制
+    43: [21, 36, 41, 76],   # 间接控制 -> 空间、隐性教程、渐进展示、氛围
+    44: [35, 37, 39, 47],   # 角色控制 -> 技巧、隐性容错、界面、触觉反馈
+    47: [35, 44, 76],       # 触觉反馈 -> 技巧、角色控制、氛围
+    51: [52, 53, 55],       # 竞争 -> 合作、公平、团队
+    52: [51, 55, 59],       # 合作 -> 竞争、团队、社区
+    70: [7, 8, 71, 76],     # 故事世界 -> 四元组、统一主题、角色欲望、氛围
+    88: [5, 32, 97, 105],   # 经济水龙头 -> 内在价值、有意义的选择、奖励时刻表、商业
+    96: [5, 31, 97, 99],    # 动机 -> 内在价值、心流、奖励时刻表、沉没投入
+    97: [5, 28, 88, 96],    # 奖励时刻表 -> 内在价值、偶然、经济水龙头、动机
+    99: [5, 96, 97, 100],   # 沉没投入 -> 内在价值、动机、奖励时刻表、终极目标
+    105: [5, 6, 88, 106],   # 商业可行性 -> 内在价值、终极问题、经济水龙头、受众画像
+    113: [1, 8, 9, 100]     # 魔法单词 -> 基础体验、统一主题、全息设计、终极目标
+}
+
+# 12 维平衡维度官方定义与调优建议
+BALANCE_DIMENSIONS: List[Dict[str, str]] = [
+    {"name": "1. 技巧 vs 偶然 (Skill vs Chance)", "advice": "平衡输入随机与操作空间，确保高风险决策具备合理容错。"},
+    {"name": "2. 脑力 vs 体力 (Head vs Hands)", "advice": "明确目标受众画像，避免在深度策略中突然插入苛刻的毫秒级 QTE。"},
+    {"name": "3. 竞争 vs 合作 (Competition vs Coop)", "advice": "防止赢家过早滚雪球无解；合作模式需设计互补分工，杜绝无脑搭便车。"},
+    {"name": "4. 简短 vs 漫长 (Short vs Long)", "advice": "单局时长需契合受众碎片化习惯；长流程中增加高密度阶段存档与休息区。"},
+    {"name": "5. 奖励 vs 惩罚 (Rewards vs Punishments)", "advice": "惩罚必须具备教育意义（明白为何死）；杜绝谋杀玩家不可逆的时间。"},
+    {"name": "6. 自由 vs 控制 (Freedom vs Control)", "advice": "构建'有边界的游乐场'，宏观目标明确，但在解题战术与探索上充分放权。"},
+    {"name": "7. 简单 vs 复杂 (Simple vs Complex)", "advice": "坚守'易于上手，难于精通'，追求涌现复杂性，剪除臃肿冗杂规则。"},
+    {"name": "8. 短期 vs 长期目标 (Short vs Long Goals)", "advice": "搭建秒级/分级/小时级/终局级四层嵌套目标网，让玩家时刻有驱动力。"},
+    {"name": "9. 有意义的选择 (Meaningful Choices)", "advice": "破除单一统治级最优解 (Dominant Strategy)，引入情境克制与非对称代价。"},
+    {"name": "10. 动态难度 DDA (Dynamic Difficulty)", "advice": "平滑难度阶梯；后台动态补偿绝不可被玩家察觉，捍卫战胜成就感。"},
+    {"name": "11. 经济水龙头/沉没口 (Sources vs Sinks)", "advice": "严控通胀率（1.05~1.15倍产销比），杜绝资源断流死锁与金币泛滥。"},
+    {"name": "12. 细节 vs 想象留白 (Detail vs Imagination)", "advice": "精准展示 10% 核心细节，将 90% 脑补空间留给玩家，提升艺术余韵。"}
+]
+
+
+def find_bundle(bundle_query: str) -> Optional[Dict[str, Any]]:
+    """根据名称或别名查找透镜特战小队"""
+    q = bundle_query.strip().lower()
+    for key, data in SYNERGY_BUNDLES.items():
+        if q == key.lower() or q in [a.lower() for a in data.get("aliases", [])]:
+            return data
+    return None
+
+
+def find_related_lenses(lens_id: int) -> List[Dict[str, Any]]:
+    """根据透镜 ID 查找其协同关联透镜"""
+    related_ids = SYNERGY_GRAPH.get(lens_id, [])
+    if not related_ids:
+        # 如果未在核心图中定义，则默认选取同分类下的其他透镜
+        target = next((l for l in LENSES_DB if l["id"] == lens_id), None)
+        if target:
+            related_ids = [
+                l["id"] for l in LENSES_DB
+                if l["category"] == target["category"] and l["id"] != lens_id
+            ][:3]
+    return [l for l in LENSES_DB if l["id"] in related_ids]
+
 
 def find_lenses(
     tag: Optional[str] = None,
     query: Optional[str] = None,
     category: Optional[str] = None,
-    ids: Optional[List[int]] = None
+    ids: Optional[List[int]] = None,
+    bundle: Optional[str] = None
 ) -> List[Dict[str, Any]]:
-    """根据 ID、标签、关键词或分类精准检索透镜"""
+    """根据 ID、标签、关键词、分类或特战小队精准检索透镜"""
+    if bundle:
+        b_data = find_bundle(bundle)
+        if b_data:
+            return [l for l in LENSES_DB if l["id"] in b_data["lens_ids"]]
+        return []
+
     if ids:
         return [l for l in LENSES_DB if l["id"] in ids]
 
@@ -1330,6 +1479,111 @@ def find_lenses(
     return results
 
 
+def evaluate_balance_rubric(scores: List[float]) -> Dict[str, Any]:
+    """
+    评估 12 维游戏平衡打分 (1~5分)，生成雷达分析图与高危失衡项诊断报告。
+    """
+    if len(scores) != 12:
+        raise ValueError(f"必须精确提供 12 个维度的打分 (当前收到 {len(scores)} 个)")
+
+    for s in scores:
+        if not (1.0 <= s <= 5.0):
+            raise ValueError(f"打分必须在 1.0 到 5.0 之间 (异常分值: {s})")
+
+    avg_score = sum(scores) / 12.0
+    min_score = min(scores)
+    max_score = max(scores)
+
+    high_risk_items: List[Dict[str, Any]] = []
+    dimension_reports: List[Dict[str, Any]] = []
+
+    for idx, s in enumerate(scores):
+        dim_info = BALANCE_DIMENSIONS[idx]
+        is_risk = (s <= 2.5)
+        item = {
+            "index": idx + 1,
+            "name": dim_info["name"],
+            "score": s,
+            "is_risk": is_risk,
+            "advice": dim_info["advice"]
+        }
+        dimension_reports.append(item)
+        if is_risk:
+            high_risk_items.append(item)
+
+    # 渲染 ASCII 柱状图
+    ascii_bars: List[str] = []
+    ascii_bars.append("=" * 76)
+    ascii_bars.append("📊 12 维游戏平衡雷达评估报告 (12-Dimension Balance Rubric Evaluation)")
+    ascii_bars.append("=" * 76)
+    ascii_bars.append(f"{'维度名称':<44} {'得分':<6} {'状态':<12} {'可视化'}")
+    ascii_bars.append("-" * 76)
+
+    for item in dimension_reports:
+        s = item["score"]
+        full_stars = int(round(s))
+        empty_stars = 5 - full_stars
+        star_str = "★" * full_stars + "☆" * empty_stars
+        status = "🔴 严重失衡" if s <= 2.0 else ("🟡 存在隐患" if s <= 2.5 else "🟢 健康良好")
+        ascii_bars.append(f"{item['name']:<44} {s:4.1f}  {status:<12} [{star_str}]")
+
+    ascii_bars.append("-" * 76)
+    ascii_bars.append(f"📈 综合平均健康度: {avg_score:.2f} / 5.0  (最高: {max_score:.1f}, 最低: {min_score:.1f})")
+    ascii_bars.append(f"⚠️ 高危失衡项: {len(high_risk_items)} 项")
+    
+    if high_risk_items:
+        ascii_bars.append("\n🚨 重点调优与外科手术建议:")
+        for r in high_risk_items:
+            ascii_bars.append(f"  • 【{r['name']}】(得分 {r['score']:.1f}): {r['advice']}")
+    else:
+        ascii_bars.append("\n🎉 系统整体处于高度平衡健康状态！请继续保持心流通道的动态张力。")
+    ascii_bars.append("=" * 76)
+
+    formatted_text = "\n".join(ascii_bars)
+
+    return {
+        "average_score": round(avg_score, 2),
+        "min_score": min_score,
+        "max_score": max_score,
+        "high_risk_count": len(high_risk_items),
+        "high_risk_items": high_risk_items,
+        "dimension_reports": dimension_reports,
+        "formatted_text": formatted_text
+    }
+
+
+def run_triage_wizard(interactive: bool = True) -> Optional[Dict[str, Any]]:
+    """交互式或自动诊断向导"""
+    print("=" * 70)
+    print("🩺 《透镜之书》设计病灶快速问诊向导 (Interactive Triage Wizard)")
+    print("=" * 70)
+    print("请选择您当前遇到的最核心设计瓶颈类别：")
+    
+    bundle_keys = list(SYNERGY_BUNDLES.keys())
+    for idx, k in enumerate(bundle_keys, 1):
+        b = SYNERGY_BUNDLES[k]
+        print(f"  [{idx:2d}] {b['name_cn']} ({k})")
+        print(f"       ↳ {b['description']}")
+
+    if not interactive:
+        return None
+
+    try:
+        choice = input("\n👉 请输入序号 (1~10) 或按 Ctrl+C 退出: ").strip()
+        if not choice:
+            return None
+        choice_idx = int(choice) - 1
+        if 0 <= choice_idx < len(bundle_keys):
+            selected_key = bundle_keys[choice_idx]
+            return SYNERGY_BUNDLES[selected_key]
+        else:
+            print("❌ 无效的选项序号。")
+            return None
+    except (ValueError, KeyboardInterrupt, EOFError):
+        print("\n已退出问诊向导。")
+        return None
+
+
 def format_markdown(lenses: List[Dict[str, Any]]) -> str:
     lines = [
         "# 🔍 透镜靶向问诊诊断卡 (Lens Diagnostic Card)",
@@ -1338,8 +1592,10 @@ def format_markdown(lenses: List[Dict[str, Any]]) -> str:
         ""
     ]
     for l in lenses:
+        related = SYNERGY_GRAPH.get(l['id'], [])
+        related_str = ", ".join([f"#{rid}" for rid in related]) if related else "无"
         lines.append(f"### 【#{l['id']} {l['name_cn']} ({l['name_en']})】")
-        lines.append(f"- **分类**: {l['category']} | **标签**: `{', '.join(l['tags'])}`")
+        lines.append(f"- **分类**: {l['category']} | **标签**: `{', '.join(l['tags'])}` | **协同关联透镜**: {related_str}")
         lines.append("- **核心审问提问**:")
         for idx, q in enumerate(l['questions'], 1):
             lines.append(f"  {idx}. {q}")
@@ -1376,15 +1632,76 @@ def main():
     parser.add_argument("--query", "-q", type=str, help="按关键词模糊检索透镜")
     parser.add_argument("--category", "-c", type=str, help="按大类筛选 (如 基础体验, 挑战与心流, 社交与竞争, 世界构建与叙事, 经济与平衡 等)")
     parser.add_argument("--id", nargs="+", type=int, help="按透镜编号查询 (如 --id 1 8 31 113)")
+    parser.add_argument("--bundle", "-b", type=str, help="调用预设透镜特战小队 (如 combat_slump, onboarding_drop, dominant_strategy, liveops_churn 等)")
+    parser.add_argument("--list-bundles", action="store_true", help="列出所有预设的透镜协同特战小队")
+    parser.add_argument("--related", type=int, help="查询指定透镜的协同关联推荐透镜 (如 --related 31)")
+    parser.add_argument("--rubric-eval", type=str, help="输入 12 维平衡打分进行雷达评估与高危报警 (如 --rubric-eval '4,2,5,3,2,4,3,5,2,4,3,4')")
+    parser.add_argument("--triage", action="store_true", help="启动交互式设计病灶问诊向导")
     parser.add_argument("--list", "-l", action="store_true", help="列出数据库中所有 113 个透镜")
     parser.add_argument("--export-md", action="store_true", help="输出为 Markdown 诊断卡格式")
     parser.add_argument("--export-yaml", action="store_true", help="输出为 PIPELINE_ROUTING 标准 YAML 契约格式")
 
     args = parser.parse_args()
 
+    if args.list_bundles:
+        print("=" * 70)
+        print("🛡️ 预设透镜协同特战小队清单 (Lens Synergy Bundles)")
+        print("=" * 70)
+        for k, v in SYNERGY_BUNDLES.items():
+            lenses_str = ", ".join([f"#{lid}" for lid in v["lens_ids"]])
+            print(f"\n🏷️ 【{v['name_cn']}】(`{k}`)")
+            print(f"   ↳ 病灶描述: {v['description']}")
+            print(f"   ↳ 协同透镜: {lenses_str}")
+        print("\n" + "=" * 70)
+        return
+
+    if args.rubric_eval:
+        try:
+            raw_scores = [float(x.strip()) for x in args.rubric_eval.replace("，", ",").split(",") if x.strip()]
+            eval_res = evaluate_balance_rubric(raw_scores)
+            print(eval_res["formatted_text"])
+            return
+        except Exception as e:
+            print(f"❌ 12 维平衡评估失败: {e}")
+            sys.exit(1)
+
+    if args.triage:
+        bundle_res = run_triage_wizard(interactive=True)
+        if bundle_res:
+            selected = [l for l in LENSES_DB if l["id"] in bundle_res["lens_ids"]]
+            print(f"\n✅ 已成功匹配特战小队: 【{bundle_res['name_cn']}】\n")
+            if args.export_md:
+                print(format_markdown(selected))
+            else:
+                for l in selected:
+                    print(f"【#{l['id']} {l['name_cn']}】: {', '.join(l['questions'])}")
+        return
+
+    if args.related:
+        target_lens = next((l for l in LENSES_DB if l["id"] == args.related), None)
+        if not target_lens:
+            print(f"❌ 未找到透镜 #{args.related}")
+            sys.exit(1)
+        related = find_related_lenses(args.related)
+        print("=" * 70)
+        print(f"🔗 透镜 【#{target_lens['id']} {target_lens['name_cn']}】 的协同推荐透镜 (Synergy Lenses)")
+        print("=" * 70)
+        for r in related:
+            print(f"\n【#{r['id']} {r['name_cn']} | {r['name_en']}】")
+            print(f"📁 类别: {r['category']}  🏷️ 标签: {', '.join(r['tags'])}")
+            print(f"❓ 核心质询: {r['questions'][0]}")
+        print("\n" + "=" * 70)
+        return
+
     selected: List[Dict[str, Any]] = []
 
-    if args.random:
+    if args.bundle:
+        b_data = find_bundle(args.bundle)
+        if not b_data:
+            print(f"❌ 未找到特战小队: '{args.bundle}'。请使用 --list-bundles 查看所有可用小队。")
+            sys.exit(1)
+        selected = [l for l in LENSES_DB if l["id"] in b_data["lens_ids"]]
+    elif args.random:
         n = min(max(1, args.random), len(LENSES_DB))
         selected = random.sample(LENSES_DB, n)
     elif args.id:
@@ -1410,7 +1727,9 @@ def main():
         print(f"🎯 透镜精选结果 (共 {len(selected)} 个透镜 / 数据库总计 {len(LENSES_DB)} 个)")
         print("=" * 70)
         for l in selected:
-            print(f"\n【#{l['id']} {l['name_cn']} | {l['name_en']}】")
+            related_ids = SYNERGY_GRAPH.get(l['id'], [])
+            rel_str = f"  (🔗 协同关联: {', '.join(['#' + str(i) for i in related_ids])})" if related_ids else ""
+            print(f"\n【#{l['id']} {l['name_cn']} | {l['name_en']}】{rel_str}")
             print(f"📁 类别: {l['category']}  🏷️ 标签: {', '.join(l['tags'])}")
             print("❓ 核心质询:")
             for idx, q in enumerate(l['questions'], 1):

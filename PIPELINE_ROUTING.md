@@ -81,13 +81,18 @@ kinematics_parameters:
 ### Contract 3: `Spatial Topology & Encounter Payload` (Level Craft $\rightarrow$ Art of GD)
 ```yaml
 payload_type: SpatialTopologyAndEncounters
-version: "1.0"
+version: "1.1"
 topology_type: "Wide-Linear with Hub & Loopback Shortcuts"
 metrics_standards:
   player_height: 1.8
   high_cover: 2.07
   low_cover: 0.99
   doorway_width: 1.30
+  jump_kinematics:
+    max_jump_height: 3.5
+    safe_span_m: 4.24
+    max_span_m: 5.30
+    sprint_span_m: 6.89
 encounter_arenas:
   - arena_id: "Subway_Terminal_A"
     tension_score: 85
@@ -126,7 +131,7 @@ All skills are backed by zero-dependency Python tools located in their respectiv
 3. **`game-design-workshop/scripts/prob_and_economy_sim.py`**:
    - Monte Carlo dice resolution (`--dice "2d6+2 vs 1d12"`) and multi-round virtual economy sources/sinks simulator (`--economy-sim`).
 4. **`level-design-craft/scripts/level_metrics_and_pacing.py`**:
-   - Rational Level Design metrics calculator (`--player_height 1.8`) and sawtooth tension waveform fatigue auditor (`--pacing_curve "25,60,85,20,65,95,30"`).
+   - Multi-genre metrics presets (`--preset fps_3a / souls_arpg / metroidvania_2d / tactical_cqb`), jump arc & clearance envelope solver (`--jump_arc`), reaction sightline distance auditor (`--reaction_check`), sawtooth pacing wave fatigue auditor (`--pacing_curve`), and Unity C# Gizmo / Contract 3 YAML exporter (`--export_code unity --export_yaml`).
 
 ---
 

@@ -1,13 +1,43 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "game-design-skills-suite"
-version = "1.1.0"
-description = "Contract-driven game design skill suite and zero-dependency quantitative CLI tools"
+version = "1.2.0"
+description = "Contract-driven game design skill suite and quantitative CLI tools"
 requires-python = ">=3.8"
-license = { text = "MIT" }
+license = "MIT"
 readme = "README.md"
 dependencies = []
+
+[project.optional-dependencies]
+yaml = ["PyYAML"]
+dev = ["ruff", "mypy; python_version >= '3.10'", "build", "PyYAML"]
+
+[project.scripts]
+game-design-suite = "game_design_skills_suite.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["game_design_skills_suite*"]
+
+[tool.setuptools.package-data]
+game_design_skills_suite = ["data/*.json"]
 
 [tool.ruff]
 target-version = "py38"
 line-length = 120
 exclude = ["**/__pycache__/**"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*.py" = ["E402"]
+
+[tool.mypy]
+files = ["game_design_skills_suite"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+show_error_codes = true

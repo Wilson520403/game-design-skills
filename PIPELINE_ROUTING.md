@@ -165,7 +165,7 @@ sawtooth_pacing_sequence: [25, 60, 85, 20, 65, 95, 30]
 ### Contract 4: `Full-System Diagnostic Payload` (Art of GD $\rightarrow$ Execution)
 ```yaml
 payload_type: FullSystemAudit
-version: "1.0"
+version: "1.1"
 active_lenses: ["#35 Meaningful Choices", "#31 Flow", "#43 Indirect Control"]
 elemental_tetrad_balance:
   mechanics: "High agency, no dominant strategy"
@@ -176,7 +176,106 @@ surgical_fixes:
   keep: ["Magnetic grapple momentum"]
   cut: ["Redundant text tutorial popup on Step 2"]
   tune: ["Increase Coyote Time by 2 frames; add 15s loot cooldown after Arena A"]
+balance_rubric:
+  average_score: 3.83
+  min_score: 2.0
+  max_score: 4.0
+  high_risk_count: 1
+  dimensions:
+    -
+      index: 1
+      name: "1. 技巧 vs 偶然 (Skill vs Chance)"
+      score: 2.0
+      is_risk: true
+      advice: "平衡输入随机与操作空间，确保高风险决策具备合理容错。"
+    -
+      index: 2
+      name: "2. 脑力 vs 体力 (Head vs Hands)"
+      score: 4.0
+      is_risk: false
+      advice: "明确目标受众画像，避免在深度策略中突然插入苛刻的毫秒级 QTE。"
+    -
+      index: 3
+      name: "3. 竞争 vs 合作 (Competition vs Coop)"
+      score: 4.0
+      is_risk: false
+      advice: "防止赢家过早滚雪球无解；合作模式需设计互补分工，杜绝无脑搭便车。"
+    -
+      index: 4
+      name: "4. 简短 vs 漫长 (Short vs Long)"
+      score: 4.0
+      is_risk: false
+      advice: "单局时长需契合受众碎片化习惯；长流程中增加高密度阶段存档与休息区。"
+    -
+      index: 5
+      name: "5. 奖励 vs 惩罚 (Rewards vs Punishments)"
+      score: 4.0
+      is_risk: false
+      advice: "惩罚必须具备教育意义（明白为何死）；杜绝谋杀玩家不可逆的时间。"
+    -
+      index: 6
+      name: "6. 自由 vs 控制 (Freedom vs Control)"
+      score: 4.0
+      is_risk: false
+      advice: "构建'有边界的游乐场'，宏观目标明确，但在解题战术与探索上充分放权。"
+    -
+      index: 7
+      name: "7. 简单 vs 复杂 (Simple vs Complex)"
+      score: 4.0
+      is_risk: false
+      advice: "坚守'易于上手，难于精通'，追求涌现复杂性，剪除臃肿冗杂规则。"
+    -
+      index: 8
+      name: "8. 短期 vs 长期目标 (Short vs Long Goals)"
+      score: 4.0
+      is_risk: false
+      advice: "搭建秒级/分级/小时级/终局级四层嵌套目标网，让玩家时刻有驱动力。"
+    -
+      index: 9
+      name: "9. 有意义的选择 (Meaningful Choices)"
+      score: 4.0
+      is_risk: false
+      advice: "破除单一统治级最优解 (Dominant Strategy)，引入情境克制与非对称代价。"
+    -
+      index: 10
+      name: "10. 动态难度 DDA (Dynamic Difficulty)"
+      score: 4.0
+      is_risk: false
+      advice: "平滑难度阶梯；后台动态补偿绝不可被玩家察觉，捍卫战胜成就感。"
+    -
+      index: 11
+      name: "11. 经济水龙头/沉没口 (Sources vs Sinks)"
+      score: 4.0
+      is_risk: false
+      advice: "严控通胀率（1.05~1.15倍产销比），杜绝资源断流死锁与金币泛滥。"
+    -
+      index: 12
+      name: "12. 细节 vs 想象留白 (Detail vs Imagination)"
+      score: 4.0
+      is_risk: false
+      advice: "精准展示 10% 核心细节，将 90% 脑补空间留给玩家，提升艺术余韵。"
 ```
+
+Contract 4 v1.1 serializes the 12-dimension rubric and uses low-scoring dimensions to drive lens selection and Tune recommendations. Consumers remain compatible with v1.0 payloads without `balance_rubric`.
+
+### Standalone contract: `EconomySimulationConfig`
+
+Economy and dice simulations use a round-trippable standalone configuration instead of masquerading as Contract 1:
+
+```yaml
+payload_type: EconomySimulationConfig
+version: "1.0"
+simulation_type: economy
+parameters:
+  initial: 500.0
+  source: 10.0
+  growth: 0.02
+  sink: 15.0
+  dynamic_sink: 0.01
+  rounds: 50
+```
+
+This standalone contract is not part of the four-stage `PAYLOAD_ORDER` and does not change the main bundle order.
 
 ---
 
@@ -194,6 +293,9 @@ python game_design_suite.py pipeline --concept "Magnetic Hook Ruins" --verb "Mag
 
 # 3. Validate contract payload schema
 python game_design_suite.py validate my_contract.yaml
+
+# 4. Export and consume an economy simulation configuration
+python game_design_suite.py economy --initial 500 --rounds 50 --export-yaml | python game_design_suite.py economy --from-payload - --export-json
 ```
 
 ### 2. Specialized Tool Modules
@@ -206,7 +308,7 @@ python game_design_suite.py validate my_contract.yaml
 
 ## 🤖 Standard Multi-Agent Subagent Archetypes
 
-When spawning parallel subagents via `invoke_subagent`, use the following predefined System Prompt templates:
+When the host environment supports subagents, task delegation, or parallel execution, use the following role templates. The protocol does not depend on a specific `invoke_subagent` API name:
 
 ### Archetype 1: `WorkshopArchitect` (Playcentric System Architect)
 > "You are a Playcentric Game System Architect based on Tracy Fullerton's Game Design Workshop. Your role is to formulate player experience goals, define the 8 formal elements and positive/negative feedback loops, scope minimal MVP paper prototypes, and output Contract 1."

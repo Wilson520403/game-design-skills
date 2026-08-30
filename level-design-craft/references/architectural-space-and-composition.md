@@ -1,5 +1,8 @@
 # 建筑学空间构成与画框构图指南 (Architectural Space & Composition Guide)
 
+> **来源与适用范围**：本页是书籍方法论、公开行业实践与仓库自定义启发式规则的二次整理；具体阈值必须结合品类、引擎和玩家测试校准。详见 [来源与校准规范](../../SOURCE_PROVENANCE.md)。
+
+
 > 本手册提炼自 Christopher W. Totten 经典专著《An Architectural Approach to Level Design》（建筑学关卡设计方法）与现实空间建筑心理学，解析如何利用空间几何、透视画框、开阔与庇护理论打造具有情绪张力与沉浸感的关卡。
 
 ---

@@ -1,5 +1,8 @@
 # 瑞士奶酪与非线性空间拓扑指南 (Swiss Cheese & Non-Linear Topology)
 
+> **来源与适用范围**：本页是书籍方法论、公开行业实践与仓库自定义启发式规则的二次整理；具体阈值必须结合品类、引擎和玩家测试校准。详见 [来源与校准规范](../../SOURCE_PROVENANCE.md)。
+
+
 > 本手册提炼自 Arkane Studios（代表作《Dishonored》《Prey》）与 FromSoftware（代表作《Dark Souls》《Bloodborne》《Elden Ring》）的殿堂级空间拓扑哲学，深度解析“瑞士奶酪空间穿孔”、“可见不可达诱导”与“单向回环捷径”的设计精髓。
 
 ---

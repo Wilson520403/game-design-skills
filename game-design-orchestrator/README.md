@@ -1,6 +1,6 @@
 # Game Design Master Orchestrator Skill 🎮🌐
 
-> Unified Master Conductor & Game Director orchestrating **Game Design Workshop**, **Nintendo Design Philosophy**, **Level Design Craft**, and **The Art of Game Design (Book of Lenses)**. Integrates the zero-dependency Python calculation suite (`game_design_suite.py`) for versioned, schema-validated data interchange and multi-expert panel diagnostics.
+> Unified Master Conductor & Game Director orchestrating **Game Design Workshop**, **Nintendo Design Philosophy**, **Level Design Craft**, and **The Art of Game Design (Book of Lenses)**. Integrates the no-mandatory-dependency Python runtime (`game_design_skills_suite/`, with `game_design_suite.py` as a compatibility entry point) for versioned, schema-validated data interchange and multi-expert panel diagnostics.
 
 English | [简体中文](README_CN.md)
 

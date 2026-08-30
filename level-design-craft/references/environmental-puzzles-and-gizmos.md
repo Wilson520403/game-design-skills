@@ -1,5 +1,8 @@
 # 环境解谜、机关与防死锁设计指南 (Environmental Puzzles & Anti-Softlock)
 
+> **来源与适用范围**：本页是书籍方法论、公开行业实践与仓库自定义启发式规则的二次整理；具体阈值必须结合品类、引擎和玩家测试校准。详见 [来源与校准规范](../../SOURCE_PROVENANCE.md)。
+
+
 > 本手册提炼自《Portal》《The Legend of Zelda: Breath of the Wild / Tears of the Kingdom》《The Witness》《Inside》等空间解谜神作的设计心法，深度解析环境机关因果链（Causality Chains）、隐性解谜教学与防卡关死锁（Anti-Softlock）工程标准。
 
 ---

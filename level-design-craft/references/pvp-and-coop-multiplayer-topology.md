@@ -1,5 +1,8 @@
 # 多人竞技与合作关卡拓扑指南 (PvP & Co-op Multiplayer Topology)
 
+> **来源与适用范围**：本页是书籍方法论、公开行业实践与仓库自定义启发式规则的二次整理；具体阈值必须结合品类、引擎和玩家测试校准。详见 [来源与校准规范](../../SOURCE_PROVENANCE.md)。
+
+
 > 本手册提炼自《Counter-Strike: Global Offensive》《Call of Duty》《Overwatch》《Left 4 Dead》《It Takes Two》《Portal 2》等竞技与合作大作的经典拓扑心法，解析 PvP 竞技场三路结构、接触交火时间（TTE）、转角优势角与 Co-op 双人协同空间设计。
 
 ---

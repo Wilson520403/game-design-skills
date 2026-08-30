@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(BASE_DIR, "game-design-workshop", "scripts"))
 sys.path.insert(0, os.path.join(BASE_DIR, "level-design-craft", "scripts"))
 
 from lens_picker import (
-    find_lenses, format_markdown, format_yaml_payload, LENSES_DB, TAG_ALIASES,
+    find_lenses, format_markdown, format_yaml_payload, LENSES_DB,
     SYNERGY_BUNDLES, SYNERGY_GRAPH, find_bundle, find_related_lenses,
     evaluate_balance_rubric, run_triage_wizard, parse_payload_data as parse_lens_payload
 )
@@ -32,7 +32,7 @@ from game_feel_calculator import (
 from prob_and_economy_sim import (
     parse_single_roll, simulate_single_dice, simulate_versus_dice, simulate_economy,
     calculate_gini, simulate_multiplayer_economy, generate_pipeline_yaml_payload,
-    parse_payload_data as parse_workshop_payload
+    generate_economy_yaml_payload, parse_payload_data as parse_workshop_payload
 )
 from level_metrics_and_pacing import (
     calculate_rld_metrics, analyze_pacing_curve, solve_jump_arc_metrics,
@@ -41,12 +41,11 @@ from level_metrics_and_pacing import (
     parse_payload_data as parse_level_payload
 )
 from game_design_suite import (
-    validate_payload, run_full_pipeline, render_pipeline_markdown_report,
-    VALID_PAYLOAD_TYPES
+    validate_payload, run_full_pipeline, render_pipeline_markdown_report
 )
 from game_design_contracts import (
-    PayloadError, dump_yaml, dump_yaml_documents, extract_kinematics,
-    parse_payload_data, parse_payload_documents, validate_payload_documents,
+    PayloadError, dump_json, dump_yaml,
+    parse_and_validate_payload, parse_payload_data, parse_payload_documents, validate_payload_documents,
 )
 
 
@@ -57,7 +56,7 @@ class TestArtOfGameDesignTooling(unittest.TestCase):
         """严格验证 113 全景透镜完整性 (1 ~ 113 连续无缺失)"""
         self.assertEqual(len(LENSES_DB), 113, "透镜数据库必须精确包含 113 个透镜")
         
-        extracted_ids = [l["id"] for l in LENSES_DB]
+        extracted_ids = [lens["id"] for lens in LENSES_DB]
         expected_ids = list(range(1, 114))
         self.assertEqual(extracted_ids, expected_ids, "透镜编号必须从 1 到 113 严格连续")
 
@@ -68,17 +67,17 @@ class TestArtOfGameDesignTooling(unittest.TestCase):
             "动机与留存", "商业与团队", "终极检验"
         }
 
-        for l in LENSES_DB:
-            self.assertIn("id", l)
-            self.assertIn("name_cn", l)
-            self.assertIn("name_en", l)
-            self.assertIn("category", l)
-            self.assertIn("tags", l)
-            self.assertIn("questions", l)
-            self.assertTrue(l["name_cn"].endswith("透镜"), f"透镜名称必须规范: {l['name_cn']}")
-            self.assertTrue(len(l["name_en"]) > 0)
-            self.assertGreaterEqual(len(l["questions"]), 1, f"透镜 #{l['id']} 必须至少有 1 个提问")
-            self.assertTrue(any(c in l["category"] for c in expected_categories), f"分类不合法: {l['category']}")
+        for lens in LENSES_DB:
+            self.assertIn("id", lens)
+            self.assertIn("name_cn", lens)
+            self.assertIn("name_en", lens)
+            self.assertIn("category", lens)
+            self.assertIn("tags", lens)
+            self.assertIn("questions", lens)
+            self.assertTrue(lens["name_cn"].endswith("透镜"), f"透镜名称必须规范: {lens['name_cn']}")
+            self.assertTrue(len(lens["name_en"]) > 0)
+            self.assertGreaterEqual(len(lens["questions"]), 1, f"透镜 #{lens['id']} 必须至少有 1 个提问")
+            self.assertTrue(any(category in lens["category"] for category in expected_categories), f"分类不合法: {lens['category']}")
 
     def test_find_by_tag_and_aliases(self):
         """测试按病灶标签与别名检索"""
@@ -98,8 +97,8 @@ class TestArtOfGameDesignTooling(unittest.TestCase):
         """测试按大类检索"""
         cat_results = find_lenses(category="世界构建与叙事")
         self.assertGreaterEqual(len(cat_results), 10)
-        for l in cat_results:
-            self.assertIn("叙事", l["category"])
+        for lens in cat_results:
+            self.assertIn("叙事", lens["category"])
 
     def test_find_by_query(self):
         """测试关键词模糊检索"""
@@ -151,7 +150,7 @@ class TestArtOfGameDesignTooling(unittest.TestCase):
 
         related_to_31 = find_related_lenses(31)
         self.assertGreater(len(related_to_31), 0)
-        self.assertTrue(any(l["id"] == 26 for l in related_to_31))
+        self.assertTrue(any(lens["id"] == 26 for lens in related_to_31))
 
     def test_evaluate_balance_rubric(self):
         """测试 12 维平衡打分评估与雷达报警"""
@@ -826,6 +825,142 @@ class TestSharedContractsAndCliIntegration(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(len(json.loads(result.stdout)["history"]), 2)
+
+
+    def test_yaml_reserved_words_roundtrip_deterministically(self):
+        for value in ("yes", "Yes", "NO", "on", "Off", "y", "N"):
+            encoded = dump_yaml({"value": value})
+            self.assertEqual(parse_payload_data(encoded)["value"], value)
+            self.assertIn('"', encoded)
+
+    def test_yaml_reserved_mapping_keys_are_quoted(self):
+        encoded = dump_yaml({"yes": "no"})
+        self.assertIn('"yes": "no"', encoded)
+        self.assertEqual(parse_payload_data(encoded), {"yes": "no"})
+
+    def test_duplicate_json_keys_are_rejected(self):
+        with self.assertRaises(PayloadError):
+            parse_payload_data('{"payload_type":"ConceptAndFormalElements","payload_type":"FullSystemAudit"}')
+
+    def test_payload_consumers_reject_unknown_or_incomplete_contracts(self):
+        for payload in ('{}', '{"payload_type":"Unknown","version":"9"}'):
+            result = self.run_cli("feel", "--from-payload", "-", "--export-json", input_text=payload)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("❌", result.stderr)
+
+    def test_cross_field_contract_invariants_are_enforced(self):
+        bad_spatial = {
+            "payload_type": "SpatialTopologyAndEncounters",
+            "version": "1.1",
+            "topology_type": "Impossible",
+            "metrics_standards": {
+                "player_height": 1.8,
+                "high_cover": 0.5,
+                "low_cover": 2.0,
+                "doorway_width": 1.0,
+                "jump_kinematics": {
+                    "max_jump_height": 1.0,
+                    "safe_span_m": 100.0,
+                    "max_span_m": 2.0,
+                    "sprint_span_m": 1.0,
+                },
+            },
+            "encounter_arenas": [{
+                "arena_id": "A",
+                "tension_score": 50,
+                "flanking_routes": 2.7,
+                "high_ground_perches": 0,
+                "cooldown_valley_after": "rest",
+            }],
+            "sawtooth_pacing_sequence": [20, 50, 80, 30],
+        }
+        result = validate_payload(bad_spatial)
+        self.assertFalse(result["valid"])
+        self.assertIn("high_cover", result["error"])
+        self.assertIn("safe_span_m", result["error"])
+        self.assertIn("integer", result["error"])
+
+    def test_custom_fall_multiplier_survives_cli_pipeline(self):
+        producer = self.run_cli("feel", "--fall-multiplier", "3", "--export-yaml")
+        self.assertEqual(producer.returncode, 0, producer.stderr)
+        consumer = self.run_cli("metrics", "--from-payload", "-", "--export-json", input_text=producer.stdout)
+        self.assertEqual(consumer.returncode, 0, consumer.stderr)
+        arc = json.loads(consumer.stdout)["jump_arc"]
+        self.assertAlmostEqual(arc["fall_multiplier"], 3.0)
+        self.assertAlmostEqual(arc["gravity_down"], arc["gravity_up"] * 3.0, delta=0.05)
+
+    def test_economy_config_yaml_roundtrip_preserves_parameters(self):
+        payload = generate_economy_yaml_payload(
+            simulation_type="economy", initial=500, source=10, growth=0.02,
+            sink=15, dynamic_sink=0.01, rounds=3,
+        )
+        parsed = parse_and_validate_payload(payload, {"EconomySimulationConfig"})
+        self.assertEqual(parsed["parameters"]["initial"], 500)
+        result = self.run_cli("economy", "--from-payload", "-", "--export-json", input_text=payload)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        config = json.loads(result.stdout)["parameters"]
+        self.assertEqual(config["rounds"], 3)
+        self.assertEqual(config["initial"], 500.0)
+
+    def test_pipeline_rubric_is_serialized_and_changes_lens_selection(self):
+        healthy = run_full_pipeline("A", "Jump", rubric_scores=[5.0] * 12)
+        risky_scores = [5.0] * 12
+        risky_scores[2] = 1.0
+        risky = run_full_pipeline("A", "Jump", rubric_scores=risky_scores)
+        healthy_ids = {item["id"] for item in healthy["stage4_schell"]["lenses"]}
+        risky_ids = {item["id"] for item in risky["stage4_schell"]["lenses"]}
+        self.assertNotIn(37, healthy_ids)
+        self.assertIn(37, risky_ids)
+        audit = risky["stage4_schell"]["payload"]
+        self.assertEqual(audit["version"], "1.1")
+        self.assertEqual(len(audit["balance_rubric"]["dimensions"]), 12)
+
+    def test_pacing_uses_last_peak_and_rejects_underspecified_curves(self):
+        result = analyze_pacing_curve([20, 100, 80, 100])
+        self.assertEqual(result["peak_node"], 4)
+        self.assertFalse(any("高潮过早" in warning for warning in result["warnings"]))
+        with self.assertRaises(ValueError):
+            analyze_pacing_curve([50])
+
+    def test_extreme_numeric_cli_inputs_fail_cleanly_and_json_is_strict(self):
+        result = self.run_cli("feel", "--height", "1e308", "--apex-time", "1e-308")
+        self.assertEqual(result.returncode, 2)
+        self.assertNotIn("Traceback", result.stderr)
+        result = self.run_cli("metrics", "--player-height", "1e308", "--export-json")
+        self.assertEqual(result.returncode, 2)
+        self.assertNotIn("Infinity", result.stdout)
+        with self.assertRaises(PayloadError):
+            dump_json({"bad": float("inf")})
+
+    def test_generated_unity_controller_recomputes_terminal_velocity(self):
+        result = self.run_cli("feel", "--export-code", "unity")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("terminalVelocity = Mathf.Sqrt", result.stdout)
+
+    def test_cli_version_and_underscore_aliases(self):
+        version = self.run_cli("--version")
+        self.assertEqual(version.returncode, 0, version.stderr)
+        self.assertIn("1.2.0", version.stdout)
+        aliased = self.run_cli("feel", "--render_ascii", "--export_json")
+        self.assertEqual(aliased.returncode, 0, aliased.stderr)
+        self.assertIn("vertical", json.loads(aliased.stdout))
+
+    def test_root_and_specialized_feel_json_shapes_match(self):
+        root_result = self.run_cli("feel", "--export-json")
+        env = dict(os.environ)
+        env["PYTHONIOENCODING"] = "utf-8"
+        specialized = subprocess.run(
+            [sys.executable, os.path.join(BASE_DIR, "nintendo-game-design", "scripts", "game_feel_calculator.py"), "--export-json"],
+            cwd=BASE_DIR,
+            text=True,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+        )
+        self.assertEqual(root_result.returncode, 0, root_result.stderr)
+        self.assertEqual(specialized.returncode, 0, specialized.stderr)
+        self.assertEqual(set(json.loads(root_result.stdout)), set(json.loads(specialized.stdout)))
 
 
 if __name__ == "__main__":

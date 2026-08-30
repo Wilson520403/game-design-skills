@@ -1,6 +1,9 @@
 # 多 AI Agent 集群调度与协同指南 (Subagent Swarm Guide) 🤖🤝
 
-在支持 `invoke_subagent` 或多 Agent 并发协作的环境中，**Game Design Master Orchestrator** 充当指挥官，调度 4 个高度特化的专家 Agent 并行或按序推演。
+> **来源与适用范围**：本页是书籍方法论、公开行业实践与仓库自定义启发式规则的二次整理；具体阈值必须结合品类、引擎和玩家测试校准。详见 [来源与校准规范](../../SOURCE_PROVENANCE.md)。
+
+
+在支持子 Agent、任务分派或多 Agent 并发协作的环境中，**Game Design Master Orchestrator** 充当指挥官，调度 4 个高度特化的专家 Agent 并行或按序推演。具体工具名称由宿主环境决定，不绑定某个专用 API。
 
 ---
 
@@ -47,4 +50,4 @@
    - **圆桌并发 (Parallel Panel)**: 适合现存游戏快速体检：Master 同时向 4 个子 Agent 派发同一份游戏案，各自独立提出病灶质询与修复意见。
 2. **Payload 校验与数据合流**:
    - Master 使用 `python game_design_suite.py validate` 验证子 Agent 返回的 YAML Payload 结构；
-   - 自动拼装为最终的《全域工业级 GDD 提案》。
+   - 自动拼装为最终的《全域生产导向 GDD 草案》。

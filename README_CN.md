@@ -15,7 +15,9 @@
 
 ## 🌟 为什么需要本技能套件？
 
-游戏设计是一门融合了**艺术直觉**与**严密工程**的复杂学科。本套件将游戏设计的四大基石与全景协同中枢转化为结构化、可执行的 AI 协同设计能力与零外部依赖的 Python 定量工具链：
+游戏设计是一门融合了**艺术直觉**与**严密工程**的复杂学科。本套件将游戏设计的四大基石与全景协同中枢转化为结构化、可执行的 AI 协同设计能力与零强制第三方依赖的 Python 定量工具链。
+
+> 本套件定位为**原型设计与决策辅助工具**。数值预设、诊断阈值、GDD 输出和引擎代码片段必须在目标项目中校准，并通过原型与玩家测试验证。参见 [来源与校准规范](SOURCE_PROVENANCE.md)。
 
 ```mermaid
 graph TD
@@ -24,7 +26,7 @@ graph TD
     B -->|8大形式元素与灰模极简原型| C[🔮 透镜之书<br/>113 透镜诊断 & 智能抽卡 CLI]
     C -->|四元组平衡与 113+ 透镜靶向体检| D[🍄 任天堂设计哲学<br/>微观玩具感 & 手感动力学计算器]
     D -->|起承转合与 Game Feel 调校| E[🏛️ 关卡设计大师<br/>空间拓扑、RLD 度量 & 锯齿心流]
-    E -->|建筑学视线引导与非线性潜行竞技场| F[✅ 经过契约与测试验证的生产导向设计草案]
+    E -->|建筑学视线引导与非线性潜行竞技场| F[✅ 经过契约检查、仍需原型与玩家测试验证的设计草案]
 ```
 
 👉 **[查阅完整的端到端协同流水线协议与数据契约 (PIPELINE_ROUTING_CN.md)](PIPELINE_ROUTING_CN.md)**
@@ -63,7 +65,7 @@ python game_design_suite.py pipeline --concept "磁力钩爪废墟探险" --verb
 
 ## 🛠️ 统一中枢调度器与配套自动化工具箱
 
-四大专业 Skill 共用根目录统一执行中枢 **`game_design_suite.py`** 与零强制第三方依赖的共享契约模块 **`game_design_contracts.py`**。生成的 YAML 已实现安全转义、版本化、往返解析与严格校验：
+四大专业 Skill 共用 **`game_design_skills_suite/`** Python 运行时；根目录的 **`game_design_suite.py`** 与 **`game_design_contracts.py`** 保留为兼容入口。契约解析不再因是否安装 PyYAML 而改变；JSON/YAML 重复键、非有限数值、字段类型、跨字段动力学关系与消费端 payload 类型都会被严格校验：
 
 ### 1. 统一中枢调度与 Unix 管道流转 (Master CLI & Piping)
 ```bash
@@ -90,9 +92,12 @@ python nintendo-game-design/scripts/game_feel_calculator.py --height 3.5 --apex-
 python game-design-workshop/scripts/prob_and_economy_sim.py --dice "2d6+2 vs 1d12"
 python game-design-workshop/scripts/prob_and_economy_sim.py --economy-sim --initial 100 --source 20 --growth 0.05 --sink 18
 
-# 4. 关卡工坊：3A 级理性关卡 (RLD) 度量衡推算与锯齿心流张力疲劳诊断
+# 4. 关卡工坊：RLD 白盒度量估算与锯齿心流张力疲劳诊断
 python level-design-craft/scripts/level_metrics_and_pacing.py --preset souls_arpg --jump-arc
 python level-design-craft/scripts/level_metrics_and_pacing.py --pacing-curve "25,60,85,20,65,95,30"
+
+# 5. 导出可往返的经济模拟配置，而不是丢失参数的默认概念载荷
+python game_design_suite.py economy --initial 500 --source 10 --rounds 50 --export-yaml
 ```
 
 ### 🔬 运行确定性单元测试与 CLI 集成测试套件
@@ -109,7 +114,7 @@ python tests/test_skills_scripts.py
 将以下提示词直接发送给你的 AI Agent（Claude Code、Gemini CLI、Cursor、Windsurf 等）：
 
 ```text
-请克隆 https://github.com/Wilson520403/game-design-skills.git，将五个技能目录安装到我的全局 skills 目录，并把 game_design_suite.py 与 game_design_contracts.py 复制到这些技能目录的同级位置。
+请克隆 https://github.com/Wilson520403/game-design-skills.git，将五个技能目录安装到我的全局 skills 目录，并把 `game_design_skills_suite/` 共享运行时目录以及 game_design_suite.py、game_design_contracts.py 兼容入口复制到这些技能目录的同级位置。
 ```
 
 ### 方式二：多平台手动命令行安装
@@ -134,6 +139,7 @@ cp -r temp-skills/game-design-workshop ~/.config/skills/
 cp -r temp-skills/art-of-game-design ~/.config/skills/
 cp -r temp-skills/nintendo-game-design ~/.config/skills/
 cp -r temp-skills/level-design-craft ~/.config/skills/
+cp -r temp-skills/game_design_skills_suite ~/.config/skills/
 cp temp-skills/game_design_suite.py ~/.config/skills/
 cp temp-skills/game_design_contracts.py ~/.config/skills/
 
@@ -154,11 +160,21 @@ Copy-Item -Recurse -Force temp-skills\game-design-workshop $targetDir\
 Copy-Item -Recurse -Force temp-skills\art-of-game-design $targetDir\
 Copy-Item -Recurse -Force temp-skills\nintendo-game-design $targetDir\
 Copy-Item -Recurse -Force temp-skills\level-design-craft $targetDir\
+Copy-Item -Recurse -Force temp-skills\game_design_skills_suite $targetDir\
 Copy-Item -Force temp-skills\game_design_suite.py $targetDir\
 Copy-Item -Force temp-skills\game_design_contracts.py $targetDir\
 
 # 3. 清理临时目录
 Remove-Item -Recurse -Force temp-skills
+```
+
+### 方式三：仅安装 Python CLI
+
+如果只需要量化工具而不需要 AI Skill 文档，可在仓库根目录安装标准 Python 包：
+
+```bash
+python -m pip install .
+game-design-suite --help
 ```
 
 ---
@@ -191,7 +207,15 @@ game-design-skills/
 ├── PIPELINE_ROUTING_CN.md                    # 中文端到端协同总线与数据契约
 ├── LICENSE                                   # MIT 开源协议
 ├── game_design_suite.py                      # 🌐 统一中枢调度器与全流程流水线执行引擎
-├── game_design_contracts.py                  # 共享 YAML/JSON 解析、序列化与 Schema
+├── game_design_contracts.py                  # 共享契约兼容入口
+├── game_design_skills_suite/                 # 可安装、可复用的共享 Python 运行时
+│   ├── cli.py                                # 统一 CLI 与七个子命令处理器
+│   ├── contracts.py                          # 确定性 YAML/严格 JSON 与领域校验
+│   ├── game_feel_calculator.py
+│   ├── level_metrics_and_pacing.py
+│   ├── prob_and_economy_sim.py
+│   ├── lens_picker.py
+│   └── data/lenses-data.json
 ├── pyproject.toml                            # Python 3.8+ 工程元数据
 ├── .github/workflows/tests.yml               # 跨版本持续集成
 │
@@ -205,7 +229,7 @@ game-design-skills/
 │   └── references/                           # 3 篇核心协同参考手册
 │       ├── orchestration-protocol.md         # 全景协同总线协议与数据契约
 │       ├── subagent-swarm-guide.md           # 多 Agent 角色卡与调度指南
-│       └── master-templates.md               # 工业级全景 GDD 与体检交付模版
+│       └── master-templates.md               # 生产导向 GDD 草案与体检交付模版
 │
 ├── game-design-workshop/                     # 技能 1: 游戏设计梦工厂
 │   ├── SKILL.md                              # 技能主提示词与双模式工作流

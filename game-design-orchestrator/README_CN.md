@@ -1,6 +1,6 @@
 # 游戏设计全景协同中枢技能 (Game Design Master Orchestrator) 🎮🌐
 
-> 统一协同 **《游戏设计梦工厂》**、**《任天堂设计哲学》**、**《关卡设计大师》** 与 **《透镜之书》** 四大专业设计引擎的 Master 总指挥中枢。集成自动化量化计算工具箱（`game_design_suite.py`），提供版本化、严格校验的数据流转与多专家圆桌会诊。
+> 统一协同 **《游戏设计梦工厂》**、**《任天堂设计哲学》**、**《关卡设计大师》** 与 **《透镜之书》** 四大专业设计引擎的 Master 总指挥中枢。集成无强制第三方依赖的共享运行时（`game_design_skills_suite/`，`game_design_suite.py` 为兼容入口），提供版本化、严格校验的数据流转与多专家圆桌会诊。
 
 [English](README.md) | 简体中文
 
@@ -69,5 +69,5 @@ game-design-orchestrator/
 └── references/                       # 核心参考手册
     ├── orchestration-protocol.md     # 全景协同总线协议与数据契约
     ├── subagent-swarm-guide.md       # 多 Agent 角色卡模版与调度指南
-    └── master-templates.md           # 工业级全景 GDD 与体检模版库
+    └── master-templates.md           # 生产导向 GDD 草案与体检模版库
 ```

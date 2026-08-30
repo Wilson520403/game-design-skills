@@ -18,3 +18,9 @@ __pycache__/
 *$py.class
 .pytest_cache/
 
+
+# Packaging and lint artifacts
+build/
+dist/
+*.egg-info/
+.ruff_cache/

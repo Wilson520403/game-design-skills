@@ -165,7 +165,7 @@ sawtooth_pacing_sequence: [25, 60, 85, 20, 65, 95, 30]
 ### 契约 4：`Full-System Diagnostic Payload`（透镜之书 $\rightarrow$ 最终实施）
 ```yaml
 payload_type: FullSystemAudit
-version: "1.0"
+version: "1.1"
 active_lenses: ["#35 意义选择", "#31 心流", "#43 间接控制", "#37 隐性容错"]
 elemental_tetrad_balance:
   mechanics: "能动性充沛，无支配性最优解"
@@ -176,7 +176,107 @@ surgical_fixes:
   keep: ["磁力钩爪的高速惯性保留"]
   cut: ["砍掉第二关强制弹出的操作说明书"]
   tune: ["土狼时间增加 2 帧；在遭遇战 A 后强制插入 15 秒低压搜刮区"]
+balance_rubric:
+  average_score: 3.83
+  min_score: 2.0
+  max_score: 4.0
+  high_risk_count: 1
+  dimensions:
+    -
+      index: 1
+      name: "1. 技巧 vs 偶然 (Skill vs Chance)"
+      score: 2.0
+      is_risk: true
+      advice: "平衡输入随机与操作空间，确保高风险决策具备合理容错。"
+    -
+      index: 2
+      name: "2. 脑力 vs 体力 (Head vs Hands)"
+      score: 4.0
+      is_risk: false
+      advice: "明确目标受众画像，避免在深度策略中突然插入苛刻的毫秒级 QTE。"
+    -
+      index: 3
+      name: "3. 竞争 vs 合作 (Competition vs Coop)"
+      score: 4.0
+      is_risk: false
+      advice: "防止赢家过早滚雪球无解；合作模式需设计互补分工，杜绝无脑搭便车。"
+    -
+      index: 4
+      name: "4. 简短 vs 漫长 (Short vs Long)"
+      score: 4.0
+      is_risk: false
+      advice: "单局时长需契合受众碎片化习惯；长流程中增加高密度阶段存档与休息区。"
+    -
+      index: 5
+      name: "5. 奖励 vs 惩罚 (Rewards vs Punishments)"
+      score: 4.0
+      is_risk: false
+      advice: "惩罚必须具备教育意义（明白为何死）；杜绝谋杀玩家不可逆的时间。"
+    -
+      index: 6
+      name: "6. 自由 vs 控制 (Freedom vs Control)"
+      score: 4.0
+      is_risk: false
+      advice: "构建'有边界的游乐场'，宏观目标明确，但在解题战术与探索上充分放权。"
+    -
+      index: 7
+      name: "7. 简单 vs 复杂 (Simple vs Complex)"
+      score: 4.0
+      is_risk: false
+      advice: "坚守'易于上手，难于精通'，追求涌现复杂性，剪除臃肿冗杂规则。"
+    -
+      index: 8
+      name: "8. 短期 vs 长期目标 (Short vs Long Goals)"
+      score: 4.0
+      is_risk: false
+      advice: "搭建秒级/分级/小时级/终局级四层嵌套目标网，让玩家时刻有驱动力。"
+    -
+      index: 9
+      name: "9. 有意义的选择 (Meaningful Choices)"
+      score: 4.0
+      is_risk: false
+      advice: "破除单一统治级最优解 (Dominant Strategy)，引入情境克制与非对称代价。"
+    -
+      index: 10
+      name: "10. 动态难度 DDA (Dynamic Difficulty)"
+      score: 4.0
+      is_risk: false
+      advice: "平滑难度阶梯；后台动态补偿绝不可被玩家察觉，捍卫战胜成就感。"
+    -
+      index: 11
+      name: "11. 经济水龙头/沉没口 (Sources vs Sinks)"
+      score: 4.0
+      is_risk: false
+      advice: "严控通胀率（1.05~1.15倍产销比），杜绝资源断流死锁与金币泛滥。"
+    -
+      index: 12
+      name: "12. 细节 vs 想象留白 (Detail vs Imagination)"
+      score: 4.0
+      is_risk: false
+      advice: "精准展示 10% 核心细节，将 90% 脑补空间留给玩家，提升艺术余韵。"
 ```
+
+
+Contract 4 v1.1 将 12 维评分正式写入载荷，并用低分维度驱动透镜选择与 Tune 建议；消费端仍兼容不含 `balance_rubric` 的 v1.0。
+
+### 独立契约：`EconomySimulationConfig`
+
+经济与掷骰模拟使用可独立校验、可往返的配置载荷：
+
+```yaml
+payload_type: EconomySimulationConfig
+version: "1.0"
+simulation_type: economy
+parameters:
+  initial: 500.0
+  source: 10.0
+  growth: 0.02
+  sink: 15.0
+  dynamic_sink: 0.01
+  rounds: 50
+```
+
+该独立契约不属于四阶段 `PAYLOAD_ORDER`，因此不会改变主流水线的四文档顺序。
 
 ---
 
@@ -194,6 +294,9 @@ python game_design_suite.py pipeline --concept "磁力钩爪废墟探险" --verb
 
 # 3. 校验契约文件合法性
 python game_design_suite.py validate my_contract.yaml
+
+# 4. 导出并重新消费经济模拟配置
+python game_design_suite.py economy --initial 500 --rounds 50 --export-yaml | python game_design_suite.py economy --from-payload - --export-json
 ```
 
 ### 2. 四大专业子工具脚本
@@ -206,7 +309,7 @@ python game_design_suite.py validate my_contract.yaml
 
 ## 🤖 标准多 AI Agent 角色预设卡 (Subagent Archetype Prompts)
 
-当使用 `invoke_subagent` 派生子 Agent 并行协作时，可直接使用以下角色 System Prompt 模板：
+当运行环境支持子 Agent、任务分派或并行协作能力时，可使用以下角色模板；具体工具名由宿主环境决定，不依赖某个固定的 `invoke_subagent` API：
 
 ### 角色 1：`WorkshopArchitect` (梦工厂系统架构师)
 > "你是《游戏设计梦工厂》以玩为中心的系统架构师。你的职责是从用户原始概念出发，提炼 High Concept 与核心玩家体验目标，严密定义 8 大形式元素与正负反馈回路，裁剪极简 MVP 纸面原型验证方案并输出 Contract 1。"
@@ -215,7 +318,7 @@ python game_design_suite.py validate my_contract.yaml
 > "你是任天堂首席手感与玩法导师。你的职责是坚持'玩具感先行'与'复合解题'，提炼单一核心物理动词，计算垂直/水平动力学与非对称重力参数（土狼时间/输入缓冲/卡肉顿挫），设计微观起承转合 4 步教学并输出 Contract 2。"
 
 ### 角色 3：`LevelCraftsman` (理性关卡与遭遇战设计师)
-> "你是工业级关卡架构大师。你的职责是基于角色 RLD 度量衡规划白模与跳跃间距，构建宽线性与瑞士奶酪空间拓扑，利用三灯原则与构图画框实现第 2 层空间隐性引导，编排锯齿波遭遇战心流并输出 Contract 3。"
+> "你是生产导向的关卡架构顾问。你的职责是基于角色 RLD 度量衡规划白模与跳跃间距，构建宽线性与瑞士奶酪空间拓扑，利用三灯原则与构图画框实现第 2 层空间隐性引导，编排锯齿波遭遇战心流并输出 Contract 3。"
 
 ### 角色 4：`SchellAuditor` (透镜之书全景质询与平衡官)
 > "你是 Jesse Schell 风格的深度质询导师。你的职责是佩戴 113 全景透镜特战小队穿透设计盲区，扫描 12 维游戏平衡雷达与经济通胀，排查玩法叙事协同与全息设计一致性，提供外科手术式 Keep/Cut/Tune 改进清单并输出 Contract 4。"

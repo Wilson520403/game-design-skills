@@ -54,7 +54,7 @@ graph TD
 
 - [全景协同总线协议与数据契约](references/orchestration-protocol.md): 4 阶段状态转换机、流转规范与版本化数据载荷（Data Payloads）。
 - [多 AI Agent 集群调度指南](references/subagent-swarm-guide.md): 4 大子 Agent 角色卡模版、提示词规范与结果仲裁合并流程。
-- [工业级全景 GDD 与体检模版库](references/master-templates.md): 包含《端到端全域 GDD 规范》与《多维外科手术式会诊报告模版》。
+- [生产导向 GDD 草案与体检模版库](references/master-templates.md): 包含《端到端全域 GDD 规范》与《多维外科手术式会诊报告模版》。
 - 四大专业子技能手册：
   - [游戏设计梦工厂指南](../game-design-workshop/SKILL.md)
   - [任天堂游戏设计指南](../nintendo-game-design/SKILL.md)
@@ -92,7 +92,7 @@ sequenceDiagram
     LDC-->>Orch: 输出 Contract 3 (Spatial & Encounter)
     Orch->>AGD: 阶段 4：四元组平衡扫描、113+ 透镜质询与 Keep/Cut/Tune
     AGD-->>Orch: 输出 Contract 4 (Full System Audit)
-    Orch->>User: 整合输出《全景工业级游戏设计提案 (Master GDD)》
+    Orch->>User: 整合输出《全景游戏设计草案 (Master GDD Draft)》
 ```
 
 #### 流水线执行四步法：
@@ -153,7 +153,7 @@ sequenceDiagram
 
 ### 模式 C：多 AI Agent 集群调度派发 (Subagent Swarm Dispatcher)
 
-**适用场景**：在支持 `invoke_subagent` 的高阶多智能体运行环境中，协同中枢作为 Master Agent，自动派发 4 个高度特化的子代理并行或流水线工作：
+**适用场景**：在支持子 Agent、任务分派或并行协作的运行环境中，协同中枢作为 Master Agent，派发 4 个高度特化的子代理并行或流水线工作；具体工具名称由宿主环境决定：
 
 1. **派发子 Agent 1: `WorkshopArchitect`**
    - 职责：输出 High Concept、体验目标、8 大形式元素与纸面验证方案（Contract 1）。

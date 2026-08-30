@@ -15,7 +15,9 @@ English | [简体中文](README_CN.md)
 
 ## 🌟 Why This Suite?
 
-Game design merges **artistic intuition** with **rigorous engineering**. This suite transforms four foundational game design pillars into an actionable, structured AI master orchestration system and zero-dependency Python quantitative tooling:
+Game design merges **artistic intuition** with **rigorous engineering**. This suite transforms four foundational game design pillars into an actionable, structured AI orchestration system with no mandatory third-party Python dependencies.
+
+> This suite is a **prototyping and decision-support toolkit**. Numerical presets, diagnostic thresholds, generated GDD drafts, and engine snippets must be calibrated in the target project and validated through prototypes and playtests. See [Source Provenance and Calibration Policy](SOURCE_PROVENANCE.md).
 
 ```mermaid
 graph TD
@@ -24,7 +26,7 @@ graph TD
     B -->|Formal/Dramatic Elements & Greybox Prototype| C[🔮 Art of Game Design<br/>113 Lenses Diagnostics & Picker CLI]
     C -->|Elemental Tetrad & 113+ Lenses Audit| D[🍄 Nintendo Game Design<br/>Micro-Mechanics, Juice & Kinematics Calculator]
     D -->|Kishōtenketsu & Game Feel & Juice| E[🏛️ Level Design Craft<br/>Spatial Topology, RLD Metrics & Sawtooth Pacing]
-    E -->|Architectural Pacing & Swiss Cheese & Stealth Arenas| F[✅ Validated production-oriented design draft]
+    E -->|Architectural Pacing & Swiss Cheese & Stealth Arenas| F[✅ Contract-checked draft requiring prototype and playtest validation]
 ```
 
 👉 **[Read the Full Pipeline Routing Protocol & Data Contracts (PIPELINE_ROUTING.md)](PIPELINE_ROUTING.md)**
@@ -63,7 +65,7 @@ python game_design_suite.py pipeline --concept "Magnetic Hook Ruins" --verb "Mag
 
 ## 🛠️ Unified Central Orchestrator & CLI Tooling Suite
 
-The four domain skills share a root-level orchestrator **`game_design_suite.py`** and a single zero-dependency contract module **`game_design_contracts.py`**. Generated YAML is safely quoted, versioned, round-trip tested, and strictly validated:
+The four domain skills share the installable **`game_design_skills_suite/`** Python runtime; root-level **`game_design_suite.py`** and **`game_design_contracts.py`** remain as compatibility entry points with no mandatory third-party dependencies. Parsing no longer changes when PyYAML happens to be installed; duplicate keys, non-finite values, field types, cross-field kinematic relationships, and payload types at consumer boundaries are validated consistently:
 
 ### 1. Unified Master CLI & Unix Piping
 ```bash
@@ -109,7 +111,7 @@ python tests/test_skills_scripts.py
 Paste this prompt into your AI Agent (Claude Code, Gemini CLI, Cursor, Windsurf, etc.):
 
 ```text
-Please clone https://github.com/Wilson520403/game-design-skills.git; install all five skill directories into my global skills directory; and copy game_design_suite.py plus game_design_contracts.py beside those directories so the shared CLI and contract runtime remain available.
+Please clone https://github.com/Wilson520403/game-design-skills.git; install all five skill directories into my global skills directory; and copy the `game_design_skills_suite/` shared runtime plus the game_design_suite.py and game_design_contracts.py compatibility entry points beside those directories.
 ```
 
 ### Option 2: Multi-Platform Manual Installation
@@ -134,6 +136,7 @@ cp -r temp-skills/game-design-workshop ~/.config/skills/
 cp -r temp-skills/art-of-game-design ~/.config/skills/
 cp -r temp-skills/nintendo-game-design ~/.config/skills/
 cp -r temp-skills/level-design-craft ~/.config/skills/
+cp -r temp-skills/game_design_skills_suite ~/.config/skills/
 cp temp-skills/game_design_suite.py ~/.config/skills/
 cp temp-skills/game_design_contracts.py ~/.config/skills/
 
@@ -154,11 +157,21 @@ Copy-Item -Recurse -Force temp-skills\game-design-workshop $targetDir\
 Copy-Item -Recurse -Force temp-skills\art-of-game-design $targetDir\
 Copy-Item -Recurse -Force temp-skills\nintendo-game-design $targetDir\
 Copy-Item -Recurse -Force temp-skills\level-design-craft $targetDir\
+Copy-Item -Recurse -Force temp-skills\game_design_skills_suite $targetDir\
 Copy-Item -Force temp-skills\game_design_suite.py $targetDir\
 Copy-Item -Force temp-skills\game_design_contracts.py $targetDir\
 
 # 3. Clean up
 Remove-Item -Recurse -Force temp-skills
+```
+
+### Method 3: Install only the Python CLI
+
+If you need the quantitative tools without the AI skill manuals, install the standard Python package from the repository root:
+
+```bash
+python -m pip install .
+game-design-suite --help
 ```
 
 ---
@@ -190,8 +203,18 @@ game-design-skills/
 ├── PIPELINE_ROUTING.md                       # English Pipeline & Data Contracts
 ├── PIPELINE_ROUTING_CN.md                    # Chinese Pipeline & Data Contracts
 ├── LICENSE                                   # MIT License
+├── SOURCE_PROVENANCE.md                      # Provenance, applicability, and calibration policy
+├── CHANGELOG.md                              # Version history
 ├── game_design_suite.py                      # 🌐 Central CLI Orchestrator & Pipeline Engine
-├── game_design_contracts.py                  # Shared YAML/JSON parser, serializer & schemas
+├── game_design_contracts.py                  # Shared contract compatibility entry point
+├── game_design_skills_suite/                 # Installable shared Python runtime
+│   ├── cli.py                                # Unified CLI and seven command handlers
+│   ├── contracts.py                          # Deterministic YAML, strict JSON, domain validation
+│   ├── game_feel_calculator.py
+│   ├── level_metrics_and_pacing.py
+│   ├── prob_and_economy_sim.py
+│   ├── lens_picker.py
+│   └── data/lenses-data.json
 ├── pyproject.toml                            # Python 3.8+ project metadata
 ├── .github/workflows/tests.yml               # Cross-version CI
 │

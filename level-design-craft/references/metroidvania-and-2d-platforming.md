@@ -1,5 +1,8 @@
 # 2D 平台与银河恶魔城空间拓扑指南 (2D Platforming & Metroidvania Topology)
 
+> **来源与适用范围**：本页是书籍方法论、公开行业实践与仓库自定义启发式规则的二次整理；具体阈值必须结合品类、引擎和玩家测试校准。详见 [来源与校准规范](../../SOURCE_PROVENANCE.md)。
+
+
 > 本手册提炼自《Super Metroid》《Castlevania: SOTN》《Hollow Knight》《Celeste》《Ori and the Blind Forest》等殿堂级 2D 平台跳跃与银河恶魔城（Metroidvania）游戏的空间设计心法，解析 2D 房间网格、能力锁（Ability Gates）、视口构图与防枯燥回溯拓扑。
 
 ---

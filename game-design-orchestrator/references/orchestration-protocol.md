@@ -1,5 +1,8 @@
 # 全景协同总线协议与数据契约规范 (Master Orchestration Protocol) 🌐
 
+> **来源与适用范围**：本页是书籍方法论、公开行业实践与仓库自定义启发式规则的二次整理；具体阈值必须结合品类、引擎和玩家测试校准。详见 [来源与校准规范](../../SOURCE_PROVENANCE.md)。
+
+
 本协议定义了 **Game Design Master Orchestrator** 驱动 4 大专业引擎进行全流程协作时的状态转换机、流转规范与标准数据载荷（Data Payloads）。
 
 ---
@@ -131,7 +134,7 @@ sawtooth_pacing_sequence: [25, 60, 85, 20, 65, 95, 30]
 ### 契约 4：`FullSystemAudit`（透镜之书 $\rightarrow$ Master 汇总）
 ```yaml
 payload_type: FullSystemAudit
-version: "1.0"
+version: "1.1"
 active_lenses: ["#35 意义选择", "#31 心流", "#43 间接控制", "#37 隐性容错"]
 elemental_tetrad_balance:
   mechanics: "能动性充沛，无支配性最优解"
@@ -142,6 +145,84 @@ surgical_fixes:
   keep: ["磁力钩爪的高速惯性保留"]
   cut: ["砍掉第二关强制弹出的操作说明书"]
   tune: ["土狼时间增加 2 帧；在遭遇战 A 后强制插入 15 秒低压搜刮区"]
+balance_rubric:
+  average_score: 3.83
+  min_score: 2.0
+  max_score: 4.0
+  high_risk_count: 1
+  dimensions:
+    -
+      index: 1
+      name: "1. 技巧 vs 偶然 (Skill vs Chance)"
+      score: 2.0
+      is_risk: true
+      advice: "平衡输入随机与操作空间，确保高风险决策具备合理容错。"
+    -
+      index: 2
+      name: "2. 脑力 vs 体力 (Head vs Hands)"
+      score: 4.0
+      is_risk: false
+      advice: "明确目标受众画像，避免在深度策略中突然插入苛刻的毫秒级 QTE。"
+    -
+      index: 3
+      name: "3. 竞争 vs 合作 (Competition vs Coop)"
+      score: 4.0
+      is_risk: false
+      advice: "防止赢家过早滚雪球无解；合作模式需设计互补分工，杜绝无脑搭便车。"
+    -
+      index: 4
+      name: "4. 简短 vs 漫长 (Short vs Long)"
+      score: 4.0
+      is_risk: false
+      advice: "单局时长需契合受众碎片化习惯；长流程中增加高密度阶段存档与休息区。"
+    -
+      index: 5
+      name: "5. 奖励 vs 惩罚 (Rewards vs Punishments)"
+      score: 4.0
+      is_risk: false
+      advice: "惩罚必须具备教育意义（明白为何死）；杜绝谋杀玩家不可逆的时间。"
+    -
+      index: 6
+      name: "6. 自由 vs 控制 (Freedom vs Control)"
+      score: 4.0
+      is_risk: false
+      advice: "构建'有边界的游乐场'，宏观目标明确，但在解题战术与探索上充分放权。"
+    -
+      index: 7
+      name: "7. 简单 vs 复杂 (Simple vs Complex)"
+      score: 4.0
+      is_risk: false
+      advice: "坚守'易于上手，难于精通'，追求涌现复杂性，剪除臃肿冗杂规则。"
+    -
+      index: 8
+      name: "8. 短期 vs 长期目标 (Short vs Long Goals)"
+      score: 4.0
+      is_risk: false
+      advice: "搭建秒级/分级/小时级/终局级四层嵌套目标网，让玩家时刻有驱动力。"
+    -
+      index: 9
+      name: "9. 有意义的选择 (Meaningful Choices)"
+      score: 4.0
+      is_risk: false
+      advice: "破除单一统治级最优解 (Dominant Strategy)，引入情境克制与非对称代价。"
+    -
+      index: 10
+      name: "10. 动态难度 DDA (Dynamic Difficulty)"
+      score: 4.0
+      is_risk: false
+      advice: "平滑难度阶梯；后台动态补偿绝不可被玩家察觉，捍卫战胜成就感。"
+    -
+      index: 11
+      name: "11. 经济水龙头/沉没口 (Sources vs Sinks)"
+      score: 4.0
+      is_risk: false
+      advice: "严控通胀率（1.05~1.15倍产销比），杜绝资源断流死锁与金币泛滥。"
+    -
+      index: 12
+      name: "12. 细节 vs 想象留白 (Detail vs Imagination)"
+      score: 4.0
+      is_risk: false
+      advice: "精准展示 10% 核心细节，将 90% 脑补空间留给玩家，提升艺术余韵。"
 ```
 
 ---

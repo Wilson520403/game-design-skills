@@ -1,10 +1,13 @@
-# 工业级全景 GDD 与体检交付模版库 (Master Delivery Templates) 📋
+# 生产导向 GDD 草案与体检交付模版库 (Master Delivery Templates) 📋
 
-本文件定义了 **Game Design Master Orchestrator** 产出的两大标准工业级交付物模板。
+> **来源与适用范围**：本页是书籍方法论、公开行业实践与仓库自定义启发式规则的二次整理；具体阈值必须结合品类、引擎和玩家测试校准。详见 [来源与校准规范](../../SOURCE_PROVENANCE.md)。
+
+
+本文件定义了 **Game Design Master Orchestrator** 产出的两类生产导向草案模板。
 
 ---
 
-## 模版 1：全景工业级游戏设计提案 (End-to-End Master GDD Template)
+## 模版 1：全景游戏设计草案 (End-to-End Master GDD Template)
 
 ```markdown
 # 《游戏项目全景设计提案》 (Master Game Design Document)

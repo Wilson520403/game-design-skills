@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Skills Suite](https://img.shields.io/badge/Skills-5%20Integrated-blueviolet.svg)](#-the-5-integrated-skills)
 [![Python Version](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen.svg)](#-run-automated-verification-suite)
+[![Tests](https://github.com/Wilson520403/game-design-skills/actions/workflows/tests.yml/badge.svg)](https://github.com/Wilson520403/game-design-skills/actions/workflows/tests.yml)
 [![Pipeline Protocol](https://img.shields.io/badge/Pipeline-Routing%20Contract-orange.svg)](PIPELINE_ROUTING.md)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](https://github.com/Wilson520403/game-design-skills/pulls)
 
@@ -24,7 +24,7 @@ graph TD
     B -->|Formal/Dramatic Elements & Greybox Prototype| C[🔮 Art of Game Design<br/>113 Lenses Diagnostics & Picker CLI]
     C -->|Elemental Tetrad & 113+ Lenses Audit| D[🍄 Nintendo Game Design<br/>Micro-Mechanics, Juice & Kinematics Calculator]
     D -->|Kishōtenketsu & Game Feel & Juice| E[🏛️ Level Design Craft<br/>Spatial Topology, RLD Metrics & Sawtooth Pacing]
-    E -->|Architectural Pacing & Swiss Cheese & Stealth Arenas| F[🏆 Polished & Commercial-Ready Game]
+    E -->|Architectural Pacing & Swiss Cheese & Stealth Arenas| F[✅ Validated production-oriented design draft]
 ```
 
 👉 **[Read the Full Pipeline Routing Protocol & Data Contracts (PIPELINE_ROUTING.md)](PIPELINE_ROUTING.md)**
@@ -39,8 +39,9 @@ Get instant design insights and calculations without installing external depende
 # 1. Launch interactive diagnostic triage wizard (Instant symptom-to-lens matching)
 python game_design_suite.py triage
 
-# 2. Render Mario jump arc directly in terminal & export Unity C# script
-python game_design_suite.py feel --height 3.5 --apex_time 0.38 --render-ascii --export-code unity
+# 2. Render a jump arc, then generate a Unity starter controller
+python game_design_suite.py feel --height 3.5 --apex-time 0.38 --render-ascii
+python game_design_suite.py feel --height 3.5 --apex-time 0.38 --export-code unity > MarioKinematicsController.cs
 
 # 3. Run full-pipeline multi-skill game design orchestration & export Markdown report
 python game_design_suite.py pipeline --concept "Magnetic Hook Ruins" --verb "Magnetic Hook" --preset souls_arpg --export-md
@@ -62,7 +63,7 @@ python game_design_suite.py pipeline --concept "Magnetic Hook Ruins" --verb "Mag
 
 ## 🛠️ Unified Central Orchestrator & CLI Tooling Suite
 
-All four skills are equipped with a root-level master orchestrator **`game_design_suite.py`** and zero-external-dependency Python tools:
+The four domain skills share a root-level orchestrator **`game_design_suite.py`** and a single zero-dependency contract module **`game_design_contracts.py`**. Generated YAML is safely quoted, versioned, round-trip tested, and strictly validated:
 
 ### 1. Unified Master CLI & Unix Piping
 ```bash
@@ -70,7 +71,7 @@ All four skills are equipped with a root-level master orchestrator **`game_desig
 python game_design_suite.py pipeline --concept "Magnetic Hook Ruins" --verb "Magnetic Hook" --preset souls_arpg
 
 # Pipe Nintendo Kinematics directly into Level Metrics to calculate jump platform clearance
-python game_design_suite.py feel --height 3.5 --apex_time 0.38 --export-yaml | python game_design_suite.py metrics --from-payload -
+python game_design_suite.py feel --height 3.5 --apex-time 0.38 --export-yaml | python game_design_suite.py metrics --from-payload -
 
 # Launch interactive diagnostic triage wizard
 python game_design_suite.py triage
@@ -83,18 +84,18 @@ python art-of-game-design/scripts/lens_picker.py --tag combat --export-md
 python art-of-game-design/scripts/lens_picker.py --random 3
 
 # 2. Nintendo Game Design: Mario Kinematics solver & Unity/Godot/Unreal code generator
-python nintendo-game-design/scripts/game_feel_calculator.py --height 3.5 --apex_time 0.38 --fall_multiplier 1.8 --export-code unity
+python nintendo-game-design/scripts/game_feel_calculator.py --height 3.5 --apex-time 0.38 --fall-multiplier 1.8 --export-code unity
 
 # 3. Game Design Workshop: Monte Carlo dice combat & virtual economy sources/sinks simulator
 python game-design-workshop/scripts/prob_and_economy_sim.py --dice "2d6+2 vs 1d12"
 python game-design-workshop/scripts/prob_and_economy_sim.py --economy-sim --initial 100 --source 20 --growth 0.05 --sink 18
 
 # 4. Level Design Craft: Rational Level Design metrics calculator & Sawtooth pacing waveform auditor
-python level-design-craft/scripts/level_metrics_and_pacing.py --preset souls_arpg --jump_arc
-python level-design-craft/scripts/level_metrics_and_pacing.py --pacing_curve "25,60,85,20,65,95,30"
+python level-design-craft/scripts/level_metrics_and_pacing.py --preset souls_arpg --jump-arc
+python level-design-craft/scripts/level_metrics_and_pacing.py --pacing-curve "25,60,85,20,65,95,30"
 ```
 
-### 🔬 Run Automated Verification Suite (47 Unit Tests Passing)
+### 🔬 Run the Deterministic Unit and CLI Integration Suite
 ```bash
 python tests/test_skills_scripts.py
 ```
@@ -108,7 +109,7 @@ python tests/test_skills_scripts.py
 Paste this prompt into your AI Agent (Claude Code, Gemini CLI, Cursor, Windsurf, etc.):
 
 ```text
-Please clone https://github.com/Wilson520403/game-design-skills.git and install all five skill directories (game-design-orchestrator, game-design-workshop, art-of-game-design, nintendo-game-design, level-design-craft) into my global skills directory.
+Please clone https://github.com/Wilson520403/game-design-skills.git; install all five skill directories into my global skills directory; and copy game_design_suite.py plus game_design_contracts.py beside those directories so the shared CLI and contract runtime remain available.
 ```
 
 ### Option 2: Multi-Platform Manual Installation
@@ -126,13 +127,15 @@ Please clone https://github.com/Wilson520403/game-design-skills.git and install 
 # 1. Clone into a temporary folder
 git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
 
-# 2. Copy the 5 skills into your target skills directory (e.g. ~/.config/skills)
+# 2. Copy the 5 skills and shared runtime into your target skills directory
 mkdir -p ~/.config/skills
 cp -r temp-skills/game-design-orchestrator ~/.config/skills/
 cp -r temp-skills/game-design-workshop ~/.config/skills/
 cp -r temp-skills/art-of-game-design ~/.config/skills/
 cp -r temp-skills/nintendo-game-design ~/.config/skills/
 cp -r temp-skills/level-design-craft ~/.config/skills/
+cp temp-skills/game_design_suite.py ~/.config/skills/
+cp temp-skills/game_design_contracts.py ~/.config/skills/
 
 # 3. Clean up
 rm -rf temp-skills
@@ -143,7 +146,7 @@ rm -rf temp-skills
 # 1. Clone into a temporary folder
 git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
 
-# 2. Copy the 5 skills into your target skills directory (e.g. $HOME\.gemini\config\skills or $HOME\.config\skills)
+# 2. Copy the 5 skills and shared runtime into the target directory
 $targetDir = "$HOME\.config\skills"
 New-Item -ItemType Directory -Force -Path $targetDir
 Copy-Item -Recurse -Force temp-skills\game-design-orchestrator $targetDir\
@@ -151,6 +154,8 @@ Copy-Item -Recurse -Force temp-skills\game-design-workshop $targetDir\
 Copy-Item -Recurse -Force temp-skills\art-of-game-design $targetDir\
 Copy-Item -Recurse -Force temp-skills\nintendo-game-design $targetDir\
 Copy-Item -Recurse -Force temp-skills\level-design-craft $targetDir\
+Copy-Item -Force temp-skills\game_design_suite.py $targetDir\
+Copy-Item -Force temp-skills\game_design_contracts.py $targetDir\
 
 # 3. Clean up
 Remove-Item -Recurse -Force temp-skills
@@ -186,9 +191,12 @@ game-design-skills/
 ├── PIPELINE_ROUTING_CN.md                    # Chinese Pipeline & Data Contracts
 ├── LICENSE                                   # MIT License
 ├── game_design_suite.py                      # 🌐 Central CLI Orchestrator & Pipeline Engine
+├── game_design_contracts.py                  # Shared YAML/JSON parser, serializer & schemas
+├── pyproject.toml                            # Python 3.8+ project metadata
+├── .github/workflows/tests.yml               # Cross-version CI
 │
 ├── tests/                                    # Automated Test Suite
-│   └── test_skills_scripts.py                # Zero-dependency Python unit tests
+│   └── test_skills_scripts.py                # Unit, contract round-trip & CLI integration tests
 │
 ├── game-design-orchestrator/                 # Skill 0: Game Design Master Orchestrator
 │   ├── SKILL.md                              # Skill Prompt & Tri-Mode Orchestrator Workflows

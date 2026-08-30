@@ -3,12 +3,12 @@ name: game-design-orchestrator
 description: >-
   游戏设计全景协同中枢与总指挥导师（Game Director & Master Orchestrator）。
   一键协同与调度 4 大专业设计引擎（《游戏设计梦工厂》体验与形式元素、《任天堂设计哲学》核心玩具与起承转合、《关卡设计大师》空间拓扑与锯齿心流、《透镜之书》四元组与 113+ 全景透镜），并集成 Python 定量工具箱（game_design_suite.py）。
-  支持从 0 到 1 全景流水线推演、多专家圆桌联合会诊（Keep/Cut/Tune 外科手术清单）、多 AI Agent 集群调度派发与工业级 GDD 自动生成。
+  支持从 0 到 1 全景流水线推演、多专家圆桌联合会诊（Keep/Cut/Tune 清单）、多 AI Agent 集群调度派发与生产导向 GDD 草案生成；最终方案仍需原型和玩家测试验证。
 ---
 
 # 游戏设计全景协同中枢与总指挥导师 (Game Design Master Orchestrator) 🎮🌐
 
-本 Skill 是 **Game Design Skills Suite** 的统一总指挥中枢（Game Director & Master Orchestrator）。它将世界顶级游戏设计著作与大厂工业化方法论融合为一个**无缝流转、零信息衰减、硬核量化支持**的完整设计中枢。
+本 Skill 是 **Game Design Skills Suite** 的统一总指挥中枢（Game Director & Master Orchestrator）。它将经典游戏设计方法与量化工具融合为一个**版本化契约流转、严格 Schema 校验、可复现计算支持**的设计中枢。
 
 ---
 
@@ -52,7 +52,7 @@ graph TD
 
 在处理复杂任务或需要深度参考时，按需查阅对应手册：
 
-- [全景协同总线协议与数据契约](references/orchestration-protocol.md): 4 阶段状态转换机、流转规范与无损数据载荷（Data Payloads）。
+- [全景协同总线协议与数据契约](references/orchestration-protocol.md): 4 阶段状态转换机、流转规范与版本化数据载荷（Data Payloads）。
 - [多 AI Agent 集群调度指南](references/subagent-swarm-guide.md): 4 大子 Agent 角色卡模版、提示词规范与结果仲裁合并流程。
 - [工业级全景 GDD 与体检模版库](references/master-templates.md): 包含《端到端全域 GDD 规范》与《多维外科手术式会诊报告模版》。
 - 四大专业子技能手册：
@@ -71,7 +71,7 @@ graph TD
 
 ### 模式 A：端到端全景流水线 (End-to-End Master Pipeline)
 
-**适用场景**：用户仅有一句话灵感、核心玩法创意或高层设计概念，需要从 0 到 1 孵化出商业就绪的完整 GDD 方案。
+**适用场景**：用户仅有一句话灵感、核心玩法创意或高层设计概念，需要从 0 到 1 形成可进入原型与玩家测试阶段的完整 GDD 草案。
 
 ```mermaid
 sequenceDiagram
@@ -164,7 +164,7 @@ sequenceDiagram
 4. **派发子 Agent 4: `SchellAuditor`**
    - 职责：基于 Contract 3，进行 113+ 透镜质询、四元组平衡扫描与 Keep/Cut/Tune 清单（Contract 4）。
 5. **Master Orchestrator 合流**：
-   - 校验 4 大 YAML 数据契约完整性，执行冲突仲裁，输出最终《全域工业级 GDD》。
+   - 校验 4 大 YAML 数据契约完整性，执行冲突仲裁，输出最终《全域生产导向 GDD 草案》，并明确尚待验证的假设。
 
 ---
 

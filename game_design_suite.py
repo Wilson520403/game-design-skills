@@ -1,36 +1,16 @@
 #!/usr/bin/env python3
-"""
-Game Design Skills Suite: Unified Central CLI & Pipeline Orchestrator 🌐
-游戏设计套件统一中枢调度器与全流程流水线执行引擎。
+"""Unified CLI and contract-driven pipeline for the Game Design Skills Suite."""
 
-支持快速子命令分发、管道流转、Schema 契约校验以及一键端到端全景设计推演。
-
-Usage:
-    # 1. 统一代理执行各专业子技能工具
-    python game_design_suite.py feel --height 3.5 --apex_time 0.38 --render-ascii
-    python game_design_suite.py metrics --preset fps_3a --jump_arc
-    python game_design_suite.py economy --dice "4d6k3"
-    python game_design_suite.py lens --bundle combat_slump --export-md
-    python game_design_suite.py triage
-
-    # 2. 管道式双向数据消费 (Unix Pipe Flow)
-    python game_design_suite.py feel --height 3.5 --export-yaml | python game_design_suite.py metrics --from-payload -
-
-    # 3. 契约格式验证
-    python game_design_suite.py validate contract_sample.yaml
-
-    # 4. 端到端全景设计流水线自动化推演
-    python game_design_suite.py pipeline --concept "磁力钩爪废墟探险" --verb "磁力钩爪" --preset souls_arpg --export-md
-"""
+from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
+import random
+import re
 import sys
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
 
-# 确保在 Windows 控制台下正确输出 UTF-8
 if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -38,104 +18,91 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
     except Exception:
         pass
 
-# 导入 4 大技能模块
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-candidate_bases = [
-    BASE_DIR,
-    os.path.abspath(os.path.join(BASE_DIR, "..")),
-    os.path.abspath(os.path.join(BASE_DIR, "..", "..")),
-]
-for base in candidate_bases:
+for base in [BASE_DIR, os.path.abspath(os.path.join(BASE_DIR, "..")), os.path.abspath(os.path.join(BASE_DIR, "..", ".."))]:
+    if os.path.isfile(os.path.join(base, "game_design_contracts.py")) and base not in sys.path:
+        sys.path.insert(0, base)
     for skill_name in ["art-of-game-design", "nintendo-game-design", "game-design-workshop", "level-design-craft"]:
         script_dir = os.path.join(base, skill_name, "scripts")
         if os.path.isdir(script_dir) and script_dir not in sys.path:
             sys.path.insert(0, script_dir)
 
-
+from game_design_contracts import (
+    PAYLOAD_DESCRIPTIONS, PAYLOAD_ORDER, PayloadError, SUPPORTED_VERSIONS,
+    dump_yaml_documents, extract_economy_parameters, extract_kinematics,
+    parse_payload_data, parse_payload_documents, validate_payload as _validate_payload,
+    validate_payload_documents,
+)
 from lens_picker import (
-    find_lenses, format_markdown as format_lens_md, format_yaml_payload as format_lens_yaml,
-    LENSES_DB, SYNERGY_BUNDLES, find_bundle, find_related_lenses, evaluate_balance_rubric,
-    run_triage_wizard, parse_payload_data as parse_lens_payload
+    LENSES_DB, SYNERGY_BUNDLES, evaluate_balance_rubric, find_bundle, find_lenses,
+    find_related_lenses, format_markdown as format_lens_markdown,
+    format_yaml_payload as format_lens_yaml, run_triage_wizard,
 )
 from game_feel_calculator import (
-    solve_jump_kinematics, solve_horizontal_kinematics, calculate_tolerances,
-    render_ascii_jump_trajectory, generate_unity_csharp, generate_godot_gdscript,
+    calculate_tolerances, generate_godot_gdscript, generate_unity_csharp,
     generate_unreal_cpp, generate_yaml_payload as generate_feel_yaml,
-    parse_payload_data as parse_feel_payload
+    render_ascii_jump_trajectory, solve_horizontal_kinematics, solve_jump_kinematics,
 )
 from prob_and_economy_sim import (
-    simulate_single_dice, simulate_versus_dice, simulate_economy,
-    simulate_multiplayer_economy, generate_pipeline_yaml_payload as generate_workshop_yaml,
-    parse_payload_data as parse_workshop_payload
+    generate_pipeline_yaml_payload as generate_workshop_yaml, simulate_economy,
+    simulate_multiplayer_economy, simulate_single_dice, simulate_versus_dice,
 )
 from level_metrics_and_pacing import (
-    calculate_rld_metrics, analyze_pacing_curve, solve_jump_arc_metrics,
-    render_ascii_jump_arc, solve_reaction_distance, generate_unity_csharp_gizmo,
-    generate_pipeline_yaml_payload as generate_level_yaml, PRESETS,
-    parse_payload_data as parse_level_payload
+    PRESETS, analyze_pacing_curve, calculate_rld_metrics,
+    generate_pipeline_yaml_payload as generate_level_yaml, generate_unity_csharp_gizmo,
+    render_ascii_jump_arc, solve_jump_arc_metrics, solve_reaction_distance,
 )
 
-
-# ==============================================================================
-# 1. 契约验证器 (Pipeline Schema Validator)
-# ==============================================================================
-
 VALID_PAYLOAD_TYPES = {
-    "ConceptAndFormalElements": {
-        "required_fields": ["payload_type", "version", "high_concept", "formal_elements"],
-        "description": "契约 1: 梦工厂概念与形式元素载荷"
-    },
-    "ToyAndKinematics": {
-        "required_fields": ["payload_type", "version", "toy_verb", "kinematics_parameters"],
-        "description": "契约 2: 任天堂单页玩具与手感动力学载荷"
-    },
-    "SpatialTopologyAndEncounters": {
-        "required_fields": ["payload_type", "version", "topology_type", "metrics_standards"],
-        "description": "契约 3: 关卡工坊空间拓扑与遭遇战度量载荷"
-    },
-    "FullSystemAudit": {
-        "required_fields": ["payload_type", "version", "active_lenses", "elemental_tetrad_balance"],
-        "description": "契约 4: 透镜之书全系统体检与平衡载荷"
-    }
+    payload_type: {"versions": sorted(versions), "description": PAYLOAD_DESCRIPTIONS[payload_type]}
+    for payload_type, versions in SUPPORTED_VERSIONS.items()
 }
 
 
 def validate_payload(data: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    零第三方依赖校验数据载荷是否符合 PIPELINE_ROUTING 契约规范
-    """
-    if not isinstance(data, dict):
-        return {"valid": False, "error": "载荷根对象必须为字典映射结构 (Map/Dict)"}
+    return _validate_payload(data)
 
-    p_type = data.get("payload_type")
-    if not p_type:
-        return {"valid": False, "error": "缺少关键字段 'payload_type'"}
 
-    if p_type not in VALID_PAYLOAD_TYPES:
-        return {
-            "valid": False,
-            "error": f"未知契约类型 '{p_type}'。支持的类型: {list(VALID_PAYLOAD_TYPES.keys())}"
-        }
+def _validate_or_raise(payload: Dict[str, Any], stage_name: str) -> None:
+    result = validate_payload(payload)
+    if not result["valid"]:
+        raise PayloadError("{0} generated an invalid payload: {1}".format(stage_name, result["error"]))
 
-    spec = VALID_PAYLOAD_TYPES[p_type]
-    missing = [f for f in spec["required_fields"] if f not in data]
-    if missing:
-        return {
-            "valid": False,
-            "error": f"契约 [{p_type}] 缺少必填字段: {missing}"
-        }
 
+def _genre_profile(preset_name: str) -> Dict[str, str]:
     return {
-        "valid": True,
-        "payload_type": p_type,
-        "version": data.get("version", "1.0"),
-        "description": spec["description"]
+        "fps_3a": {
+            "players": "单人或合作行动小队",
+            "topology": "Wide-Linear mission route with optional flank loops",
+            "conflict": "敌方火力、视线暴露与有限掩体",
+        },
+        "souls_arpg": {
+            "players": "单人探索与异步社群痕迹",
+            "topology": "Interconnected hub with risk-reward loopback shortcuts",
+            "conflict": "高压敌群、资源损失风险与未知捷径",
+        },
+        "metroidvania_2d": {
+            "players": "单人能力成长探索",
+            "topology": "Ability-gated interconnected regions with layered return paths",
+            "conflict": "能力锁、平台精度与路线记忆挑战",
+        },
+        "tactical_cqb": {
+            "players": "单人或合作战术小队",
+            "topology": "Room-and-corridor CQB network with breach and flank choices",
+            "conflict": "盲区、致命漏斗与不完整情报",
+        },
+    }[preset_name]
+
+
+def _build_tetrad_summary(concept: str, verb: str, pacing: Dict[str, Any], preset_name: str) -> Dict[str, str]:
+    pacing_state = "存在需修复的节奏风险" if not pacing["is_healthy"] else "当前规则集未发现显著节奏风险"
+    return {
+        "mechanics": "核心动词“{0}”已映射到移动、战斗和解谜三类用途。".format(verb),
+        "story": "所有后续实现应持续服务《{0}》的核心体验，而非套用无关题材模板。".format(concept),
+        "aesthetics": "视觉层级与反馈应突出核心动词的可供性、命中结果和路径选择。",
+        "technology": "{0} 预设的尺度、动力学和性能预算需在目标引擎中实测；{1}。".format(preset_name, pacing_state),
     }
 
-
-# ==============================================================================
-# 2. 全景端到端自动化流水线引擎 (End-to-End Pipeline Engine)
-# ==============================================================================
 
 def run_full_pipeline(
     concept: str = "磁力钩爪废墟探险 (Magnetic Hook Ruins)",
@@ -145,444 +112,465 @@ def run_full_pipeline(
     apex_time: float = 0.38,
     speed: float = 8.0,
     pacing_curve: Optional[List[int]] = None,
-    rubric_scores: Optional[List[float]] = None
+    rubric_scores: Optional[List[float]] = None,
 ) -> Dict[str, Any]:
-    """
-    按顺序执行 4 大阶段并生成跨技能全套数据产物
-    """
-    if pacing_curve is None:
-        pacing_curve = [25, 60, 85, 20, 65, 95, 30]
-    if rubric_scores is None:
-        rubric_scores = [4.0, 3.5, 4.5, 4.0, 3.0, 4.0, 4.5, 4.0, 3.0, 4.0, 3.5, 4.0]
+    """Run a four-stage pipeline in which every stage consumes prior contracts."""
+    concept = str(concept).strip()
+    verb = str(verb).strip()
+    if not concept or not verb:
+        raise ValueError("concept 和 verb 不能为空")
+    if preset_name not in PRESETS:
+        raise ValueError("未知预设: {0}".format(preset_name))
+    pacing_curve = pacing_curve or [25, 60, 85, 20, 65, 95, 30]
+    rubric_scores = rubric_scores or [4.0, 3.5, 4.5, 4.0, 3.0, 4.0, 4.5, 4.0, 3.0, 4.0, 3.5, 4.0]
+    profile = _genre_profile(preset_name)
 
-    # 阶段 1: 梦工厂形式元素推演
-    workshop_payload_str = generate_workshop_yaml(
+    workshop_yaml = generate_workshop_yaml(
         high_concept=concept,
-        players="单人探索与异步血迹",
-        primary_obj="收集古代能量核心并点亮废墟灯塔",
-        rules=["钩爪只能吸附导电磁铁表面", "耐力耗尽将失去吸附力"],
-        resources=["生命值", "磁力电池", "遗迹水晶"],
-        hypotheses=["在纯白盒场景中，磁力钩爪吸附与弹射是否具有直觉的物理快感？"]
+        players=profile["players"],
+        primary_obj="学习并精通“{0}”，克服《{1}》中的主要冲突并达成终局目标".format(verb, concept),
+        rules=[
+            "“{0}”只能作用于具有清晰视觉与交互反馈的合法目标".format(verb),
+            "高收益使用方式必须承担资源、时机或空间位置上的可读风险",
+        ],
+        resources=["核心行动资源", "恢复或容错资源", "长期进度资源"],
+        conflict_sources=[profile["conflict"], "迫使玩家在安全、速度与收益之间做选择的动态事件"],
+        player_experience_goals=[
+            "通过“{0}”获得清晰、可掌握且逐步深化的能动感".format(verb),
+            "探索《{0}》时持续形成好奇、判断与反馈闭环".format(concept),
+        ],
+        hypotheses=[
+            "在无美术白盒中，“{0}”是否仍能产生可重复的操作乐趣？".format(verb),
+            "玩家能否在不阅读长篇说明的情况下识别合法目标、风险和结果？",
+        ],
     )
+    workshop_payload = parse_payload_data(workshop_yaml)
+    _validate_or_raise(workshop_payload, "Stage 1")
 
-    # 阶段 2: 任天堂手感动力学
-    k_vert = solve_jump_kinematics(jump_height, apex_time, 1.8)
-    k_horiz = solve_horizontal_kinematics(speed, 0.15, 0.12, 0.65)
+    stage1_formal = workshop_payload["formal_elements"]
+    stage1_goal = stage1_formal["primary_objective"]
+    stage1_conflict = stage1_formal["conflict_sources"][0]
+    stage1_resource = stage1_formal["resources"][0]
+    vertical = solve_jump_kinematics(jump_height, apex_time, 1.8)
+    horizontal = solve_horizontal_kinematics(speed, 0.15, 0.12, 0.65)
     tolerances = calculate_tolerances(60)
-    feel_payload_str = generate_feel_yaml(k_vert, k_horiz, tolerances, verb)
+    solution_matrix = {
+        "movement": "使用“{0}”改变移动路线与节奏，从而服务目标：{1}".format(verb, stage1_goal),
+        "combat": "使用“{0}”应对“{1}”，并形成位置与时机上的风险回报选择。".format(verb, stage1_conflict),
+        "puzzle": "使用“{0}”改变环境状态，同时围绕“{1}”形成可读的资源权衡。".format(verb, stage1_resource),
+    }
+    feel_yaml = generate_feel_yaml(vertical, horizontal, tolerances, verb, solution_matrix)
+    feel_payload = parse_payload_data(feel_yaml)
+    _validate_or_raise(feel_payload, "Stage 2")
 
-    # 阶段 3: 关卡工坊空间度量与遭遇战
-    metrics = calculate_rld_metrics(height=1.8, preset_name=preset_name)
+    canonical = extract_kinematics(feel_payload)
+    metrics = calculate_rld_metrics(1.8, preset_name)
     jump_arc = solve_jump_arc_metrics(
-        jump_velocity=k_vert["jump_velocity"],
-        gravity_up=k_vert["gravity_up"],
-        gravity_down=k_vert["gravity_down"],
-        speed=speed
+        jump_height=canonical["jump_height"],
+        time_to_apex=canonical["time_to_apex"],
+        speed=canonical["speed"],
     )
-    pacing_analysis = analyze_pacing_curve(pacing_curve)
-    level_payload_str = generate_level_yaml(metrics, pacing_analysis, jump_arc, f"Wide-Linear Hub for {concept}")
+    pacing = analyze_pacing_curve(pacing_curve)
+    arena_id = re.sub(r"\s+", "_", concept).strip("_")[:48] or "Core_Encounter"
+    level_yaml = generate_level_yaml(
+        metrics, pacing, jump_arc, profile["topology"] + " for " + concept,
+        encounter_arenas=[{
+            "arena_id": arena_id + "_Alpha",
+            "tension_score": pacing["peak_value"],
+            "flanking_routes": 3 if preset_name != "metroidvania_2d" else 2,
+            "high_ground_perches": 2,
+            "cooldown_valley_after": "15~30s low-pressure recovery/exploration beat",
+        }],
+    )
+    level_payload = parse_payload_data(level_yaml)
+    _validate_or_raise(level_payload, "Stage 3")
 
-    # 阶段 4: 透镜之书全系统体检
-    selected_lenses = find_lenses(ids=[1, 8, 21, 31, 35, 37, 43, 44])
-    rubric_eval = evaluate_balance_rubric(rubric_scores)
-    lens_payload_str = format_lens_yaml(selected_lenses)
+    lens_ids = {1, 8, 21, 31, 35, 43, 44}
+    if pacing["warnings"]:
+        lens_ids.add(38)
+    if jump_arc["span_safe"] < jump_arc["span_normal"] * 0.85:
+        lens_ids.add(37)
+    selected_lenses = find_lenses(ids=sorted(lens_ids))
+    rubric = evaluate_balance_rubric(rubric_scores)
+    tune_items = list(pacing["warnings"] + pacing["recommendations"]) or ["通过玩家测试验证跳跃安全跨度与关卡节奏假设"]
+    audit_yaml = format_lens_yaml(
+        selected_lenses,
+        elemental_tetrad_balance=_build_tetrad_summary(concept, verb, pacing, preset_name),
+        surgical_fixes={
+            "keep": ["保留通过白盒验证的核心动词“{0}”及其多用途映射".format(verb)],
+            "cut": ["删除与《{0}》核心体验无关的题材硬编码、冗余规则和说明文本".format(concept)],
+            "tune": tune_items,
+        },
+    )
+    audit_payload = parse_payload_data(audit_yaml)
+    _validate_or_raise(audit_payload, "Stage 4")
 
+    documents = [workshop_payload, feel_payload, level_payload, audit_payload]
+    bundle_validation = validate_payload_documents(documents, require_pipeline_order=True)
+    if not bundle_validation["valid"]:
+        raise PayloadError(bundle_validation["error"])
     return {
         "concept": concept,
         "toy_verb": verb,
         "preset": preset_name,
-        "stage1_workshop": {
-            "payload_yaml": workshop_payload_str
-        },
-        "stage2_nintendo": {
-            "vertical": k_vert,
-            "horizontal": k_horiz,
-            "tolerances": tolerances,
-            "payload_yaml": feel_payload_str
-        },
-        "stage3_level": {
-            "metrics": metrics,
-            "jump_arc": jump_arc,
-            "pacing": pacing_analysis,
-            "payload_yaml": level_payload_str
-        },
-        "stage4_schell": {
-            "lenses": selected_lenses,
-            "balance_rubric": rubric_eval,
-            "payload_yaml": lens_payload_str
-        }
+        "stage1_workshop": {"payload": workshop_payload, "payload_yaml": workshop_yaml},
+        "stage2_nintendo": {"input_contract": workshop_payload, "vertical": vertical, "horizontal": horizontal, "tolerances": tolerances, "payload": feel_payload, "payload_yaml": feel_yaml},
+        "stage3_level": {"input_contract": feel_payload, "metrics": metrics, "jump_arc": jump_arc, "pacing": pacing, "payload": level_payload, "payload_yaml": level_yaml},
+        "stage4_schell": {"input_contract": level_payload, "lenses": selected_lenses, "balance_rubric": rubric, "payload": audit_payload, "payload_yaml": audit_yaml},
+        "bundle_validation": bundle_validation,
     }
 
 
 def render_pipeline_markdown_report(data: Dict[str, Any]) -> str:
-    """
-    生成端到端全景游戏设计策划与体检报告 (Markdown)
-    """
-    s2 = data["stage2_nintendo"]
-    s3 = data["stage3_level"]
-    s4 = data["stage4_schell"]
-
-    md = f"""# 🎮 全景游戏设计工程报告: 《{data['concept']}》
-
-> 本报告由 **Game Design Skills Suite** 全自动端到端协同总线流转生成，集成 Tracy Fullerton 形式元素、任天堂手感动力学、理性关卡度量衡与 Jesse Schell 113 透镜审查。
-
----
-
-## 🧭 阶段 1：核心概念与形式元素 (Game Design Workshop)
-- **High Concept**: {data['concept']}
-- **核心玩具动词**: 【{data['toy_verb']}】
-- **品类基准风格**: `{data['preset']}`
-
----
-
-## 🍄 阶段 2：单页玩具与手感动力学 (Nintendo Game Feel)
-- **垂直动力学**:
-  - 最大跳跃高度: `{s2['vertical']['height']:.2f} m` | 上升时间: `{s2['vertical']['apex_time']:.2f} s` | 下落倍率: `{s2['vertical']['fall_multiplier']:.1f}x`
-  - 起跳初速度 $V_0$: `{s2['vertical']['jump_velocity']:.2f} m/s` | 上升重力: `{s2['vertical']['gravity_up']:.2f} m/s²` | 下落重力: `{s2['vertical']['gravity_down']:.2f} m/s²`
-- **水平惯性与急刹**:
-  - 最大跑速: `{s2['horizontal']['max_speed']:.2f} m/s` | 急刹停稳距离: `{s2['horizontal']['skid_distance']:.2f} m`
-- **隐性输入容错 (@ 60 FPS)**:
-  - 土狼时间: `{s2['tolerances']['coyote_time_ms']:.1f} ms` ({s2['tolerances']['coyote_time_frames']} 帧)
-  - 输入缓冲: `{s2['tolerances']['input_buffer_ms']:.1f} ms` ({s2['tolerances']['input_buffer_frames']} 帧)
-  - 命中顿挫 (Hitstop): 轻击 `{s2['tolerances']['light_hitstop_frames']} 帧` / 重击 `{s2['tolerances']['heavy_hitstop_frames']} 帧`
-
----
-
-## 🏛️ 阶段 3：空间拓扑与理性度量 (Level Design Craft)
-- **空间白模度量衡 (RLD Metrics)**:
-  - 角色身高: `{s3['metrics']['player_height']:.2f} m` | 胶囊体半径: `{s3['metrics']['capsule_radius']:.2f} m`
-  - 全身掩体: `{s3['metrics']['high_cover']:.2f} m` | 半身掩体: `{s3['metrics']['low_cover']:.2f} m`
-  - 单人门洞: `{s3['metrics']['door_width_single']:.2f} m` | 交火走廊: `{s3['metrics']['combat_corridor_width']:.2f} m`
-- **跳跃抛物线与平台间距**:
-  - 安全平台跨度 (80% 容错带): `{s3['jump_arc']['span_safe']:.2f} m`
-  - 极限跳跃跨度 (100% 极限): `{s3['jump_arc']['span_normal']:.2f} m` (冲刺跨度: `{s3['jump_arc']['span_sprint']:.2f} m`)
-- **遭遇战心流与张力锯齿波 (Sawtooth Pacing)**:
-  - 序列: `{s3['pacing']['tensions']}`
-  - 评估结论: {'✅ 心流波形健康（波峰-呼吸-递进）' if s3['pacing']['is_healthy'] else '⚠️ 存在局部心流警告'}
-
----
-
-## 🔮 阶段 4：113 透镜与 12 维平衡体检 (Art of Game Design)
-- **激活穿透透镜**: {", ".join([f"#{l['id']} {l['name_cn']}" for l in s4['lenses']])}
-- **12 维平衡雷达评分**:
-  - 平均得分: `{s4['balance_rubric']['average_score']:.2f} / 5.0` | 高危失衡项: `{s4['balance_rubric']['high_risk_count']} 项`
-
----
-
-## 📦 流水线四阶段数据载荷 (Payload Contracts)
-1. **Contract 1 (Concept & Formal Elements)**:
-```yaml
-{data['stage1_workshop']['payload_yaml']}
-```
-
-2. **Contract 2 (Toy & Kinematics)**:
-```yaml
-{data['stage2_nintendo']['payload_yaml']}
-```
-
-3. **Contract 3 (Spatial Topology & Encounters)**:
-```yaml
-{data['stage3_level']['payload_yaml']}
-```
-
-4. **Contract 4 (Full System Audit)**:
-```yaml
-{data['stage4_schell']['payload_yaml']}
-```
-"""
-    return md
+    stage1 = data["stage1_workshop"]
+    stage2 = data["stage2_nintendo"]
+    stage3 = data["stage3_level"]
+    stage4 = data["stage4_schell"]
+    lines = [
+        "# 全景游戏设计工程报告: 《{0}》".format(data["concept"]), "",
+        "- **核心动词**: {0}".format(data["toy_verb"]),
+        "- **品类预设**: {0}".format(data["preset"]),
+        "- **契约验证**: 通过", "",
+        "## Contract 1 — ConceptAndFormalElements",
+        "- 玩家结构：{0}".format(stage1["payload"]["formal_elements"]["players"]),
+        "- 主目标：{0}".format(stage1["payload"]["formal_elements"]["primary_objective"]), "",
+        "## Contract 2 — ToyAndKinematics",
+        "- 跳跃高度：{0:.2f}m".format(stage2["vertical"]["height"]),
+        "- 顶点时间：{0:.3f}s".format(stage2["vertical"]["apex_time"]),
+        "- 奔跑速度：{0:.2f}m/s".format(stage2["horizontal"]["max_speed"]), "",
+        "## Contract 3 — SpatialTopologyAndEncounters",
+        "- 安全跳跃跨度：{0:.2f}m".format(stage3["jump_arc"]["span_safe"]),
+        "- 极限跳跃跨度：{0:.2f}m".format(stage3["jump_arc"]["span_normal"]),
+        "- 张力曲线：{0}".format(stage3["pacing"]["tensions"]),
+        "- 节奏状态：{0}".format("健康" if stage3["pacing"]["is_healthy"] else "需要调优"), "",
+        "## Contract 4 — FullSystemAudit",
+        "- 激活透镜：{0}".format(", ".join("#{0} {1}".format(lens["id"], lens["name_cn"]) for lens in stage4["lenses"])),
+        "- 12 维平均分：{0:.2f}/5".format(stage4["balance_rubric"]["average_score"]), "",
+        "### Keep / Cut / Tune",
+    ]
+    fixes = stage4["payload"]["surgical_fixes"]
+    for key in ("keep", "cut", "tune"):
+        lines.append("- **{0}**: {1}".format(key.capitalize(), "；".join(fixes[key])))
+    return "\n".join(lines)
 
 
-# ==============================================================================
-# 3. 主 CLI 调度入口 (Master CLI Entrypoint)
-# ==============================================================================
+def _parse_number_sequence(raw: str, label: str, expected_length: Optional[int] = None) -> List[float]:
+    try:
+        values = [float(value.strip()) for value in raw.replace("，", ",").split(",") if value.strip()]
+    except ValueError as exc:
+        raise ValueError("{0} 必须是逗号分隔的数值序列".format(label)) from exc
+    if not values:
+        raise ValueError("{0} 不能为空".format(label))
+    if expected_length is not None and len(values) != expected_length:
+        raise ValueError("{0} 必须包含 {1} 个数值".format(label, expected_length))
+    return values
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="Game Design Skills Suite: Central Orchestrator & Multi-Tool Dispatcher",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
-子命令示例 (Subcommand Examples):
-  python game_design_suite.py feel --height 3.5 --speed 8.0 --render-ascii
-  python game_design_suite.py metrics --preset fps_3a --jump_arc
-  python game_design_suite.py economy --dice "4d6k3"
-  python game_design_suite.py lens --bundle combat_slump --export-md
-  python game_design_suite.py triage
-  python game_design_suite.py pipeline --concept "磁力钩爪废墟" --verb "磁力钩爪"
-  python game_design_suite.py validate contract.yaml
-"""
-    )
 
-    subparsers = parser.add_subparsers(dest="subcommand", help="选择操作子命令")
+def _apply_feel_payload(args: argparse.Namespace, payload: Dict[str, Any]) -> None:
+    extracted = extract_kinematics(payload)
+    for source_key, destination in {"jump_height": "height", "time_to_apex": "apex_time", "fall_multiplier": "fall_multiplier", "speed": "speed", "air_control": "air_control"}.items():
+        if extracted.get(source_key) is not None:
+            setattr(args, destination, extracted[source_key])
+    if payload.get("toy_verb"):
+        args.toy_verb = str(payload["toy_verb"])
+    elif payload.get("high_concept"):
+        args.toy_verb = str(payload["high_concept"])
 
-    # 1. pipeline
-    p_pipe = subparsers.add_parser("pipeline", help="运行端到端跨技能全景流水线推演")
-    p_pipe.add_argument("--concept", type=str, default="磁力钩爪废墟探险", help="游戏核心概念名称")
-    p_pipe.add_argument("--verb", type=str, default="磁力钩爪 (Magnetic Hook)", help="核心物理玩具动词")
-    p_pipe.add_argument("--preset", choices=list(PRESETS.keys()), default="souls_arpg", help="预设品类")
-    p_pipe.add_argument("--height", type=float, default=3.5, help="跳跃高度 (米)")
-    p_pipe.add_argument("--apex_time", type=float, default=0.38, help="上升时间 (秒)")
-    p_pipe.add_argument("--speed", type=float, default=8.0, help="奔跑速度 (m/s)")
-    p_pipe.add_argument("--pacing", type=str, default="25,60,85,20,65,95,30", help="锯齿张力序列")
-    p_pipe.add_argument("--rubric", type=str, default="4,3.5,4.5,4,3,4,4.5,4,3,4,3.5,4", help="12 维平衡打分")
-    p_pipe.add_argument("--export-md", action="store_true", help="输出 Markdown 全景设计报告")
-    p_pipe.add_argument("--export-json", action="store_true", help="输出 JSON 数据包")
-    p_pipe.add_argument("--export-yaml", action="store_true", help="输出 YAML 契约包")
 
-    # 2. validate
-    p_val = subparsers.add_parser("validate", help="校验 YAML/JSON 契约数据是否合法")
-    p_val.add_argument("file", type=str, help="待校验文件路径或 '-' (stdin)")
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Game Design Skills Suite: Contract-Driven CLI")
+    subparsers = parser.add_subparsers(dest="subcommand", required=True)
 
-    # 3. feel (代理 nintendo-game-design)
-    p_feel = subparsers.add_parser("feel", help="任天堂手感动力学计算器")
-    p_feel.add_argument("--height", "-H", type=float, default=3.5, help="跳跃高度")
-    p_feel.add_argument("--apex_time", "-T", type=float, default=0.38, help="到达最高点时间")
-    p_feel.add_argument("--fall_multiplier", "-F", type=float, default=1.8, help="下落重力倍率")
-    p_feel.add_argument("--speed", "-S", type=float, default=8.0, help="奔跑速度")
-    p_feel.add_argument("--render-ascii", action="store_true", help="绘制 ASCII 曲线")
-    p_feel.add_argument("--from-payload", "-i", type=str, help="载入上游契约")
-    p_feel.add_argument("--export-code", choices=["unity", "godot", "unreal", "none"], default="none", help="生成引擎代码")
-    p_feel.add_argument("--export-yaml", action="store_true", help="导出 YAML")
-    p_feel.add_argument("--export-json", action="store_true", help="导出 JSON")
+    pipeline = subparsers.add_parser("pipeline", help="运行四阶段契约驱动流水线")
+    pipeline.add_argument("--concept", default="磁力钩爪废墟探险")
+    pipeline.add_argument("--verb", default="磁力钩爪")
+    pipeline.add_argument("--preset", choices=list(PRESETS), default="souls_arpg")
+    pipeline.add_argument("--height", type=float, default=3.5)
+    pipeline.add_argument("--apex-time", "--apex_time", dest="apex_time", type=float, default=0.38)
+    pipeline.add_argument("--speed", type=float, default=8.0)
+    pipeline.add_argument("--pacing", default="25,60,85,20,65,95,30")
+    pipeline.add_argument("--rubric", default="4,3.5,4.5,4,3,4,4.5,4,3,4,3.5,4")
+    pipeline.add_argument("--export-md", action="store_true")
+    pipeline.add_argument("--export-json", action="store_true")
+    pipeline.add_argument("--export-yaml", action="store_true")
 
-    # 4. metrics (代理 level-design-craft)
-    p_met = subparsers.add_parser("metrics", help="理性关卡度量与心流分析器")
-    p_met.add_argument("--preset", choices=list(PRESETS.keys()), help="预设品类")
-    p_met.add_argument("--player_height", "-H", type=float, default=1.80, help="主角身高")
-    p_met.add_argument("--pacing_curve", "-P", type=str, help="张力序列")
-    p_met.add_argument("--jump_arc", action="store_true", help="计算跳跃抛物线")
-    p_met.add_argument("--from-payload", "-i", type=str, help="载入上游契约")
-    p_met.add_argument("--export-code", choices=["unity", "none"], default="none", help="导出 Unity Gizmos")
-    p_met.add_argument("--export-yaml", action="store_true", help="导出 YAML")
-    p_met.add_argument("--export-json", action="store_true", help="导出 JSON")
+    validate = subparsers.add_parser("validate", help="严格校验单份契约或四文档 Bundle")
+    validate.add_argument("file")
+    validate.add_argument("--export-json", action="store_true")
 
-    # 5. economy (代理 game-design-workshop)
-    p_eco = subparsers.add_parser("economy", help="掷骰概率与虚拟经济推演")
-    p_eco.add_argument("--dice", "-d", type=str, help="掷骰表达式 (如 '4d6k3', '1d20adv vs 1d20')")
-    p_eco.add_argument("--trials", "-t", type=int, default=10000, help="模拟试验次数")
-    p_eco.add_argument("--economy-sim", action="store_true", help="单人经济推演")
-    p_eco.add_argument("--economy-multiplayer", action="store_true", help="多人经济对抗与基尼系数监测")
-    p_eco.add_argument("--from-payload", "-i", type=str, help="载入上游契约")
-    p_eco.add_argument("--export-yaml", action="store_true", help="导出 YAML")
-    p_eco.add_argument("--export-json", action="store_true", help="导出 JSON")
+    feel = subparsers.add_parser("feel", help="手感动力学计算与代码生成")
+    feel.add_argument("--height", "-H", type=float, default=3.5)
+    feel.add_argument("--apex-time", "--apex_time", "-T", dest="apex_time", type=float, default=0.38)
+    feel.add_argument("--fall-multiplier", "--fall_multiplier", "-F", dest="fall_multiplier", type=float, default=1.8)
+    feel.add_argument("--speed", "-S", type=float, default=8.0)
+    feel.add_argument("--acc-time", "--acc_time", dest="acc_time", type=float, default=0.15)
+    feel.add_argument("--skid-time", "--skid_time", dest="skid_time", type=float, default=0.12)
+    feel.add_argument("--air-control", "--air_control", dest="air_control", type=float, default=0.65)
+    feel.add_argument("--fps", type=int, default=60)
+    feel.add_argument("--toy-verb", "--toy_verb", dest="toy_verb", default="Mario Standard Jump & Skid")
+    feel.add_argument("--render-ascii", action="store_true")
+    feel.add_argument("--from-payload", "--from_payload", "-i", dest="from_payload")
+    feel.add_argument("--export-code", choices=["unity", "godot", "unreal", "none"], default="none")
+    feel.add_argument("--export-yaml", action="store_true")
+    feel.add_argument("--export-json", action="store_true")
 
-    # 6. lens (代理 art-of-game-design)
-    p_len = subparsers.add_parser("lens", help="113 透镜检索与 12 维平衡打分")
-    p_len.add_argument("--bundle", "-b", type=str, help="调用特战小队")
-    p_len.add_argument("--tag", "-t", type=str, help="按病灶标签筛选")
-    p_len.add_argument("--query", "-q", type=str, help="按关键词搜索")
-    p_len.add_argument("--id", nargs="+", type=int, help="按透镜编号查询")
-    p_len.add_argument("--rubric-eval", type=str, help="12 维平衡打分")
-    p_len.add_argument("--from-payload", "-i", type=str, help="载入上游契约")
-    p_len.add_argument("--export-md", action="store_true", help="导出 Markdown")
-    p_len.add_argument("--export-yaml", action="store_true", help="导出 YAML")
-    p_len.add_argument("--export-json", action="store_true", help="导出 JSON")
+    metrics = subparsers.add_parser("metrics", help="关卡尺度、跳跃跨度与节奏分析")
+    metrics.add_argument("--preset", choices=list(PRESETS))
+    metrics.add_argument("--player-height", "--player_height", "-H", dest="player_height", type=float, default=1.8)
+    metrics.add_argument("--pacing-curve", "--pacing_curve", "-P", dest="pacing_curve")
+    metrics.add_argument("--jump-arc", "--jump_arc", dest="jump_arc", action="store_true")
+    metrics.add_argument("--jump-velocity", "--jump_velocity", dest="jump_velocity", type=float, default=12.0)
+    metrics.add_argument("--gravity-up", "--gravity_up", dest="gravity_up", type=float, default=35.0)
+    metrics.add_argument("--gravity-down", "--gravity_down", dest="gravity_down", type=float, default=60.0)
+    metrics.add_argument("--speed", type=float, default=8.0)
+    metrics.add_argument("--jump-height", "--jump_height", dest="jump_height", type=float)
+    metrics.add_argument("--time-to-apex", "--time_to_apex", dest="time_to_apex", type=float)
+    metrics.add_argument("--reaction-check", "--reaction_check", dest="reaction_check", action="store_true")
+    metrics.add_argument("--reaction-time", "--reaction_time", dest="reaction_time", type=float, default=0.35)
+    metrics.add_argument("--from-payload", "--from_payload", "-i", dest="from_payload")
+    metrics.add_argument("--export-code", choices=["unity", "none"], default="none")
+    metrics.add_argument("--export-yaml", action="store_true")
+    metrics.add_argument("--export-json", action="store_true")
 
-    # 7. triage
-    subparsers.add_parser("triage", help="启动交互式设计病灶问诊向导")
+    economy = subparsers.add_parser("economy", help="掷骰概率与经济模拟")
+    economy.add_argument("--dice", "-d")
+    economy.add_argument("--trials", "-t", type=int, default=10000)
+    economy.add_argument("--seed", type=int)
+    economy.add_argument("--economy-sim", action="store_true")
+    economy.add_argument("--economy-multiplayer", action="store_true")
+    economy.add_argument("--initial", type=float, default=100.0)
+    economy.add_argument("--source", type=float, default=20.0)
+    economy.add_argument("--growth", type=float, default=0.0)
+    economy.add_argument("--sink", type=float, default=15.0)
+    economy.add_argument("--dynamic-sink", type=float, default=0.0)
+    economy.add_argument("--rounds", type=int, default=25)
+    economy.add_argument("--from-payload", "--from_payload", "-i", dest="from_payload")
+    economy.add_argument("--export-yaml", action="store_true")
+    economy.add_argument("--export-json", action="store_true")
 
-    args = parser.parse_args()
+    lens = subparsers.add_parser("lens", help="透镜检索、关联和契约导诊")
+    lens.add_argument("--bundle", "-b")
+    lens.add_argument("--tag", "-t")
+    lens.add_argument("--query", "-q")
+    lens.add_argument("--category", "-c")
+    lens.add_argument("--id", nargs="+", type=int)
+    lens.add_argument("--random", "-r", type=int)
+    lens.add_argument("--seed", type=int)
+    lens.add_argument("--related", type=int)
+    lens.add_argument("--list", action="store_true")
+    lens.add_argument("--list-bundles", action="store_true")
+    lens.add_argument("--rubric-eval")
+    lens.add_argument("--from-payload", "--from_payload", "-i", dest="from_payload")
+    lens.add_argument("--export-md", action="store_true")
+    lens.add_argument("--export-yaml", action="store_true")
+    lens.add_argument("--export-json", action="store_true")
 
-    if not args.subcommand:
-        parser.print_help()
-        return
+    subparsers.add_parser("triage", help="启动交互式病灶问诊")
+    return parser
 
-    # 执行 pipeline
-    if args.subcommand == "pipeline":
-        try:
-            pacing_vals = [int(x.strip()) for x in args.pacing.split(",") if x.strip()]
-        except ValueError:
-            print("❌ 参数错误: --pacing 必须是逗号分隔的整数序列，例如 '25,60,85,20,65,95,30'")
-            sys.exit(1)
 
-        try:
-            rubric_vals = [float(x.strip()) for x in args.rubric.split(",") if x.strip()]
-            if len(rubric_vals) != 12:
-                print(f"❌ 参数错误: --rubric 必须包含 12 个维度的打分 (当前收到 {len(rubric_vals)} 个)")
-                sys.exit(1)
-        except ValueError:
-            print("❌ 参数错误: --rubric 必须是逗号分隔的数值序列 (1.0 ~ 5.0)，例如 '4,3.5,4.5,4,3,4,4.5,4,3,4,3.5,4'")
-            sys.exit(1)
-
-        data = run_full_pipeline(
-            concept=args.concept,
-            verb=args.verb,
-            preset_name=args.preset,
-            jump_height=args.height,
-            apex_time=args.apex_time,
-            speed=args.speed,
-            pacing_curve=pacing_vals,
-            rubric_scores=rubric_vals
-        )
-
-        if args.export_json:
-            print(json.dumps(data, indent=2, ensure_ascii=False, default=str))
-        elif args.export_yaml:
-            print(f"# {data['concept']} Pipeline Bundle")
-            print(data["stage1_workshop"]["payload_yaml"])
-            print("---")
-            print(data["stage2_nintendo"]["payload_yaml"])
-            print("---")
-            print(data["stage3_level"]["payload_yaml"])
-            print("---")
-            print(data["stage4_schell"]["payload_yaml"])
-        else:
-            print(render_pipeline_markdown_report(data))
-        return
-
-    # 执行 validate
-    if args.subcommand == "validate":
-        try:
-            raw_data = parse_level_payload(args.file)
-        except Exception as e:
-            print(f"❌ 读取文件失败: {e}")
-            sys.exit(1)
-        res = validate_payload(raw_data)
-        if res["valid"]:
-            print(f"✅ 契约校验通过！[{res['payload_type']} (v{res['version']}) - {res['description']}]")
-        else:
-            print(f"❌ 契约校验失败: {res['error']}")
-            sys.exit(1)
-        return
-
-    # 执行 triage
-    if args.subcommand == "triage":
-        run_triage_wizard(interactive=True)
-        return
-
-    # 代理 feel
-    if args.subcommand == "feel":
-        try:
-            k_v = solve_jump_kinematics(args.height, args.apex_time, args.fall_multiplier)
-            k_h = solve_horizontal_kinematics(args.speed)
-            tol = calculate_tolerances(60)
-        except ValueError as e:
-            print(f"❌ 参数计算错误: {e}")
-            sys.exit(1)
-
-        if args.from_payload:
-            p = parse_feel_payload(args.from_payload)
-            if p:
-                kp = p.get("kinematics_parameters", {})
-                if "jump_height" in kp:
-                    k_v = solve_jump_kinematics(float(kp["jump_height"]), float(kp.get("time_to_apex", 0.38)))
-        if args.export_yaml:
-            print(generate_feel_yaml(k_v, k_h, tol))
-        elif args.export_json:
-            print(json.dumps({"vertical": k_v, "horizontal": k_h, "tolerances": tol}, indent=2, ensure_ascii=False))
-        elif args.export_code == "unity":
-            print(generate_unity_csharp(k_v, k_h, tol))
-        elif args.export_code == "godot":
-            print(generate_godot_gdscript(k_v, k_h, tol))
-        elif args.export_code == "unreal":
-            print(generate_unreal_cpp(k_v, k_h, tol))
-        else:
-            print(f"🍄 目标跳跃初速度: {k_v['jump_velocity']:.2f} m/s | 上升重力: {k_v['gravity_up']:.2f} m/s² | 下落重力: {k_v['gravity_down']:.2f} m/s²")
-            if args.render_ascii:
-                print(render_ascii_jump_trajectory(k_v, k_h))
-        return
-
-    # 代理 metrics
-    if args.subcommand == "metrics":
-        try:
-            m = calculate_rld_metrics(args.player_height, args.preset)
-        except Exception as e:
-            print(f"❌ 度量计算错误: {e}")
-            sys.exit(1)
-
-        arc = None
-        if args.jump_arc:
-            arc = solve_jump_arc_metrics(speed=8.0)
-        pacing = None
-        if args.pacing_curve:
-            try:
-                pacing = analyze_pacing_curve([int(x.strip()) for x in args.pacing_curve.split(",") if x.strip()])
-            except ValueError:
-                print("❌ 参数错误: --pacing_curve 必须是逗号分隔的整数序列 (0 ~ 100)")
-                sys.exit(1)
-
-        if args.from_payload:
-            p = parse_level_payload(args.from_payload)
-            if p:
-                kp = p.get("kinematics_parameters") or p.get("jump_kinematics") or {}
-                vert = kp.get("vertical", {}) if isinstance(kp.get("vertical"), dict) else kp
-                horiz = kp.get("horizontal", {}) if isinstance(kp.get("horizontal"), dict) else kp
-                jump_h = vert.get("jump_height_m") or vert.get("jump_height") or kp.get("jump_height")
-                apex_t = vert.get("time_to_apex_s") or vert.get("time_to_apex") or kp.get("time_to_apex") or 0.38
-                spd = horiz.get("max_speed_mps") or horiz.get("max_speed") or horiz.get("speed") or kp.get("speed") or 8.0
-                if jump_h is not None:
-                    arc = solve_jump_arc_metrics(jump_height=float(jump_h), time_to_apex=float(apex_t), speed=float(spd))
-        if args.export_yaml:
-            print(generate_level_yaml(m, pacing, arc))
-        elif args.export_json:
-            print(json.dumps({"metrics": m, "jump_arc": arc, "pacing": pacing}, indent=2, ensure_ascii=False))
-        elif args.export_code == "unity":
-            print(generate_unity_csharp_gizmo(m, arc))
-        else:
-            print(f"📐 掩体标准: 全身={m['high_cover']:.2f}m / 半身={m['low_cover']:.2f}m | 走廊净宽={m['combat_corridor_width']:.2f}m")
-            if arc:
-                print(f"🦘 安全跳跃间距: {arc['span_safe']:.2f}m (极限 {arc['span_normal']:.2f}m)")
-        return
-
-    # 代理 economy
-    if args.subcommand == "economy":
-        if args.dice:
-            try:
-                if "vs" in args.dice.lower():
-                    p1, _, p2 = args.dice.partition("vs")
-                    res = simulate_versus_dice(p1.strip(), p2.strip(), args.trials)
-                    print(f"⚔️ 对抗掷骰: [{res['expr_a']}] 胜率 {res['win_rate_a']:.2f}% | [{res['expr_b']}] 胜率 {res['win_rate_b']:.2f}%")
-                else:
-                    res = simulate_single_dice(args.dice, args.trials)
-                    print(f"🎲 掷骰期望均值: {res['mean']:.2f} (极值: {res['min']}~{res['max']}, 中位数: {res['p50_median']:.1f})")
-            except ValueError as e:
-                print(f"❌ 掷骰模拟错误: {e}")
-                sys.exit(1)
-        elif args.economy_sim:
-            hist = simulate_economy(100.0, 20.0, 0.0, 15.0, 25)
-            print(f"💰 单人经济推演 25 轮结余: {hist[-1]['end']:.2f}")
-        elif args.economy_multiplayer:
-            players = [
-                {"name": "A", "initial": 120.0, "source": 25.0, "growth": 0.06, "sink": 15.0},
-                {"name": "B", "initial": 100.0, "source": 20.0, "growth": 0.02, "sink": 15.0},
-            ]
-            res = simulate_multiplayer_economy(players, 20)
-            print(f"👥 多人经济终局基尼系数: {res['final_gini']:.3f}")
-        return
-
-    # 代理 lens
-    if args.subcommand == "lens":
-        if args.rubric_eval:
-            try:
-                scores = [float(x.strip()) for x in args.rubric_eval.split(",") if x.strip()]
-                eval_res = evaluate_balance_rubric(scores)
-                print(eval_res["formatted_text"])
-            except ValueError as e:
-                print(f"❌ 平衡打分评估错误: {e}")
-                sys.exit(1)
+def main() -> None:
+    args = build_parser().parse_args()
+    try:
+        if args.subcommand == "pipeline":
+            pacing = [int(value) for value in _parse_number_sequence(args.pacing, "--pacing")]
+            rubric = _parse_number_sequence(args.rubric, "--rubric", 12)
+            data = run_full_pipeline(args.concept, args.verb, args.preset, args.height, args.apex_time, args.speed, pacing, rubric)
+            if args.export_json:
+                print(json.dumps(data, indent=2, ensure_ascii=False))
+            elif args.export_yaml:
+                documents = [data["stage1_workshop"]["payload"], data["stage2_nintendo"]["payload"], data["stage3_level"]["payload"], data["stage4_schell"]["payload"]]
+                print(dump_yaml_documents(documents, header=data["concept"] + " Pipeline Bundle"))
+            else:
+                print(render_pipeline_markdown_report(data))
             return
-        selected = []
-        if args.bundle:
-            b_data = find_bundle(args.bundle)
-            if b_data:
-                selected = [l for l in LENSES_DB if l["id"] in b_data["lens_ids"]]
-        elif args.id:
-            selected = find_lenses(ids=args.id)
-        elif args.tag or args.query:
-            selected = find_lenses(tag=args.tag, query=args.query)
-        else:
-            selected = find_lenses(ids=[1, 8, 31])
 
-        if args.export_yaml:
-            print(format_lens_yaml(selected))
-        elif args.export_md:
-            print(format_lens_md(selected))
-        elif args.export_json:
-            print(json.dumps({"lenses": selected}, indent=2, ensure_ascii=False))
-        else:
-            for l in selected:
-                print(f"【#{l['id']} {l['name_cn']}】: {l['questions'][0]}")
-        return
+        if args.subcommand == "validate":
+            documents = parse_payload_documents(args.file)
+            result = validate_payload_documents(documents, require_pipeline_order=len(documents) > 1)
+            if args.export_json:
+                print(json.dumps(result, indent=2, ensure_ascii=False))
+            elif result["valid"]:
+                if len(documents) == 1:
+                    detail = result["documents"][0]
+                    print("✅ 契约校验通过：{0} v{1}".format(detail["payload_type"], detail["version"]))
+                else:
+                    print("✅ 四阶段契约 Bundle 校验通过：{0}".format(" -> ".join(PAYLOAD_ORDER)))
+            else:
+                print("❌ 契约校验失败：{0}".format(result["error"]), file=sys.stderr)
+                raise SystemExit(2)
+            return
+
+        if args.subcommand == "triage":
+            run_triage_wizard(interactive=True)
+            return
+
+        if args.subcommand == "feel":
+            if args.from_payload:
+                _apply_feel_payload(args, parse_payload_data(args.from_payload))
+            vertical = solve_jump_kinematics(args.height, args.apex_time, args.fall_multiplier)
+            horizontal = solve_horizontal_kinematics(args.speed, args.acc_time, args.skid_time, args.air_control)
+            tolerances = calculate_tolerances(args.fps)
+            if args.export_yaml:
+                print(generate_feel_yaml(vertical, horizontal, tolerances, args.toy_verb))
+            elif args.export_json:
+                print(json.dumps({"toy_verb": args.toy_verb, "vertical": vertical, "horizontal": horizontal, "tolerances": tolerances}, indent=2, ensure_ascii=False))
+            elif args.export_code == "unity":
+                print(generate_unity_csharp(vertical, horizontal, tolerances))
+            elif args.export_code == "godot":
+                print(generate_godot_gdscript(vertical, horizontal, tolerances))
+            elif args.export_code == "unreal":
+                print(generate_unreal_cpp(vertical, horizontal, tolerances))
+            else:
+                print("🍄 起跳速度 {0:.2f}m/s | 上升重力 {1:.2f}m/s² | 下落重力 {2:.2f}m/s²".format(vertical["jump_velocity"], vertical["gravity_up"], vertical["gravity_down"]))
+                if args.render_ascii:
+                    print(render_ascii_jump_trajectory(vertical, horizontal))
+            return
+
+        if args.subcommand == "metrics":
+            if args.from_payload:
+                payload = parse_payload_data(args.from_payload)
+                extracted = extract_kinematics(payload)
+                if extracted.get("jump_height") is not None:
+                    args.jump_height = extracted["jump_height"]
+                    args.jump_arc = True
+                if extracted.get("time_to_apex") is not None:
+                    args.time_to_apex = extracted["time_to_apex"]
+                    args.jump_arc = True
+                if extracted.get("speed") is not None:
+                    args.speed = extracted["speed"]
+                standards = payload.get("metrics_standards")
+                if isinstance(standards, dict) and isinstance(standards.get("player_height"), (int, float)):
+                    args.player_height = float(standards["player_height"])
+                if isinstance(payload.get("sawtooth_pacing_sequence"), list) and not args.pacing_curve:
+                    args.pacing_curve = ",".join(str(value) for value in payload["sawtooth_pacing_sequence"])
+            metrics_data = calculate_rld_metrics(args.player_height, args.preset)
+            arc = None
+            if args.jump_arc or args.jump_height is not None or args.time_to_apex is not None:
+                arc = solve_jump_arc_metrics(args.jump_velocity, args.gravity_up, args.gravity_down, args.speed, args.jump_height, args.time_to_apex)
+            pacing = analyze_pacing_curve(_parse_number_sequence(args.pacing_curve, "--pacing-curve")) if args.pacing_curve else None
+            reaction = solve_reaction_distance(args.speed, args.reaction_time) if args.reaction_check else None
+            if args.export_yaml:
+                print(generate_level_yaml(metrics_data, pacing, arc))
+            elif args.export_json:
+                print(json.dumps({"metrics": metrics_data, "jump_arc": arc, "pacing": pacing, "reaction": reaction}, indent=2, ensure_ascii=False))
+            elif args.export_code == "unity":
+                print(generate_unity_csharp_gizmo(metrics_data, arc))
+            else:
+                print("📐 全身掩体 {0:.2f}m | 半身掩体 {1:.2f}m | 走廊 {2:.2f}m".format(metrics_data["high_cover"], metrics_data["low_cover"], metrics_data["combat_corridor_width"]))
+                if arc:
+                    print(render_ascii_jump_arc(arc))
+                if pacing:
+                    for warning in pacing["warnings"]:
+                        print(warning)
+            return
+
+        if args.subcommand == "economy":
+            if args.from_payload:
+                payload = parse_payload_data(args.from_payload)
+                for key, value in extract_economy_parameters(payload).items():
+                    setattr(args, key, int(value) if key == "rounds" else value)
+                if not args.dice and not args.economy_multiplayer:
+                    args.economy_sim = True
+            if args.export_yaml:
+                print(generate_workshop_yaml())
+                return
+            if args.dice:
+                versus = re.split(r"\s+vs\s+", args.dice.strip(), flags=re.IGNORECASE)
+                if len(versus) == 2:
+                    result = simulate_versus_dice(versus[0], versus[1], args.trials, seed=args.seed)
+                elif len(versus) == 1:
+                    result = simulate_single_dice(args.dice, args.trials, seed=args.seed)
+                else:
+                    raise ValueError("对抗掷骰格式必须是 '<表达式> vs <表达式>'")
+            elif args.economy_multiplayer:
+                players = [
+                    {"name": "A", "initial": 120.0, "source": 25.0, "growth": 0.06, "sink": 15.0},
+                    {"name": "B", "initial": 100.0, "source": 20.0, "growth": 0.02, "sink": 15.0},
+                    {"name": "C", "initial": 70.0, "source": 15.0, "growth": 0.00, "sink": 14.0},
+                ]
+                result = simulate_multiplayer_economy(players, args.rounds)
+            else:
+                history = simulate_economy(args.initial, args.source, args.growth, args.sink, args.rounds, args.dynamic_sink)
+                result = {"parameters": {"initial": args.initial, "source": args.source, "growth": args.growth, "sink": args.sink, "dynamic_sink": args.dynamic_sink, "rounds": args.rounds}, "history": history}
+            if args.export_json:
+                print(json.dumps(result, indent=2, ensure_ascii=False))
+            elif args.dice and "win_rate_a" in result:
+                print("⚔️ A 胜率 {0:.2f}% | B 胜率 {1:.2f}% | 平局 {2:.2f}%".format(result["win_rate_a"], result["win_rate_b"], result["draw_rate"]))
+            elif args.dice:
+                print("🎲 均值 {0:.3f} | 观测范围 {1}~{2}".format(result["mean"], result["min"], result["max"]))
+            elif "final_gini" in result:
+                print("👥 终局基尼系数 {0:.3f}".format(result["final_gini"]))
+            else:
+                print("💰 {0} 轮后结余 {1:.2f}".format(args.rounds, result["history"][-1]["end"]))
+            return
+
+        if args.subcommand == "lens":
+            if args.from_payload and not args.id and not args.bundle:
+                payload = parse_payload_data(args.from_payload)
+                active = payload.get("active_lenses")
+                if isinstance(active, list):
+                    ids = []
+                    for item in active:
+                        match = re.search(r"#?(\d+)", str(item))
+                        if match:
+                            ids.append(int(match.group(1)))
+                    args.id = ids or None
+                else:
+                    args.id = {
+                        "ConceptAndFormalElements": [1, 3, 6, 8, 9],
+                        "ToyAndKinematics": [2, 26, 35, 37, 44],
+                        "SpatialTopologyAndEncounters": [21, 31, 38, 43],
+                    }.get(str(payload.get("payload_type")))
+            if args.list_bundles:
+                print(json.dumps(SYNERGY_BUNDLES, indent=2, ensure_ascii=False) if args.export_json else "\n".join("{0}: {1}".format(key, value["name_cn"]) for key, value in SYNERGY_BUNDLES.items()))
+                return
+            if args.rubric_eval:
+                result = evaluate_balance_rubric(_parse_number_sequence(args.rubric_eval, "--rubric-eval", 12))
+                print(json.dumps(result, indent=2, ensure_ascii=False) if args.export_json else result["formatted_text"])
+                return
+            if args.related is not None:
+                target = next((lens for lens in LENSES_DB if lens["id"] == args.related), None)
+                if target is None:
+                    raise ValueError("未找到透镜 #{0}".format(args.related))
+                related = find_related_lenses(args.related)
+                print(json.dumps({"target": target, "related": related}, indent=2, ensure_ascii=False) if args.export_json else "\n".join("#{0} {1}".format(item["id"], item["name_cn"]) for item in related))
+                return
+            if args.bundle:
+                bundle = find_bundle(args.bundle)
+                if not bundle:
+                    raise ValueError("未找到特战小队 '{0}'".format(args.bundle))
+                selected = [lens for lens in LENSES_DB if lens["id"] in bundle["lens_ids"]]
+            elif args.random is not None:
+                if args.random < 1 or args.random > len(LENSES_DB):
+                    raise ValueError("随机数量必须位于 1 到 {0} 之间".format(len(LENSES_DB)))
+                selected = random.Random(args.seed).sample(LENSES_DB, args.random)
+            elif args.id:
+                invalid = sorted(set(args.id) - {lens["id"] for lens in LENSES_DB})
+                if invalid:
+                    raise ValueError("不存在的透镜编号: {0}".format(invalid))
+                selected = find_lenses(ids=args.id)
+            elif args.tag or args.query or args.category:
+                selected = find_lenses(tag=args.tag, query=args.query, category=args.category)
+            elif args.list:
+                selected = LENSES_DB
+            else:
+                selected = find_lenses(ids=[1, 8, 31])
+            if not selected:
+                raise ValueError("未找到匹配的透镜")
+            if args.export_yaml:
+                print(format_lens_yaml(selected))
+            elif args.export_md:
+                print(format_lens_markdown(selected))
+            elif args.export_json:
+                print(json.dumps({"lenses": selected}, indent=2, ensure_ascii=False))
+            else:
+                for lens in selected:
+                    print("【#{0} {1}】: {2}".format(lens["id"], lens["name_cn"], lens["questions"][0]))
+            return
+    except (ValueError, PayloadError, KeyError, TypeError) as exc:
+        print("❌ {0}".format(exc), file=sys.stderr)
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

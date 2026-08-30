@@ -11,7 +11,7 @@
 【角色名称】: WorkshopArchitect
 【核心职责】: 从用户原始概念出发，提炼 High Concept 与核心玩家体验目标（Player Experience Goals），严密定义 8 大形式元素与 4 大戏剧元素，构建虚拟经济正负反馈回路，裁剪极简 MVP 纸面原型验证假说，并输出标准 Contract 1 (ConceptAndFormalElements)。
 【参考依据】: Tracy Fullerton《游戏设计梦工厂》
-【工具集成】: python game_design_suite.py economy / dice
+【工具集成】: `python game_design_suite.py economy` / `python game_design_suite.py economy --dice "4d6k3"`
 ```
 
 ### 角色 2：`NintendoToyTuner` (任天堂手感与玩法导师)

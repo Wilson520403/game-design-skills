@@ -22,7 +22,7 @@ graph TD
     NIN -->|Payload 2: One-Page Toy & Kinematics| LVL
     LVL -->|Payload 3: LDD & Arena Pacing Beat| AGD
     AGD -->|Payload 4: Surgical Audit Report & Action List| Orch
-    Orch --> Out[🏆 Production-Ready Master GDD / Triage Report]
+    Orch --> Out[✅ Prototype-Ready GDD Draft / Triage Report]
 ```
 
 ---
@@ -85,7 +85,7 @@ Balance high-intensity combat pacing with crisp East-Asian 4-step mechanic progr
 
 ## 📋 Standard Data Payload Contracts
 
-To ensure zero information loss when transitioning between skills or agents, adhere to the following payload schemas:
+To preserve payload structure across skills and agents, use the following versioned schemas and validate every document before consumption:
 
 ### Contract 1: `Concept & Formal Elements Payload` (GDW $\rightarrow$ Nintendo / Level)
 ```yaml
@@ -107,21 +107,36 @@ hypotheses_to_test:
 ### Contract 2: `One-Page Toy & Kinematics Payload` (Nintendo $\rightarrow$ Level Craft)
 ```yaml
 payload_type: ToyAndKinematics
-version: "1.0"
+version: "1.1"
 toy_verb: "Magnetic Hook / Grapple Pull"
 multi_solution_matrix:
   movement: "Ledge pull & swing"
   combat: "Pull enemy shields & disarm"
   puzzle: "Trigger distant switches & pull magnetic blocks"
 kinematics_parameters:
-  jump_height: 3.5
-  time_to_apex: 0.38
-  fall_multiplier: 1.8
-  coyote_time_ms: 83.3
-  input_buffer_ms: 116.6
-  hitstop_light_frames: 3
-  hitstop_heavy_frames: 8
+  horizontal:
+    max_speed_mps: 8.0
+    acceleration_mps2: 53.3333
+    skid_deceleration_mps2: 66.6667
+    skid_distance_m: 0.48
+    air_control_factor: 0.65
+  vertical:
+    jump_height_m: 3.5
+    time_to_apex_s: 0.38
+    fall_multiplier: 1.8
+    jump_velocity_mps: 18.4211
+    gravity_up_mps2: 48.4765
+    gravity_down_mps2: 87.2576
+    total_air_time_s: 0.6632
+  grace_and_juice:
+    coyote_time_ms: 83.3
+    input_buffer_ms: 116.6
+    hitstop_light_frames: 3
+    hitstop_heavy_frames: 8
+    screen_shake_frames: 4
 ```
+
+Writers emit v1.1. Readers also accept the legacy v1.0 flat kinematics shape for migration compatibility.
 
 ### Contract 3: `Spatial Topology & Encounter Payload` (Level Craft $\rightarrow$ Art of GD)
 ```yaml
@@ -208,7 +223,7 @@ When spawning parallel subagents via `invoke_subagent`, use the following predef
 ---
 
 ## 🔬 Automated Verification
-Run the unified test suite verifying all 42 tooling algorithms, deserialization, and schema validation test cases:
+Run the deterministic unit, contract round-trip, and CLI integration suite:
 ```bash
 python tests/test_skills_scripts.py
 ```

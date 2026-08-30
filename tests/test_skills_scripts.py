@@ -4,8 +4,10 @@ Game Design Skills Suite: Comprehensive Automated Tooling & Contract Test Suite
 测试全部 4 个技能目录下的 Python 工具函数、算法准确性、异常容错及流水线契约合法性。
 """
 
+import json
 import math
 import os
+import subprocess
 import sys
 import unittest
 
@@ -41,6 +43,10 @@ from level_metrics_and_pacing import (
 from game_design_suite import (
     validate_payload, run_full_pipeline, render_pipeline_markdown_report,
     VALID_PAYLOAD_TYPES
+)
+from game_design_contracts import (
+    PayloadError, dump_yaml, dump_yaml_documents, extract_kinematics,
+    parse_payload_data, parse_payload_documents, validate_payload_documents,
 )
 
 
@@ -197,6 +203,8 @@ class TestNintendoGameFeelTooling(unittest.TestCase):
             solve_jump_kinematics(-1.0, 0.4)
         with self.assertRaises(ValueError):
             solve_jump_kinematics(3.0, 0.0)
+        with self.assertRaises(ValueError):
+            solve_jump_kinematics(3.0, 0.4, 0.0)
 
     def test_horizontal_kinematics_math(self):
         """测试水平奔跑、起步加速度与急刹滑行距离计算"""
@@ -217,6 +225,10 @@ class TestNintendoGameFeelTooling(unittest.TestCase):
             solve_horizontal_kinematics(0.0, 0.1, 0.1)
         with self.assertRaises(ValueError):
             solve_horizontal_kinematics(8.0, -0.1, 0.1)
+        with self.assertRaises(ValueError):
+            solve_horizontal_kinematics(8.0, 0.1, 0.1, 1.1)
+        with self.assertRaises(ValueError):
+            calculate_tolerances(0)
 
     def test_tolerances_multi_fps(self):
         """测试不同帧率下的容错换算"""
@@ -338,10 +350,12 @@ class TestGameDesignWorkshopTooling(unittest.TestCase):
         self.assertEqual(spec_exp_short["die_faces"], 6)
 
     def test_parse_dice_invalid_expressions(self):
-        invalid_cases = ["abc", "2d", "2d6++2", "4d6k5", "d", ""]
+        invalid_cases = ["abc", "2d", "2d6++2", "4d6k5", "4d6k0", "0d6", "d1", "6d6>=7", "d", ""]
         for case in invalid_cases:
             with self.assertRaises(ValueError):
                 parse_single_roll(case)
+        with self.assertRaises(ValueError):
+            simulate_single_dice("1000d6", trials=100000, seed=1)
 
     def test_single_dice_simulation_and_percentiles(self):
         res = simulate_single_dice("2d6", trials=5000)
@@ -354,11 +368,12 @@ class TestGameDesignWorkshopTooling(unittest.TestCase):
         self.assertAlmostEqual(res["p50_median"], 7.0, delta=1.0)
 
     def test_keep_highest_simulation(self):
-        res = simulate_single_dice("4d6k3", trials=5000)
-        # 4d6k3 期望平均值约为 12.24
+        res = simulate_single_dice("4d6k3", trials=5000, seed=42)
         self.assertAlmostEqual(res["mean"], 12.24, delta=0.3)
-        self.assertEqual(res["min"], 3)
-        self.assertEqual(res["max"], 18)
+        self.assertEqual(res["theoretical_min"], 3)
+        self.assertEqual(res["theoretical_max"], 18)
+        self.assertGreaterEqual(res["min"], res["theoretical_min"])
+        self.assertLessEqual(res["max"], res["theoretical_max"])
 
     def test_pool_success_simulation(self):
         res = simulate_single_dice("6d6>=4", trials=5000)
@@ -375,6 +390,8 @@ class TestGameDesignWorkshopTooling(unittest.TestCase):
         hist = simulate_economy(100.0, 20.0, 0.0, 10.0, 10)
         self.assertEqual(len(hist), 10)
         self.assertEqual(hist[-1]["end"], 200.0)
+        with self.assertRaises(ValueError):
+            simulate_economy(100.0, 20.0, 0.0, 10.0, 0)
 
     def test_gini_calculation(self):
         # 绝对平均: 基尼系数为 0
@@ -501,7 +518,10 @@ class TestLevelDesignCraftTooling(unittest.TestCase):
         self.assertTrue(any("关卡高潮过早" in w for w in res["warnings"]))
 
     def test_pacing_curve_empty_or_edge(self):
-        self.assertEqual(analyze_pacing_curve([]), {})
+        with self.assertRaises(ValueError):
+            analyze_pacing_curve([])
+        with self.assertRaises(ValueError):
+            analyze_pacing_curve([-1, 200])
 
     def test_pacing_curve_flat_warning(self):
         """测试全局平淡无高潮心流预警"""
@@ -521,44 +541,27 @@ class TestPipelinePayloadContracts(unittest.TestCase):
     """测试流水线标准契约 (PIPELINE_ROUTING Data Payloads) 的字段规范与 Schema 校验"""
 
     def test_payload_types(self):
-        payload_1 = {
-            "payload_type": "ConceptAndFormalElements",
-            "version": "1.0",
-            "high_concept": "Test concept",
-            "formal_elements": {"players": "single", "resources": ["hp"]}
-        }
-        self.assertEqual(payload_1["payload_type"], "ConceptAndFormalElements")
-        val_res1 = validate_payload(payload_1)
-        self.assertTrue(val_res1["valid"])
+        workshop = parse_workshop_payload(generate_pipeline_yaml_payload(high_concept="Test concept"))
+        feel = parse_feel_payload(generate_yaml_payload(
+            solve_jump_kinematics(3.5, 0.38),
+            solve_horizontal_kinematics(8.0, 0.15, 0.12),
+            calculate_tolerances(60),
+            "Hook",
+        ))
+        level = parse_level_payload(generate_level_yaml_payload(
+            calculate_rld_metrics(1.8),
+            analyze_pacing_curve([20, 60, 85, 25, 70, 95, 30]),
+            solve_jump_arc_metrics(jump_height=3.5, time_to_apex=0.38, speed=8.0),
+        ))
+        audit = parse_lens_payload(format_yaml_payload(find_lenses(ids=[1, 8, 31])))
+        for payload in [workshop, feel, level, audit]:
+            result = validate_payload(payload)
+            self.assertTrue(result["valid"], result.get("error"))
 
-        payload_2 = {
-            "payload_type": "ToyAndKinematics",
-            "version": "1.0",
-            "toy_verb": "Hook",
-            "kinematics_parameters": {"jump_height": 3.5}
-        }
-        self.assertEqual(payload_2["payload_type"], "ToyAndKinematics")
-        val_res2 = validate_payload(payload_2)
-        self.assertTrue(val_res2["valid"])
-
-        payload_3 = {
-            "payload_type": "SpatialTopologyAndEncounters",
-            "version": "1.1",
-            "topology_type": "Wide-Linear",
-            "metrics_standards": {"player_height": 1.8}
-        }
-        self.assertEqual(payload_3["payload_type"], "SpatialTopologyAndEncounters")
-        val_res3 = validate_payload(payload_3)
-        self.assertTrue(val_res3["valid"])
-
-        payload_4 = {
-            "payload_type": "FullSystemAudit",
-            "version": "1.0",
-            "active_lenses": ["#1", "#8"],
-            "elemental_tetrad_balance": {"mechanics": "ok"}
-        }
-        val_res4 = validate_payload(payload_4)
-        self.assertTrue(val_res4["valid"])
+        self.assertEqual(workshop["payload_type"], "ConceptAndFormalElements")
+        self.assertEqual(feel["version"], "1.1")
+        self.assertIsInstance(level["encounter_arenas"], list)
+        self.assertEqual(audit["payload_type"], "FullSystemAudit")
 
     def test_invalid_payload_validation(self):
         # 缺失 payload_type
@@ -610,6 +613,11 @@ kinematics_parameters:
         self.assertIn("stage2_nintendo", res)
         self.assertIn("stage3_level", res)
         self.assertIn("stage4_schell", res)
+        stage1_goal = res["stage1_workshop"]["payload"]["formal_elements"]["primary_objective"]
+        self.assertIn(stage1_goal, res["stage2_nintendo"]["payload"]["multi_solution_matrix"]["movement"])
+        self.assertEqual(res["stage2_nintendo"]["input_contract"], res["stage1_workshop"]["payload"])
+        self.assertEqual(res["stage3_level"]["input_contract"], res["stage2_nintendo"]["payload"])
+        self.assertEqual(res["stage4_schell"]["input_contract"], res["stage3_level"]["payload"])
 
         # 检查 Markdown 报告格式化
         report = render_pipeline_markdown_report(res)
@@ -665,6 +673,159 @@ class TestGameDesignOrchestratorSkillStructure(unittest.TestCase):
             with open(ref_path, "r", encoding="utf-8") as f:
                 ref_content = f.read()
             self.assertGreater(len(ref_content), 200, f"手册 {ref_name} 内容必须充实")
+
+
+class TestSharedContractsAndCliIntegration(unittest.TestCase):
+    """验证共享契约层、真实 CLI 参数和跨进程管道。"""
+
+    @staticmethod
+    def run_cli(*args, input_text=None):
+        env = dict(os.environ)
+        env["PYTHONIOENCODING"] = "utf-8"
+        return subprocess.run(
+            [sys.executable, os.path.join(BASE_DIR, "game_design_suite.py"), *args],
+            cwd=BASE_DIR,
+            input=input_text,
+            text=True,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+        )
+
+    def test_safe_yaml_roundtrip_preserves_lists_maps_and_quotes(self):
+        payload = {
+            "payload_type": "SpatialTopologyAndEncounters",
+            "version": "1.1",
+            "topology_type": 'Hub "A": #1',
+            "metrics_standards": {
+                "player_height": 1.8,
+                "high_cover": 2.0,
+                "low_cover": 1.0,
+                "doorway_width": 1.2,
+            },
+            "encounter_arenas": [{
+                "arena_id": 'Arena "Quoted"',
+                "tension_score": 85,
+                "flanking_routes": 3,
+                "high_ground_perches": 2,
+                "cooldown_valley_after": "20s # safe",
+            }],
+            "sawtooth_pacing_sequence": [25, 60, 85, 20],
+        }
+        serialized = dump_yaml(payload)
+        self.assertEqual(parse_payload_data(serialized), payload)
+        self.assertTrue(validate_payload(payload)["valid"])
+
+    def test_duplicate_yaml_keys_are_rejected(self):
+        with self.assertRaises(PayloadError):
+            parse_payload_data("payload_type: ConceptAndFormalElements\npayload_type: ToyAndKinematics\n")
+
+    def test_generated_yaml_lists_are_not_lost(self):
+        workshop = parse_payload_data(generate_pipeline_yaml_payload())
+        self.assertIsInstance(workshop["player_experience_goals"], list)
+        self.assertIsInstance(workshop["formal_elements"]["core_rules"], list)
+        level = parse_payload_data(generate_level_yaml_payload(
+            calculate_rld_metrics(),
+            analyze_pacing_curve([25, 60, 85, 20, 65, 95, 30]),
+            solve_jump_arc_metrics(jump_height=3.5, time_to_apex=0.38, speed=8.0),
+        ))
+        self.assertIsInstance(level["encounter_arenas"], list)
+        self.assertEqual(level["encounter_arenas"][0]["arena_id"], "Section_Encounter_Alpha")
+
+    def test_multi_document_bundle_is_validated_in_order(self):
+        result = self.run_cli("pipeline", "--concept", "Clockwork Garden", "--verb", "Rotate Time", "--export-yaml")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        documents = parse_payload_documents(result.stdout)
+        self.assertEqual([doc["payload_type"] for doc in documents], [
+            "ConceptAndFormalElements", "ToyAndKinematics",
+            "SpatialTopologyAndEncounters", "FullSystemAudit",
+        ])
+        validation = validate_payload_documents(documents, require_pipeline_order=True)
+        self.assertTrue(validation["valid"], validation["error"])
+        with self.assertRaises(PayloadError):
+            parse_payload_data(result.stdout)
+
+    def test_feel_contract_roundtrip_preserves_v11_values(self):
+        producer = self.run_cli(
+            "feel", "--height", "5", "--apex-time", "0.5", "--speed", "11",
+            "--toy-verb", 'Hook "Deluxe"', "--export-yaml",
+        )
+        self.assertEqual(producer.returncode, 0, producer.stderr)
+        consumer = self.run_cli("feel", "--from-payload", "-", "--export-json", input_text=producer.stdout)
+        self.assertEqual(consumer.returncode, 0, consumer.stderr)
+        parsed = json.loads(consumer.stdout)
+        self.assertEqual(parsed["toy_verb"], 'Hook "Deluxe"')
+        self.assertAlmostEqual(parsed["vertical"]["height"], 5.0)
+        self.assertAlmostEqual(parsed["horizontal"]["max_speed"], 11.0)
+
+    def test_unified_economy_supports_documented_parameters_and_json(self):
+        result = self.run_cli(
+            "economy", "--initial", "100", "--source", "25", "--sink", "18",
+            "--rounds", "50", "--export-json",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        parsed = json.loads(result.stdout)
+        self.assertEqual(parsed["parameters"]["rounds"], 50)
+        self.assertEqual(len(parsed["history"]), 50)
+
+    def test_uppercase_versus_and_seed_are_supported(self):
+        first = self.run_cli("economy", "--dice", "1d20 VS 1d20", "--trials", "100", "--seed", "42", "--export-json")
+        second = self.run_cli("economy", "--dice", "1d20 VS 1d20", "--trials", "100", "--seed", "42", "--export-json")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(json.loads(first.stdout), json.loads(second.stdout))
+
+    def test_invalid_cli_inputs_are_clean_errors(self):
+        cases = [
+            ("economy", "--dice", "1d6", "--trials", "0"),
+            ("feel", "--fps", "0"),
+            ("metrics", "--pacing-curve=-1,200"),
+        ]
+        for args in cases:
+            result = self.run_cli(*args)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("❌", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
+    def test_pipeline_is_concept_driven_without_sample_hardcoding(self):
+        result = self.run_cli(
+            "pipeline", "--concept", "Cozy Bakery", "--verb", "Bake Bread",
+            "--preset", "metroidvania_2d", "--export-yaml",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Cozy Bakery", result.stdout)
+        self.assertIn("Bake Bread", result.stdout)
+        self.assertNotIn("磁力电池", result.stdout)
+        self.assertNotIn("钩爪只能吸附", result.stdout)
+        documents = parse_payload_documents(result.stdout)
+        self.assertEqual(documents[0]["high_concept"], "Cozy Bakery")
+        self.assertIn("Bake Bread", documents[0]["formal_elements"]["primary_objective"])
+
+    def test_strict_validator_rejects_wrong_types_and_versions(self):
+        bad = {
+            "payload_type": "ToyAndKinematics",
+            "version": None,
+            "toy_verb": 123,
+            "kinematics_parameters": "not-a-map",
+        }
+        result = validate_payload(bad)
+        self.assertFalse(result["valid"])
+        self.assertGreaterEqual(len(result["errors"]), 1)
+
+    def test_nested_orchestrator_launcher_uses_root_implementation(self):
+        env = dict(os.environ)
+        env["PYTHONIOENCODING"] = "utf-8"
+        result = subprocess.run(
+            [sys.executable, os.path.join(BASE_DIR, "game-design-orchestrator", "scripts", "game_design_suite.py"), "economy", "--rounds", "2", "--export-json"],
+            cwd=BASE_DIR,
+            text=True,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(json.loads(result.stdout)["history"]), 2)
 
 
 if __name__ == "__main__":

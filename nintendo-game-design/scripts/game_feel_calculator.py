@@ -28,176 +28,99 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
         pass
 
 
-def parse_payload_data(source: str) -> Dict[str, Any]:
-    """
-    零第三方依赖解析 YAML / JSON 格式的流水线标准契约 (Data Payload)
-    source 支持文件路径、stdin 标识符 '-' 或原始 YAML/JSON 字符串。
-    """
-    raw_text = source
-    if source == "-":
-        raw_text = sys.stdin.read()
-    elif os.path.isfile(source):
-        with open(source, "r", encoding="utf-8") as f:
-            raw_text = f.read()
+# Locate the suite-level zero-dependency contract module when this script is
+# executed either from the cloned repository or from an installed skills root.
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+for _candidate in [
+    _SCRIPT_DIR,
+    os.path.abspath(os.path.join(_SCRIPT_DIR, "..")),
+    os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..")),
+    os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..", "..")),
+]:
+    if os.path.isfile(os.path.join(_candidate, "game_design_contracts.py")) and _candidate not in sys.path:
+        sys.path.insert(0, _candidate)
+        break
 
-    raw_text = raw_text.strip()
-    if not raw_text:
-        return {}
-
-    try:
-        return json.loads(raw_text)
-    except Exception:
-        pass
-
-    result: Dict[str, Any] = {}
-    lines = raw_text.splitlines()
-
-    def parse_val(v_str: str) -> Any:
-        v = v_str.strip()
-        if (v.startswith('"') and v.endswith('"')) or (v.startswith("'") and v.endswith("'")):
-            return v[1:-1]
-        if v.lower() == "true":
-            return True
-        if v.lower() == "false":
-            return False
-        if v.lower() in ("null", "none", "~"):
-            return None
-        if v.startswith("[") and v.endswith("]"):
-            items = v[1:-1].split(",")
-            return [parse_val(it) for it in items if it.strip()]
-        try:
-            if "." in v or "e" in v.lower():
-                return float(v)
-            return int(v)
-        except ValueError:
-            return v
-
-    stack: List[tuple] = [(-1, result)]
-
-    for line in lines:
-        clean = line.rstrip()
-        if not clean or clean.strip().startswith("#"):
-            continue
-
-        indent = len(clean) - len(clean.lstrip())
-        stripped = clean.strip()
-
-        while len(stack) > 1 and indent <= stack[-1][0]:
-            stack.pop()
-
-        target = stack[-1][1]
-
-        if stripped.startswith("- "):
-            item_str = stripped[2:].strip()
-            if isinstance(target, list):
-                target.append(parse_val(item_str))
-            continue
-
-        if ":" in stripped:
-            key_part, _, val_part = stripped.partition(":")
-            key = key_part.strip().strip('"').strip("'")
-            val_part = val_part.strip()
-
-            if not val_part:
-                sub: Dict[str, Any] = {}
-                if isinstance(target, dict):
-                    target[key] = sub
-                    stack.append((indent, sub))
-            else:
-                if isinstance(target, dict):
-                    target[key] = parse_val(val_part)
-
-    return result
+from game_design_contracts import (
+    PayloadError,
+    dump_yaml,
+    extract_kinematics,
+    parse_payload_data,
+)
 
 
 
-def solve_jump_kinematics(height: float, apex_time: float, fall_multiplier: float = 1.8):
-    """
-    基于目标跳跃高度与到达顶点时间，反解非对称垂直重力参数
-    - height: 期望最大跳跃高度 (单位: 米或格)
-    - apex_time: 到达顶点的时间 (单位: 秒)
-    - fall_multiplier: 下落重力相比上升重力的倍率 (默认 1.8x，产生马力欧式的干脆下落感)
-    """
-    if height <= 0 or apex_time <= 0:
-        raise ValueError("高度和上升时间必须大于 0")
-
-    # 上升重力: g_up = 2 * H / (t_apex ^ 2)
-    gravity_up = (2.0 * height) / (apex_time ** 2)
-    # 初始起跳速度: v0 = 2 * H / t_apex
-    jump_velocity = (2.0 * height) / apex_time
-    # 下落重力: g_down = g_up * fall_multiplier
+def solve_jump_kinematics(height: float, apex_time: float, fall_multiplier: float = 1.8) -> Dict[str, float]:
+    """Solve asymmetric vertical jump parameters from design targets."""
+    values = {"height": height, "apex_time": apex_time, "fall_multiplier": fall_multiplier}
+    for name, value in values.items():
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(float(value)):
+            raise ValueError("{0} 必须是有限数值".format(name))
+        if value <= 0:
+            raise ValueError("{0} 必须大于 0".format(name))
+    gravity_up = 2.0 * height / apex_time ** 2
+    jump_velocity = 2.0 * height / apex_time
     gravity_down = gravity_up * fall_multiplier
-    # 下落时间: t_fall = sqrt(2 * H / g_down)
-    fall_time = math.sqrt((2.0 * height) / gravity_down)
-    # 总滞空时间
-    total_air_time = apex_time + fall_time
-    # 触地瞬时速度: v_impact = sqrt(2 * g_down * H)
+    fall_time = math.sqrt(2.0 * height / gravity_down)
     impact_velocity = math.sqrt(2.0 * gravity_down * height)
-    # 推荐终端最大下落速度 (防止过快穿模)
-    terminal_velocity = impact_velocity * 1.3
-    # 推荐小跳初速度截断比例 (松开按键时切断速度至 40% 或直接切换为下落重力)
-    short_jump_cut_multiplier = 0.45
-
     return {
-        "height": height,
-        "apex_time": apex_time,
-        "fall_multiplier": fall_multiplier,
+        "height": float(height),
+        "apex_time": float(apex_time),
+        "fall_multiplier": float(fall_multiplier),
         "jump_velocity": jump_velocity,
         "gravity_up": gravity_up,
         "gravity_down": gravity_down,
         "fall_time": fall_time,
-        "total_air_time": total_air_time,
+        "total_air_time": apex_time + fall_time,
         "impact_velocity": impact_velocity,
-        "terminal_velocity": terminal_velocity,
-        "short_jump_cut_multiplier": short_jump_cut_multiplier
+        "terminal_velocity": impact_velocity * 1.3,
+        "short_jump_cut_multiplier": 0.45,
     }
 
 
-def solve_horizontal_kinematics(max_speed: float = 8.0, time_to_max: float = 0.15, skid_time: float = 0.12, air_control: float = 0.65):
-    """
-    计算马力欧式水平奔跑惯性、急刹 (Skid) 与空中操控参数
-    - max_speed: 最大奔跑速度 (m/s)
-    - time_to_max: 起步加速到最大速度的时间 (s)
-    - skid_time: 全速反向打杆/急刹至停稳的时间 (s)
-    - air_control: 空中方向控制阻尼系数 (0.0~1.0，越小越保留起跳惯性，越大空中变向越灵敏)
-    """
+def solve_horizontal_kinematics(
+    max_speed: float = 8.0,
+    time_to_max: float = 0.15,
+    skid_time: float = 0.12,
+    air_control: float = 0.65,
+) -> Dict[str, float]:
+    """Solve horizontal acceleration, braking, and air-control parameters."""
+    values = {"max_speed": max_speed, "time_to_max": time_to_max, "skid_time": skid_time, "air_control": air_control}
+    for name, value in values.items():
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(float(value)):
+            raise ValueError("{0} 必须是有限数值".format(name))
     if max_speed <= 0 or time_to_max <= 0 or skid_time <= 0:
         raise ValueError("速度、加速时间和急刹时间必须大于 0")
-
+    if not 0.0 <= air_control <= 1.0:
+        raise ValueError("air_control 必须位于 0.0 到 1.0 之间")
     acceleration = max_speed / time_to_max
     skid_deceleration = max_speed / skid_time
-    # 急刹滑行距离: S = 0.5 * v * t
-    skid_distance = 0.5 * max_speed * skid_time
-    # 自然减速停稳时间 (不反向打杆，纯松开摇杆的摩擦阻尼)
     friction_deceleration = acceleration * 0.8
     friction_stop_time = max_speed / friction_deceleration
-    friction_stop_distance = 0.5 * max_speed * friction_stop_time
-
     return {
-        "max_speed": max_speed,
-        "time_to_max": time_to_max,
+        "max_speed": float(max_speed),
+        "time_to_max": float(time_to_max),
         "acceleration": acceleration,
-        "skid_time": skid_time,
+        "skid_time": float(skid_time),
         "skid_deceleration": skid_deceleration,
-        "skid_distance": skid_distance,
+        "skid_distance": 0.5 * max_speed * skid_time,
         "friction_deceleration": friction_deceleration,
         "friction_stop_time": friction_stop_time,
-        "friction_stop_distance": friction_stop_distance,
-        "air_control": air_control
+        "friction_stop_distance": 0.5 * max_speed * friction_stop_time,
+        "air_control": float(air_control),
     }
 
 
-def calculate_tolerances(fps: int = 60):
-    """计算各帧率下的任天堂隐性容错与打击感黄金参数"""
+def calculate_tolerances(fps: int = 60) -> Dict[str, Any]:
+    """Convert fixed millisecond grace windows to a validated target frame rate."""
+    if not isinstance(fps, int) or isinstance(fps, bool) or fps < 1 or fps > 1000:
+        raise ValueError("fps 必须是 1 到 1000 之间的整数")
     frame_duration_ms = 1000.0 / fps
-
-    coyote_time_ms = 83.3  # 约 5 帧 @60fps
-    input_buffer_ms = 116.6  # 约 7 帧 @60fps
+    coyote_time_ms = 83.3
+    input_buffer_ms = 116.6
     light_hitstop_frames = 3
     heavy_hitstop_frames = 8
     screen_shake_frames = 4
-    corner_slip_pixels = 4  # 边缘微移像素修正
-
     return {
         "fps": fps,
         "frame_duration_ms": frame_duration_ms,
@@ -211,52 +134,55 @@ def calculate_tolerances(fps: int = 60):
         "heavy_hitstop_ms": heavy_hitstop_frames * frame_duration_ms,
         "screen_shake_frames": screen_shake_frames,
         "screen_shake_ms": screen_shake_frames * frame_duration_ms,
-        "corner_slip_pixels": corner_slip_pixels
+        "corner_slip_pixels": 4,
     }
 
 
-def render_ascii_jump_trajectory(k_vert: dict, k_horiz: dict = None, width: int = 56, height: int = 12) -> str:
-    """在终端以高对比度 ASCII 字符图直观绘制马力欧非对称跳跃曲线"""
-    t_apex = k_vert["apex_time"]
-    t_fall = k_vert["fall_time"]
-    t_total = k_vert["total_air_time"]
-    h_max = k_vert["height"]
-    g_up = k_vert["gravity_up"]
-    g_down = k_vert["gravity_down"]
-    v0 = k_vert["jump_velocity"]
+def render_ascii_jump_trajectory(
+    k_vert: dict,
+    k_horiz: Optional[dict] = None,
+    width: int = 56,
+    height: int = 12,
+) -> str:
+    """Render a validated asymmetric jump trajectory in the terminal."""
+    if width < 2 or height < 2:
+        raise ValueError("ASCII 轨迹图宽度和高度必须至少为 2")
+    t_apex = float(k_vert["apex_time"])
+    t_fall = float(k_vert["fall_time"])
+    total_time = float(k_vert["total_air_time"])
+    maximum_height = float(k_vert["height"])
+    gravity_up = float(k_vert["gravity_up"])
+    gravity_down = float(k_vert["gravity_down"])
+    initial_velocity = float(k_vert["jump_velocity"])
+    if min(t_apex, t_fall, total_time, maximum_height, gravity_up, gravity_down, initial_velocity) <= 0:
+        raise ValueError("轨迹参数必须全部为正数")
 
     canvas = [[" " for _ in range(width)] for _ in range(height)]
-
-    # 离散采样轨迹点
-    for col in range(width):
-        t = (col / (width - 1)) * t_total
-        if t <= t_apex:
-            y = v0 * t - 0.5 * g_up * (t ** 2)
+    for column in range(width):
+        time_value = column / (width - 1) * total_time
+        if time_value <= t_apex:
+            y_value = initial_velocity * time_value - 0.5 * gravity_up * time_value ** 2
         else:
-            t_rel = t - t_apex
-            y = h_max - 0.5 * g_down * (t_rel ** 2)
-
-        y = max(0.0, min(h_max, y))
-        row = int((height - 1) - (y / h_max) * (height - 1))
-        row = max(0, min(height - 1, row))
-
-        if abs(t - t_apex) < (t_total / width):
-            canvas[row][col] = "★"  # 顶点滞空
-        elif t < t_apex:
-            canvas[row][col] = "▲"  # 上升段 (平缓)
+            relative_time = time_value - t_apex
+            y_value = maximum_height - 0.5 * gravity_down * relative_time ** 2
+        y_value = max(0.0, min(maximum_height, y_value))
+        row = int((height - 1) - y_value / maximum_height * (height - 1))
+        if abs(time_value - t_apex) < total_time / width:
+            canvas[row][column] = "★"
+        elif time_value < t_apex:
+            canvas[row][column] = "▲"
         else:
-            canvas[row][col] = "▼"  # 下落段 (陡峭迅猛)
+            canvas[row][column] = "▼"
 
-    lines = []
-    lines.append(f"   ┌{'─' * width}┐  [高度 Y: {h_max:.1f}m]")
-    for r, row in enumerate(canvas):
-        y_val = h_max * (1.0 - r / (height - 1))
-        tag = f"{y_val:4.1f}m│" if r % 3 == 0 or r == height - 1 else "     │"
-        lines.append(f"{tag}{''.join(row)}│")
-    lines.append(f"   └{'─' * width}┘")
-    lines.append(f"     0.0s (起跳)      t_apex={t_apex:.2f}s (最高点)      t_total={t_total:.2f}s (落地)")
-    lines.append("     图例: ▲ 上升段(从容瞄准) | ★ 顶点微滞空 | ▼ 非对称干脆下落(速度加快)")
-    return "\n".join(lines)
+    output = ["   ┌{0}┐  [高度 Y: {1:.1f}m]".format("─" * width, maximum_height)]
+    for row_index, row_values in enumerate(canvas):
+        y_label = maximum_height * (1.0 - row_index / (height - 1))
+        tag = "{0:4.1f}m│".format(y_label) if row_index % 3 == 0 or row_index == height - 1 else "     │"
+        output.append(tag + "".join(row_values) + "│")
+    output.append("   └{0}┘".format("─" * width))
+    output.append("     0.0s (起跳)      t_apex={0:.2f}s (最高点)      t_total={1:.2f}s (落地)".format(t_apex, total_time))
+    output.append("     图例: ▲ 上升段 | ★ 顶点 | ▼ 非对称下落")
+    return "\n".join(output)
 
 
 def generate_unity_csharp(k_vert: dict, k_horiz: dict, t: dict) -> str:
@@ -489,143 +415,133 @@ void AMarioCharacter::SetupNintendoKinematics()
 """
 
 
-def generate_yaml_payload(k_vert: dict, k_horiz: dict, t: dict, verb_name: str = "Mario Run & Jump") -> str:
-    """输出符合 PIPELINE_ROUTING 标准契约的 ToyAndKinematics YAML Payload"""
-    return f"""payload_type: ToyAndKinematics
-version: "1.1"
-toy_verb: "{verb_name}"
-multi_solution_matrix:
-  movement: "水平惯性加速、急刹变向与非对称重力跳跃"
-  combat: "踏踩敌人跳跃借力、下落重力强化砸地冲击"
-  puzzle: "小跳与大跳高度差越过低空尖刺，急刹避开突然出现的陷阱"
-kinematics_parameters:
-  horizontal:
-    max_speed_mps: {k_horiz['max_speed']:.2f}
-    acceleration_mps2: {k_horiz['acceleration']:.2f}
-    skid_deceleration_mps2: {k_horiz['skid_deceleration']:.2f}
-    skid_distance_m: {k_horiz['skid_distance']:.3f}
-    air_control_factor: {k_horiz['air_control']:.2f}
-  vertical:
-    jump_height_m: {k_vert['height']:.2f}
-    time_to_apex_s: {k_vert['apex_time']:.2f}
-    fall_multiplier: {k_vert['fall_multiplier']:.2f}
-    jump_velocity_mps: {k_vert['jump_velocity']:.2f}
-    gravity_up_mps2: {k_vert['gravity_up']:.2f}
-    gravity_down_mps2: {k_vert['gravity_down']:.2f}
-    total_air_time_s: {k_vert['total_air_time']:.3f}
-  grace_and_juice:
-    coyote_time_ms: {t['coyote_time_ms']:.1f}
-    input_buffer_ms: {t['input_buffer_ms']:.1f}
-    hitstop_light_frames: {t['light_hitstop_frames']}
-    hitstop_heavy_frames: {t['heavy_hitstop_frames']}
-    screen_shake_frames: {t['screen_shake_frames']}
-"""
+def generate_yaml_payload(
+    k_vert: dict,
+    k_horiz: dict,
+    t: dict,
+    verb_name: str = "Mario Run & Jump",
+    multi_solution_matrix: Optional[Dict[str, str]] = None,
+) -> str:
+    """Generate the canonical, safely quoted Contract 2 v1.1 payload."""
+    matrix = multi_solution_matrix or {
+        "movement": "水平惯性加速、急刹变向与非对称重力跳跃",
+        "combat": "踏踩敌人跳跃借力、下落重力强化砸地冲击",
+        "puzzle": "小跳与大跳高度差越过低空尖刺，急刹避开突然出现的陷阱",
+    }
+    payload = {
+        "payload_type": "ToyAndKinematics",
+        "version": "1.1",
+        "toy_verb": verb_name,
+        "multi_solution_matrix": dict(matrix),
+        "kinematics_parameters": {
+            "horizontal": {
+                "max_speed_mps": round(float(k_horiz["max_speed"]), 4),
+                "acceleration_mps2": round(float(k_horiz["acceleration"]), 4),
+                "skid_deceleration_mps2": round(float(k_horiz["skid_deceleration"]), 4),
+                "skid_distance_m": round(float(k_horiz["skid_distance"]), 4),
+                "air_control_factor": round(float(k_horiz["air_control"]), 4),
+            },
+            "vertical": {
+                "jump_height_m": round(float(k_vert["height"]), 4),
+                "time_to_apex_s": round(float(k_vert["apex_time"]), 4),
+                "fall_multiplier": round(float(k_vert["fall_multiplier"]), 4),
+                "jump_velocity_mps": round(float(k_vert["jump_velocity"]), 4),
+                "gravity_up_mps2": round(float(k_vert["gravity_up"]), 4),
+                "gravity_down_mps2": round(float(k_vert["gravity_down"]), 4),
+                "total_air_time_s": round(float(k_vert["total_air_time"]), 4),
+            },
+            "grace_and_juice": {
+                "coyote_time_ms": round(float(t["coyote_time_ms"]), 4),
+                "input_buffer_ms": round(float(t["input_buffer_ms"]), 4),
+                "hitstop_light_frames": int(t["light_hitstop_frames"]),
+                "hitstop_heavy_frames": int(t["heavy_hitstop_frames"]),
+                "screen_shake_frames": int(t["screen_shake_frames"]),
+            },
+        },
+    }
+    return dump_yaml(payload)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Nintendo Game Feel & Kinematics Calculator")
-    parser.add_argument("--height", "-H", type=float, default=3.5, help="目标跳跃高度 (米/格，默认 3.5)")
-    parser.add_argument("--apex_time", "-T", type=float, default=0.38, help="到达最高点时间 (秒，默认 0.38)")
-    parser.add_argument("--fall_multiplier", "-F", type=float, default=1.8, help="下落重力倍率 (默认 1.8x)")
-    parser.add_argument("--speed", "-S", type=float, default=8.0, help="最大奔跑速度 (m/s，默认 8.0)")
-    parser.add_argument("--acc_time", type=float, default=0.15, help="起步加速至满速时间 (秒，默认 0.15)")
-    parser.add_argument("--skid_time", type=float, default=0.12, help="反向急刹至停稳时间 (秒，默认 0.12)")
-    parser.add_argument("--air_control", type=float, default=0.65, help="空中操控阻尼因子 (默认 0.65)")
-    parser.add_argument("--fps", type=int, default=60, help="基准目标帧率 (默认 60fps)")
-    parser.add_argument("--toy-verb", "--toy_verb", type=str, default="Mario Standard Jump & Skid", help="核心玩具动词名称")
-
-    # 双向契约管道输入
-    parser.add_argument("--from-payload", "--from_payload", "-i", type=str, help="从文件路径、原始字符串或 stdin ('-') 载入上游标准契约 YAML/JSON 载荷")
-
-    parser.add_argument("--render-ascii", action="store_true", help="在终端绘制 ASCII 跳跃轨迹曲线")
-    parser.add_argument("--export-code", "--export_code", choices=["unity", "godot", "unreal", "none"], default="none", help="生成开箱即用代码")
-    parser.add_argument("--export-payload", "--export-yaml", "--export_yaml", action="store_true", help="生成标准 Pipeline YAML 数据交换契约")
-    parser.add_argument("--export-json", "--export_json", action="store_true", help="生成 JSON 结构化数据")
-
+    parser.add_argument("--height", "-H", type=float, default=3.5, help="目标跳跃高度")
+    parser.add_argument("--apex-time", "--apex_time", "-T", dest="apex_time", type=float, default=0.38, help="到达最高点时间")
+    parser.add_argument("--fall-multiplier", "--fall_multiplier", "-F", dest="fall_multiplier", type=float, default=1.8, help="下落重力倍率")
+    parser.add_argument("--speed", "-S", type=float, default=8.0, help="最大奔跑速度")
+    parser.add_argument("--acc-time", "--acc_time", dest="acc_time", type=float, default=0.15, help="加速至满速时间")
+    parser.add_argument("--skid-time", "--skid_time", dest="skid_time", type=float, default=0.12, help="急刹至停稳时间")
+    parser.add_argument("--air-control", "--air_control", dest="air_control", type=float, default=0.65, help="空中操控系数 0~1")
+    parser.add_argument("--fps", type=int, default=60, help="目标帧率")
+    parser.add_argument("--toy-verb", "--toy_verb", dest="toy_verb", default="Mario Standard Jump & Skid", help="核心玩具动词")
+    parser.add_argument("--from-payload", "--from_payload", "-i", dest="from_payload", help="从文件、字符串或 stdin ('-') 载入 Contract 2")
+    parser.add_argument("--render-ascii", action="store_true", help="绘制 ASCII 跳跃轨迹")
+    parser.add_argument("--export-code", "--export_code", choices=["unity", "godot", "unreal", "none"], default="none", help="输出引擎集成起始代码")
+    parser.add_argument("--export-payload", "--export-yaml", "--export_yaml", dest="export_payload", action="store_true", help="只输出 Contract 2 YAML")
+    parser.add_argument("--export-json", "--export_json", dest="export_json", action="store_true", help="只输出 JSON")
     args = parser.parse_args()
 
-    # 处理双向管道输入
-    if args.from_payload:
-        loaded = parse_payload_data(args.from_payload)
-        if loaded:
-            p_type = loaded.get("payload_type", "Unknown")
-            print(f"📥 成功载入上游契约载荷 [{p_type}]")
+    try:
+        if args.from_payload:
+            loaded = parse_payload_data(args.from_payload)
             if "toy_verb" in loaded:
                 args.toy_verb = str(loaded["toy_verb"])
             elif "high_concept" in loaded:
                 args.toy_verb = str(loaded["high_concept"])
+            extracted = extract_kinematics(loaded)
+            if extracted.get("jump_height") is not None:
+                args.height = extracted["jump_height"]
+            if extracted.get("time_to_apex") is not None:
+                args.apex_time = extracted["time_to_apex"]
+            if extracted.get("fall_multiplier") is not None:
+                args.fall_multiplier = extracted["fall_multiplier"]
+            if extracted.get("speed") is not None:
+                args.speed = extracted["speed"]
+            if extracted.get("air_control") is not None:
+                args.air_control = extracted["air_control"]
+            if not (args.export_payload or args.export_json or args.export_code != "none"):
+                print("📥 成功载入上游契约载荷 [{0}]".format(loaded.get("payload_type", "Unknown")), file=sys.stderr)
 
-            kp = loaded.get("kinematics_parameters", {})
-            if "jump_height" in kp:
-                args.height = float(kp["jump_height"])
-            if "time_to_apex" in kp:
-                args.apex_time = float(kp["time_to_apex"])
-            if "fall_multiplier" in kp:
-                args.fall_multiplier = float(kp["fall_multiplier"])
-            if "max_speed" in kp:
-                args.speed = float(kp["max_speed"])
-            elif "speed" in kp:
-                args.speed = float(kp["speed"])
+        vertical = solve_jump_kinematics(args.height, args.apex_time, args.fall_multiplier)
+        horizontal = solve_horizontal_kinematics(args.speed, args.acc_time, args.skid_time, args.air_control)
+        tolerances = calculate_tolerances(args.fps)
 
-    k_vert = solve_jump_kinematics(args.height, args.apex_time, args.fall_multiplier)
-    k_horiz = solve_horizontal_kinematics(args.speed, args.acc_time, args.skid_time, args.air_control)
-    t = calculate_tolerances(args.fps)
+        if args.export_payload:
+            print(generate_yaml_payload(vertical, horizontal, tolerances, args.toy_verb))
+            return
+        if args.export_json:
+            print(json.dumps({
+                "toy_verb": args.toy_verb,
+                "vertical_kinematics": vertical,
+                "horizontal_kinematics": horizontal,
+                "tolerances": tolerances,
+            }, indent=2, ensure_ascii=False))
+            return
+        if args.export_code == "unity":
+            print(generate_unity_csharp(vertical, horizontal, tolerances))
+            return
+        if args.export_code == "godot":
+            print(generate_godot_gdscript(vertical, horizontal, tolerances))
+            return
+        if args.export_code == "unreal":
+            print(generate_unreal_cpp(vertical, horizontal, tolerances))
+            return
 
-    if args.export_payload:
-        print(generate_yaml_payload(k_vert, k_horiz, t, args.toy_verb))
-        return
-
-    if args.export_json:
-        export_dict = {
-            "toy_verb": args.toy_verb,
-            "vertical_kinematics": k_vert,
-            "horizontal_kinematics": k_horiz,
-            "tolerances": t
-        }
-        print(json.dumps(export_dict, indent=2, ensure_ascii=False))
-        return
-
-    print("=" * 76)
-    print("🍄 任天堂手感动力学计算报告 (Nintendo Kinematics & Game Feel Report)")
-    print("=" * 76)
-    print(f"🎯 核心动词: 【{args.toy_verb}】")
-    print(f"🎯 基础输入: 跳跃高度 = {k_vert['height']:.2f}m | 上升顶点时间 = {k_vert['apex_time']:.2f}s | 下落倍率 = {k_vert['fall_multiplier']:.2f}x | 跑速 = {k_horiz['max_speed']:.2f}m/s")
-    print("-" * 76)
-    print("📐 1. 垂直跳跃动力学 (Vertical Kinematics):")
-    print(f"   • 起跳初速度 (V0)            : {k_vert['jump_velocity']:.2f} m/s")
-    print(f"   • 上升重力加速度 (g_up)       : {k_vert['gravity_up']:.2f} m/s²")
-    print(f"   • 下落重力加速度 (g_down)     : {k_vert['gravity_down']:.2f} m/s² ({k_vert['fall_multiplier']:.1f}x 上升重力)")
-    print(f"   • 下落持续时间 (t_fall)       : {k_vert['fall_time']:.3f} s (比上升快 {(1 - k_vert['fall_time']/k_vert['apex_time'])*100:.1f}%)")
-    print(f"   • 总滞空时间 (t_air)          : {k_vert['total_air_time']:.3f} s")
-    print(f"   • 触地瞬时速度 (V_impact)     : {k_vert['impact_velocity']:.2f} m/s")
-    print(f"   • 建议终端限速 (V_terminal)   : {k_vert['terminal_velocity']:.2f} m/s")
-    print("-" * 76)
-    print("🏃 2. 水平奔跑与急刹动力学 (Horizontal Kinematics & Skid):")
-    print(f"   • 起步加速度 (a_run)          : {k_horiz['acceleration']:.2f} m/s² (0 到满速耗时 {k_horiz['time_to_max']:.2f}s)")
-    print(f"   • 急刹减速度 (a_skid)         : {k_horiz['skid_deceleration']:.2f} m/s² (反向打杆急刹耗时 {k_horiz['skid_time']:.2f}s)")
-    print(f"   • 急刹滑行距离 (S_skid)       : {k_horiz['skid_distance']:.3f} m (用于规划平台边缘安全边距)")
-    print(f"   • 自然松键滑行距离 (S_friction): {k_horiz['friction_stop_distance']:.3f} m (耗时 {k_horiz['friction_stop_time']:.2f}s)")
-    print(f"   • 空中转向阻尼 (Air Control)  : {k_horiz['air_control']:.2f} (保留惯性同时允许空中微调)")
-    print("-" * 76)
-    print(f"✨ 3. 隐性容错与打击感毫秒/帧数换算 (@ {t['fps']} FPS):")
-    print(f"   • 土狼时间 (Coyote Time)      : {t['coyote_time_ms']:.1f} ms  👉  {t['coyote_time_frames']} 帧")
-    print(f"   • 预输入缓冲 (Input Buffer)   : {t['input_buffer_ms']:.1f} ms  👉  {t['input_buffer_frames']} 帧")
-    print(f"   • 轻攻击卡肉顿挫 (Hitstop)    : {t['light_hitstop_frames']} 帧  👉  {t['light_hitstop_ms']:.1f} ms")
-    print(f"   • 重击/处决卡肉顿挫           : {t['heavy_hitstop_frames']} 帧  👉  {t['heavy_hitstop_ms']:.1f} ms")
-    print(f"   • 攻击命中微震 (Screen Shake) : {t['screen_shake_frames']} 帧  👉  {t['screen_shake_ms']:.1f} ms")
-    print(f"   • 边缘直角滑入 (Corner Slip)  : {t['corner_slip_pixels']} px 自动平移修正")
-    print("=" * 76)
-
-    if args.render_ascii:
-        print("\n📈 跳跃非对称轨迹图 (Mario Asymmetric Jump Arc Visualizer):")
-        print(render_ascii_jump_trajectory(k_vert, k_horiz))
-
-    if args.export_code == "unity":
-        print("\n" + generate_unity_csharp(k_vert, k_horiz, t))
-    elif args.export_code == "godot":
-        print("\n" + generate_godot_gdscript(k_vert, k_horiz, t))
-    elif args.export_code == "unreal":
-        print("\n" + generate_unreal_cpp(k_vert, k_horiz, t))
+        print("🍄 核心动词: {0}".format(args.toy_verb))
+        print("跳跃高度 {0:.2f}m | 顶点时间 {1:.3f}s | 跑速 {2:.2f}m/s".format(
+            vertical["height"], vertical["apex_time"], horizontal["max_speed"]
+        ))
+        print("起跳速度 {0:.2f}m/s | 上升重力 {1:.2f}m/s² | 下落重力 {2:.2f}m/s²".format(
+            vertical["jump_velocity"], vertical["gravity_up"], vertical["gravity_down"]
+        ))
+        print("土狼时间 {0:.1f}ms ({1} 帧) | 输入缓冲 {2:.1f}ms ({3} 帧)".format(
+            tolerances["coyote_time_ms"], tolerances["coyote_time_frames"],
+            tolerances["input_buffer_ms"], tolerances["input_buffer_frames"]
+        ))
+        if args.render_ascii:
+            print(render_ascii_jump_trajectory(vertical, horizontal))
+    except (ValueError, PayloadError, KeyError, TypeError) as exc:
+        print("❌ {0}".format(exc), file=sys.stderr)
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

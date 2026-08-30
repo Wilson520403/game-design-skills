@@ -29,86 +29,24 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
         pass
 
 
-def parse_payload_data(source: str) -> Dict[str, Any]:
-    """
-    零第三方依赖解析 YAML / JSON 格式的流水线标准契约 (Data Payload)
-    source 支持文件路径、stdin 标识符 '-' 或原始 YAML/JSON 字符串。
-    """
-    raw_text = source
-    if source == "-":
-        raw_text = sys.stdin.read()
-    elif os.path.isfile(source):
-        with open(source, "r", encoding="utf-8") as f:
-            raw_text = f.read()
+# Locate the suite-level zero-dependency contract module when this script is
+# executed either from the cloned repository or from an installed skills root.
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+for _candidate in [
+    _SCRIPT_DIR,
+    os.path.abspath(os.path.join(_SCRIPT_DIR, "..")),
+    os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..")),
+    os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..", "..")),
+]:
+    if os.path.isfile(os.path.join(_candidate, "game_design_contracts.py")) and _candidate not in sys.path:
+        sys.path.insert(0, _candidate)
+        break
 
-    raw_text = raw_text.strip()
-    if not raw_text:
-        return {}
-
-    try:
-        return json.loads(raw_text)
-    except Exception:
-        pass
-
-    result: Dict[str, Any] = {}
-    lines = raw_text.splitlines()
-
-    def parse_val(v_str: str) -> Any:
-        v = v_str.strip()
-        if (v.startswith('"') and v.endswith('"')) or (v.startswith("'") and v.endswith("'")):
-            return v[1:-1]
-        if v.lower() == "true":
-            return True
-        if v.lower() == "false":
-            return False
-        if v.lower() in ("null", "none", "~"):
-            return None
-        if v.startswith("[") and v.endswith("]"):
-            items = v[1:-1].split(",")
-            return [parse_val(it) for it in items if it.strip()]
-        try:
-            if "." in v or "e" in v.lower():
-                return float(v)
-            return int(v)
-        except ValueError:
-            return v
-
-    stack: List[tuple] = [(-1, result)]
-
-    for line in lines:
-        clean = line.rstrip()
-        if not clean or clean.strip().startswith("#"):
-            continue
-
-        indent = len(clean) - len(clean.lstrip())
-        stripped = clean.strip()
-
-        while len(stack) > 1 and indent <= stack[-1][0]:
-            stack.pop()
-
-        target = stack[-1][1]
-
-        if stripped.startswith("- "):
-            item_str = stripped[2:].strip()
-            if isinstance(target, list):
-                target.append(parse_val(item_str))
-            continue
-
-        if ":" in stripped:
-            key_part, _, val_part = stripped.partition(":")
-            key = key_part.strip().strip('"').strip("'")
-            val_part = val_part.strip()
-
-            if not val_part:
-                sub: Dict[str, Any] = {}
-                if isinstance(target, dict):
-                    target[key] = sub
-                    stack.append((indent, sub))
-            else:
-                if isinstance(target, dict):
-                    target[key] = parse_val(val_part)
-
-    return result
+from game_design_contracts import (
+    PayloadError,
+    dump_yaml,
+    parse_payload_data,
+)
 
 
 # 113 全景透镜完整数据库 (严格 1 ~ 113 连续无遗漏)
@@ -1639,7 +1577,9 @@ def evaluate_balance_rubric(scores: List[float]) -> Dict[str, Any]:
 
 
 def run_triage_wizard(interactive: bool = True) -> Optional[Dict[str, Any]]:
-    """交互式或自动诊断向导"""
+    """交互式诊断向导；非交互模式不产生终端副作用。"""
+    if not interactive:
+        return None
     print("=" * 70)
     print("🩺 《透镜之书》设计病灶快速问诊向导 (Interactive Triage Wizard)")
     print("=" * 70)
@@ -1650,9 +1590,6 @@ def run_triage_wizard(interactive: bool = True) -> Optional[Dict[str, Any]]:
         b = SYNERGY_BUNDLES[k]
         print(f"  [{idx:2d}] {b['name_cn']} ({k})")
         print(f"       ↳ {b['description']}")
-
-    if not interactive:
-        return None
 
     try:
         choice = input("\n👉 请输入序号 (1~10) 或按 Ctrl+C 退出: ").strip()
@@ -1691,181 +1628,160 @@ def format_markdown(lenses: List[Dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-def format_yaml_payload(lenses: List[Dict[str, Any]]) -> str:
-    """导出与 PIPELINE_ROUTING 兼容的标准契约载荷格式"""
-    lens_names = [f"#{l['id']} {l['name_cn']}" for l in lenses]
-    lines = [
-        "payload_type: FullSystemAudit",
-        "version: \"1.0\"",
-        f"active_lenses: {lens_names}",
-        "elemental_tetrad_balance:",
-        "  mechanics: \"[机制健康度与选择意义]\"",
-        "  story: \"[故事主题与玩法协同]\"",
-        "  aesthetics: \"[视听层次与沉浸反馈]\"",
-        "  technology: \"[帧率与操作性能预算]\"",
-        "surgical_fixes:",
-        "  keep: [\"保留的核心乐趣动作\"]",
-        "  cut: [\"剪除的认知负荷冗余\"]",
-        "  tune: [\"精调的参数与补偿规则\"]"
-    ]
-    return "\n".join(lines)
+def format_yaml_payload(
+    lenses: List[Dict[str, Any]],
+    elemental_tetrad_balance: Optional[Dict[str, str]] = None,
+    surgical_fixes: Optional[Dict[str, List[str]]] = None,
+) -> str:
+    """Export a safely quoted Contract 4 payload."""
+    payload = {
+        "payload_type": "FullSystemAudit",
+        "version": "1.0",
+        "active_lenses": ["#{0} {1}".format(lens["id"], lens["name_cn"]) for lens in lenses],
+        "elemental_tetrad_balance": elemental_tetrad_balance or {
+            "mechanics": "机制健康度与选择意义待验证",
+            "story": "故事主题与玩法协同待验证",
+            "aesthetics": "视听层次与沉浸反馈待验证",
+            "technology": "帧率与操作性能预算待验证",
+        },
+        "surgical_fixes": surgical_fixes or {
+            "keep": ["保留已验证的核心乐趣动作"],
+            "cut": ["剪除未服务核心体验的认知负荷"],
+            "tune": ["依据玩家测试精调参数与补偿规则"],
+        },
+    }
+    return dump_yaml(payload)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="The Art of Game Design: 113 Lenses Picker CLI")
-    parser.add_argument("--random", "-r", type=int, help="随机抽取 N 个透镜 (抽卡模式)")
-    parser.add_argument("--tag", "-t", type=str, help="按病灶标签筛选 (如 combat, pacing, economy, puzzle, level, ui, story, social, balance, juice, core, business)")
-    parser.add_argument("--query", "-q", type=str, help="按关键词模糊检索透镜")
-    parser.add_argument("--category", "-c", type=str, help="按大类筛选 (如 基础体验, 挑战与心流, 社交与竞争, 世界构建与叙事, 经济与平衡 等)")
-    parser.add_argument("--id", nargs="+", type=int, help="按透镜编号查询 (如 --id 1 8 31 113)")
-    parser.add_argument("--bundle", "-b", type=str, help="调用预设透镜特战小队 (如 combat_slump, onboarding_drop, dominant_strategy, liveops_churn 等)")
-    parser.add_argument("--list-bundles", action="store_true", help="列出所有预设的透镜协同特战小队")
-    parser.add_argument("--related", type=int, help="查询指定透镜的协同关联推荐透镜 (如 --related 31)")
-    parser.add_argument("--rubric-eval", type=str, help="输入 12 维平衡打分进行雷达评估与高危报警 (如 --rubric-eval '4,2,5,3,2,4,3,5,2,4,3,4')")
-    parser.add_argument("--triage", action="store_true", help="启动交互式设计病灶问诊向导")
-    parser.add_argument("--list", "-l", action="store_true", help="列出数据库中所有 113 个透镜")
-
-    # 双向契约管道输入
-    parser.add_argument("--from-payload", "--from_payload", "-i", type=str, help="从文件路径、原始字符串或 stdin ('-') 载入上游标准契约 YAML/JSON 载荷并智能匹配透镜")
-
-    parser.add_argument("--export-md", "--export_md", action="store_true", help="输出为 Markdown 诊断卡格式")
-    parser.add_argument("--export-yaml", "--export_yaml", action="store_true", help="输出为 PIPELINE_ROUTING 标准 YAML 契约格式")
-    parser.add_argument("--export-json", "--export_json", action="store_true", help="输出为 JSON 结构化数据")
-
+    parser.add_argument("--random", "-r", type=int, help="随机抽取 N 个透镜")
+    parser.add_argument("--seed", type=int, help="随机种子，用于复现抽取结果")
+    parser.add_argument("--tag", "-t", type=str, help="按标签筛选")
+    parser.add_argument("--query", "-q", type=str, help="按关键词检索")
+    parser.add_argument("--category", "-c", type=str, help="按大类筛选")
+    parser.add_argument("--id", nargs="+", type=int, help="按透镜编号查询")
+    parser.add_argument("--bundle", "-b", type=str, help="调用预设透镜特战小队")
+    parser.add_argument("--list-bundles", action="store_true", help="列出全部预设小队")
+    parser.add_argument("--related", type=int, help="查询关联透镜")
+    parser.add_argument("--rubric-eval", type=str, help="输入 12 维平衡打分")
+    parser.add_argument("--triage", action="store_true", help="启动交互式病灶问诊")
+    parser.add_argument("--list", "-l", action="store_true", help="列出全部 113 个透镜")
+    parser.add_argument("--from-payload", "--from_payload", "-i", dest="from_payload", help="从文件、字符串或 stdin ('-') 载入契约")
+    parser.add_argument("--export-md", "--export_md", dest="export_md", action="store_true")
+    parser.add_argument("--export-yaml", "--export_yaml", dest="export_yaml", action="store_true")
+    parser.add_argument("--export-json", "--export_json", dest="export_json", action="store_true")
     args = parser.parse_args()
 
-    # 处理双向管道输入
-    loaded_payload = None
-    if args.from_payload:
-        loaded_payload = parse_payload_data(args.from_payload)
-        if loaded_payload:
-            p_type = loaded_payload.get("payload_type", "Unknown")
-            print(f"📥 成功载入上游契约载荷 [{p_type}]")
-
-            # 1. 若载荷中直接含有 active_lenses
-            if "active_lenses" in loaded_payload:
-                raw_lenses = loaded_payload["active_lenses"]
-                extracted_ids = []
-                for item in raw_lenses:
+    try:
+        if args.from_payload:
+            loaded = parse_payload_data(args.from_payload)
+            payload_type = loaded.get("payload_type")
+            active_lenses = loaded.get("active_lenses")
+            if isinstance(active_lenses, list):
+                extracted_ids: List[int] = []
+                for item in active_lenses:
                     if isinstance(item, int):
                         extracted_ids.append(item)
                     elif isinstance(item, str):
-                        m = re.search(r"#?(\d+)", item)
-                        if m:
-                            extracted_ids.append(int(m.group(1)))
+                        match = re.search(r"#?(\d+)", item)
+                        if match:
+                            extracted_ids.append(int(match.group(1)))
                 if extracted_ids:
                     args.id = extracted_ids
+            elif not args.id and not args.bundle:
+                defaults_by_contract = {
+                    "SpatialTopologyAndEncounters": [21, 31, 38, 43],
+                    "ToyAndKinematics": [2, 26, 35, 37, 44],
+                    "ConceptAndFormalElements": [1, 3, 6, 8, 9],
+                }
+                args.id = defaults_by_contract.get(str(payload_type))
+            if not (args.export_md or args.export_yaml or args.export_json):
+                print("📥 成功载入上游契约载荷 [{0}]".format(payload_type or "Unknown"), file=sys.stderr)
 
-            # 2. 根据上游契约类型智能推荐特战透镜
-            elif p_type == "SpatialTopologyAndEncounters" and not args.id and not args.bundle:
-                args.id = [21, 43, 38, 31, 37] # 空间、间接控制、节奏、心流、隐性容错
-            elif p_type == "ToyAndKinematics" and not args.id and not args.bundle:
-                args.id = [44, 35, 37, 26, 2]  # 控制感、技巧、隐性容错、挑战、惊喜
-            elif p_type == "ConceptAndFormalElements" and not args.id and not args.bundle:
-                args.id = [1, 6, 8, 9, 3]     # 基础体验、终极问题、统一主题、全息设计、乐趣
-
-    if args.list_bundles:
-        print("=" * 70)
-        print("🛡️ 预设透镜协同特战小队清单 (Lens Synergy Bundles)")
-        print("=" * 70)
-        for k, v in SYNERGY_BUNDLES.items():
-            lenses_str = ", ".join([f"#{lid}" for lid in v["lens_ids"]])
-            print(f"\n🏷️ 【{v['name_cn']}】(`{k}`)")
-            print(f"   ↳ 病灶描述: {v['description']}")
-            print(f"   ↳ 协同透镜: {lenses_str}")
-        print("\n" + "=" * 70)
-        return
-
-    if args.rubric_eval:
-        try:
-            raw_scores = [float(x.strip()) for x in args.rubric_eval.replace("，", ",").split(",") if x.strip()]
-            eval_res = evaluate_balance_rubric(raw_scores)
+        if args.list_bundles:
             if args.export_json:
-                print(json.dumps(eval_res, indent=2, ensure_ascii=False))
-                return
-            print(eval_res["formatted_text"])
+                print(json.dumps(SYNERGY_BUNDLES, indent=2, ensure_ascii=False))
+            else:
+                for key, value in SYNERGY_BUNDLES.items():
+                    print("{0}: {1} -> {2}".format(key, value["name_cn"], value["lens_ids"]))
             return
-        except Exception as e:
-            print(f"❌ 12 维平衡评估失败: {e}")
-            sys.exit(1)
 
-    if args.triage:
-        bundle_res = run_triage_wizard(interactive=True)
-        if bundle_res:
-            selected = [l for l in LENSES_DB if l["id"] in bundle_res["lens_ids"]]
-            print(f"\n✅ 已成功匹配特战小队: 【{bundle_res['name_cn']}】\n")
+        if args.rubric_eval:
+            scores = [float(value.strip()) for value in args.rubric_eval.replace("，", ",").split(",") if value.strip()]
+            result = evaluate_balance_rubric(scores)
+            if args.export_json:
+                print(json.dumps(result, indent=2, ensure_ascii=False))
+            else:
+                print(result["formatted_text"])
+            return
+
+        if args.triage:
+            bundle_result = run_triage_wizard(interactive=True)
+            if not bundle_result:
+                return
+            selected = [lens for lens in LENSES_DB if lens["id"] in bundle_result["lens_ids"]]
             if args.export_md:
                 print(format_markdown(selected))
+            elif args.export_yaml:
+                print(format_yaml_payload(selected))
             elif args.export_json:
-                print(json.dumps({"bundle": bundle_res, "lenses": selected}, indent=2, ensure_ascii=False))
+                print(json.dumps({"bundle": bundle_result, "lenses": selected}, indent=2, ensure_ascii=False))
             else:
-                for l in selected:
-                    print(f"【#{l['id']} {l['name_cn']}】: {', '.join(l['questions'])}")
-        return
-
-    if args.related:
-        target_lens = next((l for l in LENSES_DB if l["id"] == args.related), None)
-        if not target_lens:
-            print(f"❌ 未找到透镜 #{args.related}")
-            sys.exit(1)
-        related = find_related_lenses(args.related)
-        if args.export_json:
-            print(json.dumps({"target": target_lens, "related": related}, indent=2, ensure_ascii=False))
+                for lens in selected:
+                    print("【#{0} {1}】: {2}".format(lens["id"], lens["name_cn"], lens["questions"][0]))
             return
-        print("=" * 70)
-        print(f"🔗 透镜 【#{target_lens['id']} {target_lens['name_cn']}】 的协同推荐透镜 (Synergy Lenses)")
-        print("=" * 70)
-        for r in related:
-            print(f"\n【#{r['id']} {r['name_cn']} | {r['name_en']}】")
-            print(f"📁 类别: {r['category']}  🏷️ 标签: {', '.join(r['tags'])}")
-            print(f"❓ 核心质询: {r['questions'][0]}")
-        print("\n" + "=" * 70)
-        return
 
-    selected: List[Dict[str, Any]] = []
+        if args.related is not None:
+            target = next((lens for lens in LENSES_DB if lens["id"] == args.related), None)
+            if target is None:
+                raise ValueError("未找到透镜 #{0}".format(args.related))
+            related = find_related_lenses(args.related)
+            if args.export_json:
+                print(json.dumps({"target": target, "related": related}, indent=2, ensure_ascii=False))
+            else:
+                for lens in related:
+                    print("【#{0} {1}】: {2}".format(lens["id"], lens["name_cn"], lens["questions"][0]))
+            return
 
-    if args.bundle:
-        b_data = find_bundle(args.bundle)
-        if not b_data:
-            print(f"❌ 未找到特战小队: '{args.bundle}'。请使用 --list-bundles 查看所有可用小队。")
-            sys.exit(1)
-        selected = [l for l in LENSES_DB if l["id"] in b_data["lens_ids"]]
-    elif args.random:
-        n = min(max(1, args.random), len(LENSES_DB))
-        selected = random.sample(LENSES_DB, n)
-    elif args.id:
-        selected = find_lenses(ids=args.id)
-    elif args.tag or args.query or args.category:
-        selected = find_lenses(tag=args.tag, query=args.query, category=args.category)
-    elif args.list:
-        selected = LENSES_DB
-    else:
-        # 默认随机抽取 3 个透镜
-        selected = random.sample(LENSES_DB, 3)
+        selected: List[Dict[str, Any]]
+        if args.bundle:
+            bundle = find_bundle(args.bundle)
+            if not bundle:
+                raise ValueError("未找到特战小队 '{0}'".format(args.bundle))
+            selected = [lens for lens in LENSES_DB if lens["id"] in bundle["lens_ids"]]
+        elif args.random is not None:
+            if args.random < 1 or args.random > len(LENSES_DB):
+                raise ValueError("随机抽取数量必须位于 1 到 {0} 之间".format(len(LENSES_DB)))
+            selected = random.Random(args.seed).sample(LENSES_DB, args.random)
+        elif args.id:
+            invalid_ids = sorted(set(args.id) - {lens["id"] for lens in LENSES_DB})
+            if invalid_ids:
+                raise ValueError("不存在的透镜编号: {0}".format(invalid_ids))
+            selected = find_lenses(ids=args.id)
+        elif args.tag or args.query or args.category:
+            selected = find_lenses(tag=args.tag, query=args.query, category=args.category)
+        elif args.list:
+            selected = LENSES_DB
+        else:
+            selected = random.Random(args.seed).sample(LENSES_DB, 3)
 
-    if not selected:
-        print("❌ 未找到匹配的透镜。请尝试其他标签、大类或关键词。")
-        sys.exit(1)
-
-    if args.export_yaml:
-        print(format_yaml_payload(selected))
-    elif args.export_md:
-        print(format_markdown(selected))
-    elif args.export_json:
-        print(json.dumps({"lenses": selected}, indent=2, ensure_ascii=False))
-    else:
-        print("=" * 70)
-        print(f"🎯 透镜精选结果 (共 {len(selected)} 个透镜 / 数据库总计 {len(LENSES_DB)} 个)")
-        print("=" * 70)
-        for l in selected:
-            related_ids = SYNERGY_GRAPH.get(l['id'], [])
-            rel_str = f"  (🔗 协同关联: {', '.join(['#' + str(i) for i in related_ids])})" if related_ids else ""
-            print(f"\n【#{l['id']} {l['name_cn']} | {l['name_en']}】{rel_str}")
-            print(f"📁 类别: {l['category']}  🏷️ 标签: {', '.join(l['tags'])}")
-            print("❓ 核心质询:")
-            for idx, q in enumerate(l['questions'], 1):
-                print(f"   {idx}. {q}")
-        print("\n" + "=" * 70)
+        if not selected:
+            raise ValueError("未找到匹配的透镜")
+        if args.export_yaml:
+            print(format_yaml_payload(selected))
+        elif args.export_md:
+            print(format_markdown(selected))
+        elif args.export_json:
+            print(json.dumps({"lenses": selected}, indent=2, ensure_ascii=False))
+        else:
+            for lens in selected:
+                print("【#{0} {1} | {2}】".format(lens["id"], lens["name_cn"], lens["name_en"]))
+                for question in lens["questions"]:
+                    print("  - " + question)
+    except (ValueError, PayloadError, KeyError, TypeError) as exc:
+        print("❌ {0}".format(exc), file=sys.stderr)
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

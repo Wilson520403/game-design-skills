@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Skills Suite](https://img.shields.io/badge/Skills-5%20Integrated-blueviolet.svg)](#-五大核心技能概览)
 [![Python Version](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen.svg)](#-运行自动化单元测试套件)
+[![Tests](https://github.com/Wilson520403/game-design-skills/actions/workflows/tests.yml/badge.svg)](https://github.com/Wilson520403/game-design-skills/actions/workflows/tests.yml)
 [![Pipeline Protocol](https://img.shields.io/badge/Pipeline-Routing%20Contract-orange.svg)](PIPELINE_ROUTING_CN.md)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](https://github.com/Wilson520403/game-design-skills/pulls)
 
@@ -24,7 +24,7 @@ graph TD
     B -->|8大形式元素与灰模极简原型| C[🔮 透镜之书<br/>113 透镜诊断 & 智能抽卡 CLI]
     C -->|四元组平衡与 113+ 透镜靶向体检| D[🍄 任天堂设计哲学<br/>微观玩具感 & 手感动力学计算器]
     D -->|起承转合与 Game Feel 调校| E[🏛️ 关卡设计大师<br/>空间拓扑、RLD 度量 & 锯齿心流]
-    E -->|建筑学视线引导与非线性潜行竞技场| F[🏆 商业就绪的高品质游戏方案]
+    E -->|建筑学视线引导与非线性潜行竞技场| F[✅ 经过契约与测试验证的生产导向设计草案]
 ```
 
 👉 **[查阅完整的端到端协同流水线协议与数据契约 (PIPELINE_ROUTING_CN.md)](PIPELINE_ROUTING_CN.md)**
@@ -39,8 +39,9 @@ graph TD
 # 1. 启动终端交互式设计病灶问诊向导（10 大痛点秒级匹配透镜组合）
 python game_design_suite.py triage
 
-# 2. 终端直接绘制马力欧跳跃轨迹 ASCII 抛物线，并生成 Unity C# 脚本
-python game_design_suite.py feel --height 3.5 --apex_time 0.38 --render-ascii --export-code unity
+# 2. 先绘制跳跃轨迹，再生成 Unity 起始控制器
+python game_design_suite.py feel --height 3.5 --apex-time 0.38 --render-ascii
+python game_design_suite.py feel --height 3.5 --apex-time 0.38 --export-code unity > MarioKinematicsController.cs
 
 # 3. 运行跨技能全流程自动化设计推演，导出完整 Markdown 策划方案
 python game_design_suite.py pipeline --concept "磁力钩爪废墟探险" --verb "磁力钩爪" --preset souls_arpg --export-md
@@ -62,7 +63,7 @@ python game_design_suite.py pipeline --concept "磁力钩爪废墟探险" --verb
 
 ## 🛠️ 统一中枢调度器与配套自动化工具箱
 
-全套 Skill 配备了根目录统一执行中枢 **`game_design_suite.py`** 以及各子目录下纯 Python 标准库编写、开箱即用的量化工具：
+四大专业 Skill 共用根目录统一执行中枢 **`game_design_suite.py`** 与零强制第三方依赖的共享契约模块 **`game_design_contracts.py`**。生成的 YAML 已实现安全转义、版本化、往返解析与严格校验：
 
 ### 1. 统一中枢调度与 Unix 管道流转 (Master CLI & Piping)
 ```bash
@@ -70,7 +71,7 @@ python game_design_suite.py pipeline --concept "磁力钩爪废墟探险" --verb
 python game_design_suite.py pipeline --concept "磁力钩爪废墟探险" --verb "磁力钩爪" --preset souls_arpg
 
 # 管道式数据流转：手感动力学计算 -> 直接输入关卡工坊求解安全跳跃平台间距
-python game_design_suite.py feel --height 3.5 --apex_time 0.38 --export-yaml | python game_design_suite.py metrics --from-payload -
+python game_design_suite.py feel --height 3.5 --apex-time 0.38 --export-yaml | python game_design_suite.py metrics --from-payload -
 
 # 快速启动透镜病灶问诊向导
 python game_design_suite.py triage
@@ -83,18 +84,18 @@ python art-of-game-design/scripts/lens_picker.py --tag combat --export-md
 python art-of-game-design/scripts/lens_picker.py --random 3
 
 # 2. 任天堂手感：马力欧跳跃动力学反解器与 Unity/Godot/Unreal 代码生成
-python nintendo-game-design/scripts/game_feel_calculator.py --height 3.5 --apex_time 0.38 --fall_multiplier 1.8 --export-code unity
+python nintendo-game-design/scripts/game_feel_calculator.py --height 3.5 --apex-time 0.38 --fall-multiplier 1.8 --export-code unity
 
 # 3. 梦工厂：蒙特卡洛掷骰期望模拟与虚拟经济水龙头/沉没口多回合推演
 python game-design-workshop/scripts/prob_and_economy_sim.py --dice "2d6+2 vs 1d12"
 python game-design-workshop/scripts/prob_and_economy_sim.py --economy-sim --initial 100 --source 20 --growth 0.05 --sink 18
 
 # 4. 关卡工坊：3A 级理性关卡 (RLD) 度量衡推算与锯齿心流张力疲劳诊断
-python level-design-craft/scripts/level_metrics_and_pacing.py --preset souls_arpg --jump_arc
-python level-design-craft/scripts/level_metrics_and_pacing.py --pacing_curve "25,60,85,20,65,95,30"
+python level-design-craft/scripts/level_metrics_and_pacing.py --preset souls_arpg --jump-arc
+python level-design-craft/scripts/level_metrics_and_pacing.py --pacing-curve "25,60,85,20,65,95,30"
 ```
 
-### 🔬 运行自动化单元测试套件 (47 个用例全部通过)
+### 🔬 运行确定性单元测试与 CLI 集成测试套件
 ```bash
 python tests/test_skills_scripts.py
 ```
@@ -108,7 +109,7 @@ python tests/test_skills_scripts.py
 将以下提示词直接发送给你的 AI Agent（Claude Code、Gemini CLI、Cursor、Windsurf 等）：
 
 ```text
-请克隆 https://github.com/Wilson520403/game-design-skills.git，并将仓库中的五个技能目录 (game-design-orchestrator, game-design-workshop, art-of-game-design, nintendo-game-design, level-design-craft) 安装到我的全局 skills 目录中。
+请克隆 https://github.com/Wilson520403/game-design-skills.git，将五个技能目录安装到我的全局 skills 目录，并把 game_design_suite.py 与 game_design_contracts.py 复制到这些技能目录的同级位置。
 ```
 
 ### 方式二：多平台手动命令行安装
@@ -126,13 +127,15 @@ python tests/test_skills_scripts.py
 # 1. 克隆到临时目录
 git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
 
-# 2. 复制 5 个技能目录到全局配置 (如 ~/.config/skills)
+# 2. 复制 5 个技能目录与共享运行时到目标目录
 mkdir -p ~/.config/skills
 cp -r temp-skills/game-design-orchestrator ~/.config/skills/
 cp -r temp-skills/game-design-workshop ~/.config/skills/
 cp -r temp-skills/art-of-game-design ~/.config/skills/
 cp -r temp-skills/nintendo-game-design ~/.config/skills/
 cp -r temp-skills/level-design-craft ~/.config/skills/
+cp temp-skills/game_design_suite.py ~/.config/skills/
+cp temp-skills/game_design_contracts.py ~/.config/skills/
 
 # 3. 清理临时目录
 rm -rf temp-skills
@@ -143,7 +146,7 @@ rm -rf temp-skills
 # 1. 克隆到临时目录
 git clone https://github.com/Wilson520403/game-design-skills.git temp-skills
 
-# 2. 复制 5 个技能目录到目标路径 (如 $HOME\.gemini\config\skills 或 $HOME\.config\skills)
+# 2. 复制 5 个技能目录与共享运行时到目标路径
 $targetDir = "$HOME\.config\skills"
 New-Item -ItemType Directory -Force -Path $targetDir
 Copy-Item -Recurse -Force temp-skills\game-design-orchestrator $targetDir\
@@ -151,6 +154,8 @@ Copy-Item -Recurse -Force temp-skills\game-design-workshop $targetDir\
 Copy-Item -Recurse -Force temp-skills\art-of-game-design $targetDir\
 Copy-Item -Recurse -Force temp-skills\nintendo-game-design $targetDir\
 Copy-Item -Recurse -Force temp-skills\level-design-craft $targetDir\
+Copy-Item -Force temp-skills\game_design_suite.py $targetDir\
+Copy-Item -Force temp-skills\game_design_contracts.py $targetDir\
 
 # 3. 清理临时目录
 Remove-Item -Recurse -Force temp-skills
@@ -186,9 +191,12 @@ game-design-skills/
 ├── PIPELINE_ROUTING_CN.md                    # 中文端到端协同总线与数据契约
 ├── LICENSE                                   # MIT 开源协议
 ├── game_design_suite.py                      # 🌐 统一中枢调度器与全流程流水线执行引擎
+├── game_design_contracts.py                  # 共享 YAML/JSON 解析、序列化与 Schema
+├── pyproject.toml                            # Python 3.8+ 工程元数据
+├── .github/workflows/tests.yml               # 跨版本持续集成
 │
 ├── tests/                                    # 自动化测试套件
-│   └── test_skills_scripts.py                # 零外部依赖 Python 单元测试
+│   └── test_skills_scripts.py                # 单元、契约往返与 CLI 集成测试
 │
 ├── game-design-orchestrator/                 # 技能 0: 游戏设计全景协同中枢 (Master)
 │   ├── SKILL.md                              # 技能主提示词与全景协同工作流

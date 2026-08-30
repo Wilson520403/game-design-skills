@@ -1,6 +1,6 @@
 # Game Design Master Orchestrator Skill 🎮🌐
 
-> Unified Master Conductor & Game Director orchestrating **Game Design Workshop**, **Nintendo Design Philosophy**, **Level Design Craft**, and **The Art of Game Design (Book of Lenses)**. Integrates the zero-dependency Python calculation suite (`game_design_suite.py`) for lossless data interchange and multi-expert panel diagnostics.
+> Unified Master Conductor & Game Director orchestrating **Game Design Workshop**, **Nintendo Design Philosophy**, **Level Design Craft**, and **The Art of Game Design (Book of Lenses)**. Integrates the zero-dependency Python calculation suite (`game_design_suite.py`) for versioned, schema-validated data interchange and multi-expert panel diagnostics.
 
 English | [简体中文](README_CN.md)
 
@@ -27,7 +27,7 @@ graph TD
 
     P2 --> Panel[4 Domain Mentors Cross Examination<br/>• Tracy Fullerton on system loops<br/>• Miyamoto / Sakurai on toy feel & intuition<br/>• Ubisoft / Naughty Dog on geometry & tension<br/>• Jesse Schell on lenses & 12D balance]
 
-    P3 --> MultiAgents[Dispatch 4 specialized Subagents in parallel<br/>Merge lossless data via standard YAML payloads]
+    P3 --> MultiAgents[Dispatch 4 specialized Subagents in parallel<br/>Validate and merge standard YAML payloads]
 ```
 
 ---
@@ -35,7 +35,7 @@ graph TD
 ## 🚀 Tri-Mode Master Workflows
 
 1. **Mode A: End-to-End Master Pipeline**:
-   - Seamlessly incubates concepts from 0 to 1 across all 4 engines to produce a production-ready *Master GDD*.
+   - Seamlessly incubates concepts from 0 to 1 across all 4 engines to produce a prototype-ready *Master GDD draft* whose assumptions are explicitly marked for playtesting.
 2. **Mode B: Roundtable Multi-Expert Triage**:
    - Cross-examines design problems with all 4 mentors and yields a surgical *Keep / Cut / Tune action plan*.
 3. **Mode C: Subagent Swarm Dispatcher**:
@@ -65,6 +65,7 @@ game-design-orchestrator/
 ├── SKILL.md                          # Main skill prompt and tri-mode workflow instructions
 ├── README.md                         # English documentation
 ├── README_CN.md                      # Chinese documentation
+├── scripts/game_design_suite.py      # Thin launcher for the shared root CLI
 └── references/                       # In-depth reference manuals
     ├── orchestration-protocol.md     # Pipeline state machine and payload contracts
     ├── subagent-swarm-guide.md       # Subagent archetype prompts and merge rules

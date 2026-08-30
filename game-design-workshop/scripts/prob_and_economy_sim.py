@@ -39,146 +39,80 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
         pass
 
 
-def parse_payload_data(source: str) -> Dict[str, Any]:
-    """
-    零第三方依赖解析 YAML / JSON 格式的流水线标准契约 (Data Payload)
-    source 支持文件路径、stdin 标识符 '-' 或原始 YAML/JSON 字符串。
-    """
-    raw_text = source
-    if source == "-":
-        raw_text = sys.stdin.read()
-    elif os.path.isfile(source):
-        with open(source, "r", encoding="utf-8") as f:
-            raw_text = f.read()
+# Locate the suite-level zero-dependency contract module when this script is
+# executed either from the cloned repository or from an installed skills root.
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+for _candidate in [
+    _SCRIPT_DIR,
+    os.path.abspath(os.path.join(_SCRIPT_DIR, "..")),
+    os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..")),
+    os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..", "..")),
+]:
+    if os.path.isfile(os.path.join(_candidate, "game_design_contracts.py")) and _candidate not in sys.path:
+        sys.path.insert(0, _candidate)
+        break
 
-    raw_text = raw_text.strip()
-    if not raw_text:
-        return {}
-
-    try:
-        return json.loads(raw_text)
-    except Exception:
-        pass
-
-    result: Dict[str, Any] = {}
-    lines = raw_text.splitlines()
-
-    def parse_val(v_str: str) -> Any:
-        v = v_str.strip()
-        if (v.startswith('"') and v.endswith('"')) or (v.startswith("'") and v.endswith("'")):
-            return v[1:-1]
-        if v.lower() == "true":
-            return True
-        if v.lower() == "false":
-            return False
-        if v.lower() in ("null", "none", "~"):
-            return None
-        if v.startswith("[") and v.endswith("]"):
-            items = v[1:-1].split(",")
-            return [parse_val(it) for it in items if it.strip()]
-        try:
-            if "." in v or "e" in v.lower():
-                return float(v)
-            return int(v)
-        except ValueError:
-            return v
-
-    stack: List[tuple] = [(-1, result)]
-
-    for line in lines:
-        clean = line.rstrip()
-        if not clean or clean.strip().startswith("#"):
-            continue
-
-        indent = len(clean) - len(clean.lstrip())
-        stripped = clean.strip()
-
-        while len(stack) > 1 and indent <= stack[-1][0]:
-            stack.pop()
-
-        target = stack[-1][1]
-
-        if stripped.startswith("- "):
-            item_str = stripped[2:].strip()
-            if isinstance(target, list):
-                target.append(parse_val(item_str))
-            continue
-
-        if ":" in stripped:
-            key_part, _, val_part = stripped.partition(":")
-            key = key_part.strip().strip('"').strip("'")
-            val_part = val_part.strip()
-
-            if not val_part:
-                sub: Dict[str, Any] = {}
-                if isinstance(target, dict):
-                    target[key] = sub
-                    stack.append((indent, sub))
-            else:
-                if isinstance(target, dict):
-                    target[key] = parse_val(val_part)
-
-    return result
+from game_design_contracts import (
+    PayloadError,
+    dump_yaml,
+    extract_economy_parameters,
+    parse_payload_data,
+)
 
 
 
 def parse_single_roll(expr: str) -> Dict[str, Any]:
-    """
-    解析丰富的掷骰表达式：
-    - 基础: '3d6', '1d20+4', 'd20', 'd6+2', '2d10-3'
-    - 优势/劣势: '1d20adv', 'd20adv', '1d20dis', 'd20dis'
-    - 取最高/最低: '4d6k3' (keep highest 3), '4d6kl1' (keep lowest 1)
-    - 骰池成功数: '6d6>=4', '5d10>=7', 'd6>=4'
-    - 爆炸骰: '2d6!', 'd6!', '1d10!+2'
-    返回解析字典 spec
-    """
+    """Parse and validate a supported dice expression."""
     original_expr = expr.strip()
     clean_expr = re.sub(r"\s+", "", original_expr.lower())
 
-    # 1. 检查骰池成功数模式 (e.g. 6d6>=4, 5d10>=7, d6>=4)
-    pool_match = re.match(r"^(?:(\d+))?d(\d+)>=\s*(\d+)$", clean_expr)
+    def validate_dimensions(num: int, faces: int) -> None:
+        if num < 1:
+            raise ValueError("骰子数量必须至少为 1")
+        if faces < 2:
+            raise ValueError("骰子面数必须至少为 2")
+        if num > 1000:
+            raise ValueError("单次投掷最多支持 1000 颗骰子")
+        if faces > 1000000:
+            raise ValueError("单颗骰子最多支持 1,000,000 面")
+
+    pool_match = re.match(r"^(?:(\d+))?d(\d+)>=(\d+)$", clean_expr)
     if pool_match:
         num = int(pool_match.group(1)) if pool_match.group(1) else 1
         faces = int(pool_match.group(2))
-        return {
-            "type": "pool_success",
-            "num_dice": num,
-            "die_faces": faces,
-            "target_num": int(pool_match.group(3)),
-            "expr": original_expr,
-        }
+        target = int(pool_match.group(3))
+        validate_dimensions(num, faces)
+        if target < 1 or target > faces:
+            raise ValueError("骰池成功阈值必须位于 1 到骰子面数之间")
+        return {"type": "pool_success", "num_dice": num, "die_faces": faces, "target_num": target, "expr": original_expr}
 
-    # 2. 检查优势/劣势模式 (e.g. 1d20adv, d20adv, 1d20dis)
     adv_match = re.match(r"^(?:(\d+))?d(\d+)(adv|dis)(?:([+-])(\d+))?$", clean_expr)
     if adv_match:
         num = int(adv_match.group(1)) if adv_match.group(1) else 1
         faces = int(adv_match.group(2))
-        mode = adv_match.group(3)
-        sign = adv_match.group(4)
+        validate_dimensions(num, faces)
         mod_val = int(adv_match.group(5)) if adv_match.group(5) else 0
-        modifier = mod_val if sign != "-" else -mod_val
+        modifier = -mod_val if adv_match.group(4) == "-" else mod_val
         return {
-            "type": "advantage" if mode == "adv" else "disadvantage",
+            "type": "advantage" if adv_match.group(3) == "adv" else "disadvantage",
             "num_dice": num,
             "die_faces": faces,
             "modifier": modifier,
             "expr": original_expr,
         }
 
-    # 3. 检查取最高/最低模式 (e.g. 4d6k3, 4d6kl1)
     keep_match = re.match(r"^(?:(\d+))?d(\d+)k(l)?(\d+)(?:([+-])(\d+))?$", clean_expr)
     if keep_match:
         num = int(keep_match.group(1)) if keep_match.group(1) else 1
         faces = int(keep_match.group(2))
-        is_lowest = keep_match.group(3) == "l"
         keep_count = int(keep_match.group(4))
-        if keep_count > num:
-            raise ValueError(f"保留骰子数 ({keep_count}) 不能大于投掷总数 ({num})")
-        sign = keep_match.group(5)
+        validate_dimensions(num, faces)
+        if keep_count < 1 or keep_count > num:
+            raise ValueError("保留骰子数必须位于 1 到投掷总数之间")
         mod_val = int(keep_match.group(6)) if keep_match.group(6) else 0
-        modifier = mod_val if sign != "-" else -mod_val
+        modifier = -mod_val if keep_match.group(5) == "-" else mod_val
         return {
-            "type": "keep_lowest" if is_lowest else "keep_highest",
+            "type": "keep_lowest" if keep_match.group(3) == "l" else "keep_highest",
             "num_dice": num,
             "die_faces": faces,
             "keep_count": keep_count,
@@ -186,179 +120,176 @@ def parse_single_roll(expr: str) -> Dict[str, Any]:
             "expr": original_expr,
         }
 
-    # 4. 检查爆炸骰模式 (e.g. 2d6!, d6!, 1d10!+3)
     explode_match = re.match(r"^(?:(\d+))?d(\d+)!(?:([+-])(\d+))?$", clean_expr)
     if explode_match:
         num = int(explode_match.group(1)) if explode_match.group(1) else 1
         faces = int(explode_match.group(2))
-        sign = explode_match.group(3)
+        validate_dimensions(num, faces)
         mod_val = int(explode_match.group(4)) if explode_match.group(4) else 0
-        modifier = mod_val if sign != "-" else -mod_val
-        return {
-            "type": "exploding",
-            "num_dice": num,
-            "die_faces": faces,
-            "modifier": modifier,
-            "expr": original_expr,
-        }
+        modifier = -mod_val if explode_match.group(3) == "-" else mod_val
+        return {"type": "exploding", "num_dice": num, "die_faces": faces, "modifier": modifier, "expr": original_expr}
 
-    # 5. 基础掷骰模式 (e.g. 3d6, d20, 1d20+5, d6-2)
     base_match = re.match(r"^(?:(\d+))?d(\d+)(?:([+-])(\d+))?$", clean_expr)
     if base_match:
         num = int(base_match.group(1)) if base_match.group(1) else 1
         faces = int(base_match.group(2))
-        sign = base_match.group(3)
+        validate_dimensions(num, faces)
         mod_val = int(base_match.group(4)) if base_match.group(4) else 0
-        modifier = mod_val if sign != "-" else -mod_val
-        return {
-            "type": "standard",
-            "num_dice": num,
-            "die_faces": faces,
-            "modifier": modifier,
-            "expr": original_expr,
-        }
+        modifier = -mod_val if base_match.group(3) == "-" else mod_val
+        return {"type": "standard", "num_dice": num, "die_faces": faces, "modifier": modifier, "expr": original_expr}
 
     raise ValueError(
-        f"无法解析掷骰表达式: '{expr}'。\n"
-        f"支持格式示例:\n"
-        f"  - 基础: 1d20, d20, 3d6+2, d8-1\n"
-        f"  - 优势/劣势: 1d20adv, d20adv, 1d20dis\n"
-        f"  - 取高/低: 4d6k3 (取最高3个), 4d6kl1 (取最低1个)\n"
-        f"  - 骰池成功数: 6d6>=4, d6>=4, 5d10>=7\n"
-        f"  - 爆炸骰: 2d6!, d6!, 1d10!+2"
+        "无法解析掷骰表达式: '{0}'。支持基础骰、优势/劣势、取高/低、骰池成功数与爆炸骰。".format(expr)
     )
 
 
-def roll_single_die_exploding(faces: int, max_depth: int = 20) -> int:
-    """单颗骰子投掷，若达到最大值则继续爆炸投掷"""
+def roll_single_die_exploding(faces: int, max_depth: int = 20, rng: Optional[Any] = None) -> int:
+    """Roll one exploding die with a finite safety cap."""
+    if faces < 2 or max_depth < 1:
+        raise ValueError("爆炸骰面数至少为 2，最大爆炸深度至少为 1")
+    random_source = rng or random
     total = 0
-    depth = 0
-    while depth < max_depth:
-        val = random.randint(1, faces)
-        total += val
-        depth += 1
-        if val != faces:
+    for _ in range(max_depth):
+        value = random_source.randint(1, faces)
+        total += value
+        if value != faces:
             break
     return total
 
 
-def execute_roll(spec: Dict[str, Any]) -> int:
-    """根据解析出来的 spec 执行一次随机掷骰并返回结果数值"""
+def execute_roll(spec: Dict[str, Any], rng: Optional[Any] = None) -> int:
+    """Execute one roll from a validated specification."""
+    random_source = rng or random
     roll_type = spec["type"]
     num = spec["num_dice"]
     faces = spec["die_faces"]
 
     if roll_type == "standard":
-        return sum(random.randint(1, faces) for _ in range(num)) + spec["modifier"]
-
-    elif roll_type == "advantage":
-        # 投掷两次取最大
-        r1 = sum(random.randint(1, faces) for _ in range(num))
-        r2 = sum(random.randint(1, faces) for _ in range(num))
-        return max(r1, r2) + spec["modifier"]
-
-    elif roll_type == "disadvantage":
-        # 投掷两次取最小
-        r1 = sum(random.randint(1, faces) for _ in range(num))
-        r2 = sum(random.randint(1, faces) for _ in range(num))
-        return min(r1, r2) + spec["modifier"]
-
-    elif roll_type == "keep_highest":
-        rolls = [random.randint(1, faces) for _ in range(num)]
-        rolls.sort(reverse=True)
-        return sum(rolls[:spec["keep_count"]]) + spec["modifier"]
-
-    elif roll_type == "keep_lowest":
-        rolls = [random.randint(1, faces) for _ in range(num)]
-        rolls.sort()
-        return sum(rolls[:spec["keep_count"]]) + spec["modifier"]
-
-    elif roll_type == "exploding":
-        return sum(roll_single_die_exploding(faces) for _ in range(num)) + spec["modifier"]
-
-    elif roll_type == "pool_success":
-        target = spec["target_num"]
-        rolls = [random.randint(1, faces) for _ in range(num)]
-        return sum(1 for r in rolls if r >= target)
-
-    else:
-        raise ValueError(f"未知掷骰类型: {roll_type}")
+        return sum(random_source.randint(1, faces) for _ in range(num)) + spec["modifier"]
+    if roll_type == "advantage":
+        first = sum(random_source.randint(1, faces) for _ in range(num))
+        second = sum(random_source.randint(1, faces) for _ in range(num))
+        return max(first, second) + spec["modifier"]
+    if roll_type == "disadvantage":
+        first = sum(random_source.randint(1, faces) for _ in range(num))
+        second = sum(random_source.randint(1, faces) for _ in range(num))
+        return min(first, second) + spec["modifier"]
+    if roll_type in {"keep_highest", "keep_lowest"}:
+        rolls = [random_source.randint(1, faces) for _ in range(num)]
+        rolls.sort(reverse=roll_type == "keep_highest")
+        return sum(rolls[: spec["keep_count"]]) + spec["modifier"]
+    if roll_type == "exploding":
+        return sum(roll_single_die_exploding(faces, rng=random_source) for _ in range(num)) + spec["modifier"]
+    if roll_type == "pool_success":
+        return sum(1 for _ in range(num) if random_source.randint(1, faces) >= spec["target_num"])
+    raise ValueError("未知掷骰类型: {0}".format(roll_type))
 
 
-def simulate_single_dice(expr: str, trials: int = 10000) -> Dict[str, Any]:
-    """对任意合法掷骰表达式进行蒙特卡洛统计"""
+def simulate_single_dice(
+    expr: str,
+    trials: int = 10000,
+    seed: Optional[int] = None,
+    rng: Optional[Any] = None,
+) -> Dict[str, Any]:
+    """Run a reproducible Monte Carlo simulation for one dice expression."""
+    if not isinstance(trials, int) or isinstance(trials, bool) or trials < 1:
+        raise ValueError("模拟次数必须是大于 0 的整数")
+    if trials > 1000000:
+        raise ValueError("单次模拟最多支持 1,000,000 次试验")
     spec = parse_single_roll(expr)
-    results = [execute_roll(spec) for _ in range(trials)]
-    results.sort()
+    multiplier = 20 if spec["type"] == "exploding" else (2 if spec["type"] in {"advantage", "disadvantage"} else 1)
+    if trials * spec["num_dice"] * multiplier > 10000000:
+        raise ValueError("模拟规模过大：骰子数量 × 试验次数超过安全预算")
+    random_source = rng or random.Random(seed)
+    results = sorted(execute_roll(spec, random_source) for _ in range(trials))
 
     mean = sum(results) / trials
-    variance = sum((x - mean) ** 2 for x in results) / trials
-    std_dev = math.sqrt(variance)
-
-    # 统计频数
+    variance = sum((value - mean) ** 2 for value in results) / trials
     counts: Dict[int, int] = {}
-    for r in results:
-        counts[r] = counts.get(r, 0) + 1
+    for value in results:
+        counts[value] = counts.get(value, 0) + 1
 
-    # 分位数计算
-    def get_percentile(p: float) -> float:
-        idx = int(p * (trials - 1))
-        return float(results[idx])
+    def percentile(fraction: float) -> float:
+        return float(results[int(fraction * (trials - 1))])
 
-    # 计算累积分布 (CDF: P(X >= x))
-    sorted_keys = sorted(counts.keys())
     cdf: Dict[int, float] = {}
     running_sum = 0
-    for k in reversed(sorted_keys):
-        running_sum += counts[k]
-        cdf[k] = (running_sum / trials) * 100.0
+    for key in reversed(sorted(counts)):
+        running_sum += counts[key]
+        cdf[key] = running_sum / trials * 100.0
+
+    modifier = spec.get("modifier", 0)
+    if spec["type"] in {"keep_highest", "keep_lowest"}:
+        theoretical_min = spec["keep_count"] + modifier
+        theoretical_max: Optional[int] = spec["keep_count"] * spec["die_faces"] + modifier
+    elif spec["type"] == "pool_success":
+        theoretical_min = 0
+        theoretical_max = spec["num_dice"]
+    else:
+        theoretical_min = spec["num_dice"] + modifier
+        theoretical_max = None if spec["type"] == "exploding" else spec["num_dice"] * spec["die_faces"] + modifier
 
     return {
         "expr": expr,
         "spec": spec,
         "trials": trials,
+        "seed": seed,
         "min": min(results),
         "max": max(results),
+        "theoretical_min": theoretical_min,
+        "theoretical_max": theoretical_max,
         "mean": mean,
-        "std_dev": std_dev,
-        "p10": get_percentile(0.10),
-        "p25": get_percentile(0.25),
-        "p50_median": get_percentile(0.50),
-        "p75": get_percentile(0.75),
-        "p90": get_percentile(0.90),
+        "std_dev": math.sqrt(variance),
+        "p10": percentile(0.10),
+        "p25": percentile(0.25),
+        "p50_median": percentile(0.50),
+        "p75": percentile(0.75),
+        "p90": percentile(0.90),
         "distribution": counts,
         "cdf_ge": cdf,
     }
 
 
-def simulate_versus_dice(expr_a: str, expr_b: str, trials: int = 10000) -> Dict[str, Any]:
-    """对两组掷骰表达式进行对抗模拟"""
+def simulate_versus_dice(
+    expr_a: str,
+    expr_b: str,
+    trials: int = 10000,
+    seed: Optional[int] = None,
+    rng: Optional[Any] = None,
+) -> Dict[str, Any]:
+    """Run a reproducible head-to-head dice simulation."""
+    if not isinstance(trials, int) or isinstance(trials, bool) or trials < 1:
+        raise ValueError("模拟次数必须是大于 0 的整数")
+    if trials > 1000000:
+        raise ValueError("单次模拟最多支持 1,000,000 次试验")
     spec_a = parse_single_roll(expr_a)
     spec_b = parse_single_roll(expr_b)
-
-    wins_a = 0
-    wins_b = 0
-    draws = 0
-    diffs = []
-
+    def roll_cost(spec: Dict[str, Any]) -> int:
+        multiplier = 20 if spec["type"] == "exploding" else (2 if spec["type"] in {"advantage", "disadvantage"} else 1)
+        return spec["num_dice"] * multiplier
+    if trials * (roll_cost(spec_a) + roll_cost(spec_b)) > 10000000:
+        raise ValueError("模拟规模过大：骰子数量 × 试验次数超过安全预算")
+    random_source = rng or random.Random(seed)
+    wins_a = wins_b = draws = 0
+    diffs: List[int] = []
     for _ in range(trials):
-        r_a = execute_roll(spec_a)
-        r_b = execute_roll(spec_b)
-        diffs.append(r_a - r_b)
-        if r_a > r_b:
+        value_a = execute_roll(spec_a, random_source)
+        value_b = execute_roll(spec_b, random_source)
+        diffs.append(value_a - value_b)
+        if value_a > value_b:
             wins_a += 1
-        elif r_b > r_a:
+        elif value_b > value_a:
             wins_b += 1
         else:
             draws += 1
-
     return {
         "expr_a": expr_a,
         "expr_b": expr_b,
         "trials": trials,
-        "win_rate_a": (wins_a / trials) * 100.0,
-        "win_rate_b": (wins_b / trials) * 100.0,
-        "draw_rate": (draws / trials) * 100.0,
+        "seed": seed,
+        "win_rate_a": wins_a / trials * 100.0,
+        "win_rate_b": wins_b / trials * 100.0,
+        "draw_rate": draws / trials * 100.0,
         "mean_diff": sum(diffs) / trials,
     }
 
@@ -380,14 +311,19 @@ def print_ascii_histogram(dist: Dict[int, int], cdf: Dict[int, float], total_tri
 
 
 def calculate_gini(wealths: List[float]) -> float:
-    """计算贫富差距基尼系数 (0.0 完全平等 ~ 1.0 极端悬殊)"""
-    if not wealths or sum(wealths) == 0:
+    """Calculate a Gini coefficient for finite, non-negative wealth values."""
+    if not wealths:
         return 0.0
-    n = len(wealths)
-    sorted_w = sorted(wealths)
-    total = sum(sorted_w)
-    numerator = sum((2 * (i + 1) - n - 1) * w for i, w in enumerate(sorted_w))
-    return max(0.0, min(1.0, numerator / (n * total)))
+    values = [float(value) for value in wealths]
+    if any(not math.isfinite(value) or value < 0 for value in values):
+        raise ValueError("财富值必须是有限的非负数")
+    total = sum(values)
+    if total == 0:
+        return 0.0
+    sorted_values = sorted(values)
+    count = len(sorted_values)
+    numerator = sum((2 * (index + 1) - count - 1) * value for index, value in enumerate(sorted_values))
+    return max(0.0, min(1.0, numerator / (count * total)))
 
 
 def simulate_economy(
@@ -398,28 +334,43 @@ def simulate_economy(
     rounds: int = 30,
     dynamic_sink_scale: float = 0.0,
 ) -> List[Dict[str, Any]]:
-    """
-    单实体虚拟经济水龙头与沉没口多回合推演
-    - dynamic_sink_scale: 阶梯式递增税收/维护费系数 (sink += current * scale)
-    """
-    history = []
-    current = initial
+    """Simulate one virtual economy with validated finite parameters."""
+    numeric_values = {
+        "initial": initial,
+        "source_base": source_base,
+        "growth": growth,
+        "sink_base": sink_base,
+        "dynamic_sink_scale": dynamic_sink_scale,
+    }
+    for name, value in numeric_values.items():
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(float(value)):
+            raise ValueError("{0} 必须是有限数值".format(name))
+    if initial < 0 or source_base < 0 or sink_base < 0 or dynamic_sink_scale < 0:
+        raise ValueError("初始资金、产出、消耗和动态消耗系数不能为负数")
+    if growth <= -1.0:
+        raise ValueError("增长系数必须大于 -1.0")
+    if not isinstance(rounds, int) or isinstance(rounds, bool) or rounds < 1:
+        raise ValueError("推演回合数必须是大于 0 的整数")
+    if rounds > 100000:
+        raise ValueError("推演回合数不能超过 100,000")
 
-    for r in range(1, rounds + 1):
-        earned = source_base + (current * growth)
-        spent = sink_base + (current * dynamic_sink_scale)
-        net = earned - spent
-        prev = current
-        current = max(0.0, current + net)
-
+    history: List[Dict[str, Any]] = []
+    current = float(initial)
+    for round_index in range(1, rounds + 1):
+        earned = float(source_base) + current * float(growth)
+        spent = float(sink_base) + current * float(dynamic_sink_scale)
+        next_value = max(0.0, current + earned - spent)
+        if not all(math.isfinite(value) for value in (earned, spent, next_value)):
+            raise ValueError("经济参数导致数值溢出，请降低增长系数或回合数")
         history.append({
-            "round": r,
-            "start": prev,
+            "round": round_index,
+            "start": current,
             "earned": earned,
             "spent": spent,
-            "net": net,
-            "end": current,
+            "net": earned - spent,
+            "end": next_value,
         })
+        current = next_value
     return history
 
 
@@ -427,38 +378,59 @@ def simulate_multiplayer_economy(
     players: List[Dict[str, Any]],
     rounds: int = 25,
 ) -> Dict[str, Any]:
-    """
-    多玩家对抗经济系统推演与滚雪球差距评估
-    players 格式: [{"name": "领跑玩家A", "initial": 120, "source": 20, "growth": 0.08, "sink": 15}, ...]
-    """
-    current_wealths = [float(p["initial"]) for p in players]
-    round_records = []
-    gini_history = []
+    """Simulate a validated multiplayer economy and inequality history."""
+    if not isinstance(players, list) or not players:
+        raise ValueError("多人经济至少需要 1 个玩家配置")
+    if not isinstance(rounds, int) or isinstance(rounds, bool) or rounds < 1:
+        raise ValueError("推演回合数必须是大于 0 的整数")
+    if rounds > 100000:
+        raise ValueError("推演回合数不能超过 100,000")
 
-    for r in range(1, rounds + 1):
-        round_data = {"round": r, "wealths": {}}
-        for idx, p in enumerate(players):
-            curr = current_wealths[idx]
-            growth = p.get("growth", 0.0)
-            earned = p.get("source", 10.0) + (curr * growth)
-            spent = p.get("sink", 8.0)
-            next_w = max(0.0, curr + earned - spent)
-            current_wealths[idx] = next_w
-            round_data["wealths"][p["name"]] = next_w
+    normalized: List[Dict[str, Any]] = []
+    names = set()
+    for index, player in enumerate(players):
+        if not isinstance(player, dict):
+            raise ValueError("玩家配置 #{0} 必须是字典".format(index + 1))
+        name = str(player.get("name", "")).strip()
+        if not name or name in names:
+            raise ValueError("玩家名称必须非空且唯一")
+        names.add(name)
+        values = {
+            "initial": float(player.get("initial", 0.0)),
+            "source": float(player.get("source", 10.0)),
+            "growth": float(player.get("growth", 0.0)),
+            "sink": float(player.get("sink", 8.0)),
+        }
+        if any(not math.isfinite(value) for value in values.values()):
+            raise ValueError("玩家 {0} 包含非有限数值".format(name))
+        if values["initial"] < 0 or values["source"] < 0 or values["sink"] < 0 or values["growth"] <= -1.0:
+            raise ValueError("玩家 {0} 的经济参数超出合法范围".format(name))
+        normalized.append({"name": name, **values})
 
+    current_wealths = [player["initial"] for player in normalized]
+    round_records: List[Dict[str, Any]] = []
+    gini_history: List[float] = []
+    for round_index in range(1, rounds + 1):
+        round_data: Dict[str, Any] = {"round": round_index, "wealths": {}}
+        for index, player in enumerate(normalized):
+            current = current_wealths[index]
+            next_value = max(0.0, current + player["source"] + current * player["growth"] - player["sink"])
+            if not math.isfinite(next_value):
+                raise ValueError("多人经济参数导致数值溢出")
+            current_wealths[index] = next_value
+            round_data["wealths"][player["name"]] = next_value
         gini = calculate_gini(current_wealths)
         gini_history.append(gini)
         round_data["gini"] = gini
         round_records.append(round_data)
 
-    max_w = max(current_wealths)
-    min_w = min(current_wealths)
-    gap_ratio = (max_w / (min_w + 1e-5)) if min_w > 0 else 999.0
-
+    maximum = max(current_wealths)
+    minimum = min(current_wealths)
+    gap_ratio = maximum / minimum if minimum > 0 else (1.0 if maximum == 0 else 999.0)
     return {
         "rounds": rounds,
-        "players": [p["name"] for p in players],
-        "final_wealths": {p["name"]: current_wealths[i] for i, p in enumerate(players)},
+        "players": [player["name"] for player in normalized],
+        "final_wealths": {player["name"]: current_wealths[index] for index, player in enumerate(normalized)},
         "final_gini": gini_history[-1],
         "gini_history": gini_history,
         "lead_gap_ratio": gap_ratio,
@@ -494,208 +466,143 @@ def print_ascii_chart(values: List[float]):
 def generate_pipeline_yaml_payload(
     high_concept: str = "双人合作深海潜水探险与寿司店经营",
     players: str = "2人合作 (Cooperative)",
-    primary_obj: str = "捕获深海珍惜食材并维持寿司店五星评级",
+    primary_obj: str = "捕获深海珍稀食材并维持寿司店五星评级",
     resources: Optional[List[str]] = None,
     rules: Optional[List[str]] = None,
     hypotheses: Optional[List[str]] = None,
+    player_experience_goals: Optional[List[str]] = None,
+    conflict_sources: Optional[List[str]] = None,
 ) -> str:
-    """生成符合 PIPELINE_ROUTING.md 契约 1 标准的数据交换载荷"""
-    if resources is None:
-        resources = ["氧气存量 (秒)", "鱼叉耐用度", "当日营收金币", "顾客耐心值"]
-    if rules is None:
-        rules = [
-            "氧气耗尽时必须被救援艇捞起，且丢失当日所捕获的 50% 食材",
-            "夜间经营必须在 180 秒内完成顾客点餐与出餐匹配",
-        ]
-    if hypotheses is None:
-        hypotheses = [
-            "在白盒原型中，潜水员与厨师的信息不对称沟通能产生欢快的紧张协作感",
-            "夜间营收收益投入深海装备升级能形成强烈的正向驱动循环",
-        ]
-
-    lines = [
-        "payload_type: ConceptAndFormalElements",
-        "version: \"1.0\"",
-        f"high_concept: \"{high_concept}\"",
-        "player_experience_goals:",
-        "  - \"深海探索的神秘敬畏与未知恐惧\"",
-        "  - \"双人默契配合出餐的敏捷成就感\"",
-        "formal_elements:",
-        f"  players: \"{players}\"",
-        f"  primary_objective: \"{primary_obj}\"",
-        "  core_rules:",
+    """Generate a safely quoted Contract 1 YAML payload."""
+    resources = resources or ["氧气存量 (秒)", "鱼叉耐用度", "当日营收金币", "顾客耐心值"]
+    rules = rules or [
+        "氧气耗尽时必须被救援艇捞起，且丢失当日所捕获的 50% 食材",
+        "夜间经营必须在 180 秒内完成顾客点餐与出餐匹配",
     ]
-    for r in rules:
-        lines.append(f"    - \"{r}\"")
-    lines.append("  resources:")
-    for res in resources:
-        lines.append(f"    - \"{res}\"")
-    lines.append("  conflict_sources:")
-    lines.append("    - \"凶猛海洋肉食掠食者 AI\"")
-    lines.append("    - \"挑剔苛刻的 VIP 顾客限时订单\"")
-    lines.append("hypotheses_to_test:")
-    for h in hypotheses:
-        lines.append(f"  - \"{h}\"")
+    hypotheses = hypotheses or [
+        "在白盒原型中，潜水员与厨师的信息不对称沟通能产生欢快的紧张协作感",
+        "夜间营收收益投入深海装备升级能形成强烈的正向驱动循环",
+    ]
+    player_experience_goals = player_experience_goals or [
+        "深海探索的神秘敬畏与未知恐惧",
+        "双人默契配合出餐的敏捷成就感",
+    ]
+    conflict_sources = conflict_sources or [
+        "凶猛海洋肉食掠食者 AI",
+        "挑剔苛刻的 VIP 顾客限时订单",
+    ]
+    payload = {
+        "payload_type": "ConceptAndFormalElements",
+        "version": "1.0",
+        "high_concept": high_concept,
+        "player_experience_goals": list(player_experience_goals),
+        "formal_elements": {
+            "players": players,
+            "primary_objective": primary_obj,
+            "core_rules": list(rules),
+            "resources": list(resources),
+            "conflict_sources": list(conflict_sources),
+        },
+        "hypotheses_to_test": list(hypotheses),
+    }
+    return dump_yaml(payload)
 
-    return "\n".join(lines)
 
-
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
         description="Game Design Workshop: Advanced Probability & Virtual Economy Simulator",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument(
-        "--dice", "-d",
-        type=str,
-        help="掷骰表达式 (支持: '3d6', '4d6k3', '6d6>=4', '1d20adv', '2d6!', '2d6 vs 1d10')",
-    )
-    parser.add_argument(
-        "--trials", "-t",
-        type=int,
-        default=10000,
-        help="蒙特卡洛模拟次数 (默认 10000)",
-    )
-
-    # 双向契约管道输入
-    parser.add_argument("--from-payload", "--from_payload", "-i", type=str, help="从文件路径、原始字符串或 stdin ('-') 载入上游标准契约 YAML/JSON 载荷")
-
+    parser.add_argument("--dice", "-d", type=str, help="掷骰表达式，例如 4d6k3、6d6>=4、1d20adv 或 2d6 vs 1d10")
+    parser.add_argument("--trials", "-t", type=int, default=10000, help="蒙特卡洛模拟次数")
+    parser.add_argument("--seed", type=int, help="随机种子，用于复现实验结果")
+    parser.add_argument("--from-payload", "--from_payload", "-i", type=str, help="从文件、原始字符串或 stdin ('-') 载入契约")
     parser.add_argument("--economy-sim", action="store_true", help="运行单实体虚拟经济推演")
-    parser.add_argument("--economy-multiplayer", action="store_true", help="运行多玩家经济对抗与基尼系数监测")
-    parser.add_argument("--export-payload", "--export-yaml", "--export_yaml", action="store_true", help="导出标准流水线 YAML 契约载荷")
-    parser.add_argument("--export-json", "--export_json", action="store_true", help="导出 JSON 结构化数据")
-
-    parser.add_argument("--initial", type=float, default=100.0, help="经济初始资金 (默认 100)")
-    parser.add_argument("--source", type=float, default=20.0, help="每回合基础产出 Source (默认 20)")
-    parser.add_argument("--growth", type=float, default=0.0, help="正反馈滚雪球增产系数 (默认 0.0)")
-    parser.add_argument("--sink", type=float, default=15.0, help="每回合基础消耗 Sink (默认 15)")
-    parser.add_argument("--dynamic-sink", type=float, default=0.0, help="阶梯式税收/维护费递增系数 (默认 0.0)")
-    parser.add_argument("--rounds", type=int, default=25, help="推演回合数 (默认 25)")
-
+    parser.add_argument("--economy-multiplayer", action="store_true", help="运行多玩家经济与基尼系数推演")
+    parser.add_argument("--export-payload", "--export-yaml", "--export_yaml", action="store_true", help="只输出 Contract 1 YAML")
+    parser.add_argument("--export-json", "--export_json", action="store_true", help="只输出 JSON")
+    parser.add_argument("--initial", type=float, default=100.0, help="经济初始资金")
+    parser.add_argument("--source", type=float, default=20.0, help="每回合基础产出")
+    parser.add_argument("--growth", type=float, default=0.0, help="正反馈增长系数")
+    parser.add_argument("--sink", type=float, default=15.0, help="每回合基础消耗")
+    parser.add_argument("--dynamic-sink", type=float, default=0.0, help="动态消耗系数")
+    parser.add_argument("--rounds", type=int, default=25, help="推演回合数")
     args = parser.parse_args()
 
-    # 处理双向管道输入
-    if args.from_payload:
-        loaded = parse_payload_data(args.from_payload)
-        if loaded:
-            p_type = loaded.get("payload_type", "Unknown")
-            print(f"📥 成功载入上游契约载荷 [{p_type}]")
-            # 若包含 formal_elements / economy 参数，自动提取
-            fe = loaded.get("formal_elements", {})
-            if "initial_wealth" in fe:
-                args.initial = float(fe["initial_wealth"])
-            if "source_rate" in fe:
-                args.source = float(fe["source_rate"])
-            if "sink_rate" in fe:
-                args.sink = float(fe["sink_rate"])
-            args.economy_sim = True
+    try:
+        if args.from_payload:
+            loaded = parse_payload_data(args.from_payload)
+            extracted = extract_economy_parameters(loaded)
+            for key, value in extracted.items():
+                setattr(args, key, int(value) if key == "rounds" else value)
+            if not args.dice and not args.export_payload and not args.economy_multiplayer:
+                args.economy_sim = True
+            if not (args.export_json or args.export_payload):
+                print("📥 成功载入上游契约载荷 [{0}]".format(loaded.get("payload_type", "Unknown")), file=sys.stderr)
 
-    if args.export_payload:
-        print("=" * 70)
-        print("📦 游戏设计流水线标准数据载荷契约 (PIPELINE_ROUTING Contract 1):")
-        print("=" * 70)
-        payload = generate_pipeline_yaml_payload()
-        print(payload)
-        print("=" * 70)
-        return
-
-    if args.economy_multiplayer:
-        print("=" * 70)
-        print("👥 多玩家虚拟经济系统对抗推演与贫富差距 (Gini) 监测")
-        print("=" * 70)
-        players = [
-            {"name": "领跑优势方 A", "initial": 120.0, "source": 25.0, "growth": 0.06, "sink": 15.0},
-            {"name": "均势普通方 B", "initial": 100.0, "source": 20.0, "growth": 0.02, "sink": 15.0},
-            {"name": "受挫落后方 C", "initial": 70.0, "source": 15.0, "growth": 0.00, "sink": 14.0},
-        ]
-        res = simulate_multiplayer_economy(players, args.rounds)
-        if args.export_json:
-            print(json.dumps(res, indent=2, ensure_ascii=False))
+        if args.export_payload:
+            print(generate_pipeline_yaml_payload())
             return
 
-        print(f"📊 推演回合数: {res['rounds']} | 参战方: {', '.join(res['players'])}")
-        print("-" * 70)
-        for p_name, w in res["final_wealths"].items():
-            print(f"   • {p_name:<12}: 终局资产 = {w:8.2f}")
-        print(f"\n   📈 终局基尼系数 (Gini): {res['final_gini']:.3f}")
-        print(f"   ⚖️ 首尾贫富倍率差  : {res['lead_gap_ratio']:.2f} 倍")
-
-        if res["final_gini"] > 0.45 or res["lead_gap_ratio"] > 3.5:
-            print("\n⚠️ 诊断预警：系统存在【过度正反馈 / 绝望滚雪球】！落后玩家在中后期完全丧失翻盘希望。")
-            print("💡 建议：引入针对领跑者的动态负反馈（如排名越高维护费越贵）或为落后玩家提供强力翻盘机制。")
-        else:
-            print("\n✅ 诊断结论：多方竞争差距处于【可追赶与竞争悬念健康区间】。")
-        print("=" * 70)
-        return
-
-    if args.economy_sim:
-        print("=" * 70)
-        print("💰 虚拟经济水龙头 (Sources) vs 沉没口 (Sinks) 多回合推演")
-        print("=" * 70)
-        print(
-            f"⚙️ 初始资金: {args.initial:.1f} | 基础产出: +{args.source:.1f}/轮 | "
-            f"基础消耗: -{args.sink:.1f}/轮 | 正反馈系数: {args.growth * 100:.1f}% | 阶梯递增税: {args.dynamic_sink * 100:.1f}%"
-        )
-        history = simulate_economy(args.initial, args.source, args.growth, args.sink, args.rounds, args.dynamic_sink)
-
-        if args.export_json:
-            print(json.dumps({"history": history}, indent=2, ensure_ascii=False))
+        if args.economy_multiplayer:
+            players = [
+                {"name": "领跑优势方 A", "initial": 120.0, "source": 25.0, "growth": 0.06, "sink": 15.0},
+                {"name": "均势普通方 B", "initial": 100.0, "source": 20.0, "growth": 0.02, "sink": 15.0},
+                {"name": "受挫落后方 C", "initial": 70.0, "source": 15.0, "growth": 0.00, "sink": 14.0},
+            ]
+            result = simulate_multiplayer_economy(players, args.rounds)
+            if args.export_json:
+                print(json.dumps(result, indent=2, ensure_ascii=False))
+                return
+            print("👥 多人经济推演 {0} 轮 | 终局基尼系数: {1:.3f} | 首尾倍率: {2:.2f}".format(
+                result["rounds"], result["final_gini"], result["lead_gap_ratio"]
+            ))
             return
 
-        ends = [h["end"] for h in history]
-        print("-" * 70)
-        print(f"第  1 回合结余: {history[0]['end']:8.2f} (净变化: {history[0]['net']:+6.2f})")
-        print(f"第 {args.rounds // 2:2d} 回合结余: {history[args.rounds // 2 - 1]['end']:8.2f} (净变化: {history[args.rounds // 2 - 1]['net']:+6.2f})")
-        print(f"第 {args.rounds:2d} 回合结余: {history[-1]['end']:8.2f} (净变化: {history[-1]['net']:+6.2f})")
-
-        print_ascii_chart(ends)
-
-        # 诊断健康度
-        if ends[-1] == 0.0:
-            print("\n⚠️ 诊断预警：经济系统陷入【枯竭死锁 (Economic Deadlock)】！玩家资源过早归零。建议增加保底产出或降低初期消耗。")
-        elif ends[-1] > args.initial * 6:
-            print("\n⚠️ 诊断预警：经济系统发生【恶性通胀 / 滚雪球失控 (Runaway Inflation)】！玩家后期财富过度泛滥。建议引入阶梯式税收或高端沉没口。")
-        else:
-            print("\n✅ 诊断结论：经济系统处于【动态可控健康区间】。")
-        print("=" * 70)
-
-    elif args.dice:
-        expr = args.dice.strip()
-        if "vs" in expr.lower():
-            parts = re.split(r"\s+vs\s+", expr, flags=re.IGNORECASE)
-            if len(parts) != 2:
-                print("❌ 对抗掷骰格式错误。有效示例: '2d6 vs 1d10', '1d20adv vs 1d20'")
-                sys.exit(1)
-            res = simulate_versus_dice(parts[0], parts[1], args.trials)
+        if args.economy_sim:
+            history = simulate_economy(args.initial, args.source, args.growth, args.sink, args.rounds, args.dynamic_sink)
+            result = {"parameters": {
+                "initial": args.initial,
+                "source": args.source,
+                "growth": args.growth,
+                "sink": args.sink,
+                "dynamic_sink": args.dynamic_sink,
+                "rounds": args.rounds,
+            }, "history": history}
             if args.export_json:
-                print(json.dumps(res, indent=2, ensure_ascii=False))
+                print(json.dumps(result, indent=2, ensure_ascii=False))
                 return
-            print("=" * 70)
-            print(f"⚔️ 蒙特卡洛对抗掷骰模拟: [{res['expr_a']}] VS [{res['expr_b']}] ({res['trials']:,} 次试验)")
-            print("=" * 70)
-            print(f"   🏆 [{res['expr_a']}] 获胜概率 : {res['win_rate_a']:6.2f}%")
-            print(f"   🛡️ [{res['expr_b']}] 获胜概率 : {res['win_rate_b']:6.2f}%")
-            print(f"   🤝 平局概率             : {res['draw_rate']:6.2f}%")
-            print(f"   📐 平均点数差值 (A - B)  : {res['mean_diff']:+6.2f}")
-            print("=" * 70)
-        else:
-            res = simulate_single_dice(expr, args.trials)
+            ends = [entry["end"] for entry in history]
+            print("💰 单人经济推演 {0} 轮 | 初始: {1:.2f} | 终局: {2:.2f}".format(args.rounds, args.initial, ends[-1]))
+            print_ascii_chart(ends)
+            return
+
+        expression = args.dice or "4d6k3"
+        versus = re.split(r"\s+vs\s+", expression.strip(), flags=re.IGNORECASE)
+        if len(versus) == 2:
+            result = simulate_versus_dice(versus[0], versus[1], args.trials, seed=args.seed)
             if args.export_json:
-                print(json.dumps(res, indent=2, ensure_ascii=False))
+                print(json.dumps(result, indent=2, ensure_ascii=False))
                 return
-            print("=" * 70)
-            print(f"🎲 蒙特卡洛单边掷骰模拟: [{res['expr']}] ({res['trials']:,} 次试验)")
-            print("=" * 70)
-            print(f"   • 期望平均值 (Mean)  : {res['mean']:.3f} | 中位数 (Median): {res['p50_median']:.1f}")
-            print(f"   • 标准差 (Std Dev)   : {res['std_dev']:.3f} | 极值区间: {res['min']} ~ {res['max']}")
-            print(f"   • 分位数分布         : P10={res['p10']:.0f} | P25={res['p25']:.0f} | P75={res['p75']:.0f} | P90={res['p90']:.0f}")
-            print_ascii_histogram(res["distribution"], res["cdf_ge"], res["trials"])
-            print("=" * 70)
-    else:
-        print("ℹ️ 运行示例: '4d6k3' (Roll 4 Keep 3)")
-        res = simulate_single_dice("4d6k3", 10000)
-        print(f"   [4d6k3] 期望均值: {res['mean']:.2f} | 极值: {res['min']}~{res['max']} | 中位数: {res['p50_median']:.1f}")
-        print("\n💡 使用 --help 查看完整参数命令。")
+            print("⚔️ [{0}] 胜率 {1:.2f}% | [{2}] 胜率 {3:.2f}% | 平局 {4:.2f}%".format(
+                result["expr_a"], result["win_rate_a"], result["expr_b"], result["win_rate_b"], result["draw_rate"]
+            ))
+            return
+        if len(versus) != 1:
+            raise ValueError("对抗掷骰格式必须是 '<表达式> vs <表达式>'")
+
+        result = simulate_single_dice(expression, args.trials, seed=args.seed)
+        if args.export_json:
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return
+        print("🎲 [{0}] 均值 {1:.3f} | 观测范围 {2}~{3} | 理论范围 {4}~{5}".format(
+            result["expr"], result["mean"], result["min"], result["max"],
+            result["theoretical_min"], "∞" if result["theoretical_max"] is None else result["theoretical_max"]
+        ))
+        print_ascii_histogram(result["distribution"], result["cdf_ge"], result["trials"])
+    except (ValueError, PayloadError, KeyError, TypeError) as exc:
+        print("❌ {0}".format(exc), file=sys.stderr)
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

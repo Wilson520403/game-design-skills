@@ -22,7 +22,7 @@ graph TD
     NIN -->|载荷 2: 单页玩具动词与手感动力学| LVL
     LVL -->|载荷 3: 关卡 LDD 与遭遇战锯齿波形| AGD
     AGD -->|载荷 4: 外科手术体检报告与平衡矩阵| Orch
-    Orch --> Out[🏆 商业就绪全景 GDD 提案 / 外科体检报告]
+    Orch --> Out[✅ 可进入原型验证的 GDD 草案 / 外科体检报告]
 ```
 
 ---
@@ -85,7 +85,7 @@ graph TD
 
 ## 📋 标准数据交换契约 (Standard Data Payload Contracts)
 
-为确保跨技能流转或多 Agent 协作时**零信息衰减**，必须遵循以下标准数据载荷格式：
+为保持跨技能与多 Agent 流转中的字段结构，统一使用以下版本化契约，并在消费前逐文档严格校验：
 
 ### 契约 1：`Concept & Formal Elements Payload`（梦工厂 $\rightarrow$ 任天堂/关卡）
 ```yaml
@@ -107,21 +107,36 @@ hypotheses_to_test:
 ### 契约 2：`One-Page Toy & Kinematics Payload`（任天堂 $\rightarrow$ 关卡工坊）
 ```yaml
 payload_type: ToyAndKinematics
-version: "1.0"
+version: "1.1"
 toy_verb: "磁力钩爪 (Magnetic Hook)"
 multi_solution_matrix:
   movement: "拉拽边缘攀爬与空中摆荡"
   combat: "缴械敌人盾牌与拉拽硬直"
   puzzle: "远距离触发机关与吸附导电磁石"
 kinematics_parameters:
-  jump_height: 3.5
-  time_to_apex: 0.38
-  fall_multiplier: 1.8
-  coyote_time_ms: 83.3
-  input_buffer_ms: 116.6
-  hitstop_light_frames: 3
-  hitstop_heavy_frames: 8
+  horizontal:
+    max_speed_mps: 8.0
+    acceleration_mps2: 53.3333
+    skid_deceleration_mps2: 66.6667
+    skid_distance_m: 0.48
+    air_control_factor: 0.65
+  vertical:
+    jump_height_m: 3.5
+    time_to_apex_s: 0.38
+    fall_multiplier: 1.8
+    jump_velocity_mps: 18.4211
+    gravity_up_mps2: 48.4765
+    gravity_down_mps2: 87.2576
+    total_air_time_s: 0.6632
+  grace_and_juice:
+    coyote_time_ms: 83.3
+    input_buffer_ms: 116.6
+    hitstop_light_frames: 3
+    hitstop_heavy_frames: 8
+    screen_shake_frames: 4
 ```
+
+生产端统一输出 v1.1；消费端同时兼容旧版 v1.0 平铺结构，便于迁移。
 
 ### 契约 3：`Spatial Topology & Encounter Payload`（关卡工坊 $\rightarrow$ 透镜之书）
 ```yaml
@@ -208,7 +223,7 @@ python game_design_suite.py validate my_contract.yaml
 ---
 
 ## 🔬 自动化测试运行
-运行全套自动化测试套件（覆盖 42 个工具算法、数据反序列化与契约校验用例）：
+运行确定性的单元、契约往返与 CLI 集成测试套件：
 ```bash
 python tests/test_skills_scripts.py
 ```

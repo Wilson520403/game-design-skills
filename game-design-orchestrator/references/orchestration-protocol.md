@@ -49,9 +49,9 @@ stateDiagram-v2
 
 ---
 
-## 2. 阶段流转与无损数据载荷契约 (Data Payload Contracts)
+## 2. 阶段流转与版本化数据载荷契约 (Data Payload Contracts)
 
-为了保证跨阶段与跨 Agent 协作时信息无损流转，所有中间数据严格采用标准 YAML 契约：
+为了保持跨阶段与跨 Agent 协作中的字段结构，所有中间数据采用版本化 YAML 契约，并在消费前执行严格 Schema 校验：
 
 ### 契约 1：`ConceptAndFormalElements`（梦工厂 $\rightarrow$ 任天堂）
 ```yaml
@@ -73,21 +73,36 @@ hypotheses_to_test:
 ### 契约 2：`ToyAndKinematics`（任天堂 $\rightarrow$ 关卡工坊）
 ```yaml
 payload_type: ToyAndKinematics
-version: "1.0"
+version: "1.1"
 toy_verb: "磁力钩爪 (Magnetic Hook)"
 multi_solution_matrix:
   movement: "拉拽边缘攀爬与空中摆荡"
   combat: "缴械敌人盾牌与拉拽硬直"
   puzzle: "远距离触发机关与吸附导电磁石"
 kinematics_parameters:
-  jump_height: 3.5
-  time_to_apex: 0.38
-  fall_multiplier: 1.8
-  coyote_time_ms: 83.3
-  input_buffer_ms: 116.6
-  hitstop_light_frames: 3
-  hitstop_heavy_frames: 8
+  horizontal:
+    max_speed_mps: 8.0
+    acceleration_mps2: 53.3333
+    skid_deceleration_mps2: 66.6667
+    skid_distance_m: 0.48
+    air_control_factor: 0.65
+  vertical:
+    jump_height_m: 3.5
+    time_to_apex_s: 0.38
+    fall_multiplier: 1.8
+    jump_velocity_mps: 18.4211
+    gravity_up_mps2: 48.4765
+    gravity_down_mps2: 87.2576
+    total_air_time_s: 0.6632
+  grace_and_juice:
+    coyote_time_ms: 83.3
+    input_buffer_ms: 116.6
+    hitstop_light_frames: 3
+    hitstop_heavy_frames: 8
+    screen_shake_frames: 4
 ```
+
+生产端统一输出 v1.1；消费端同时兼容旧版 v1.0 平铺结构，便于迁移。
 
 ### 契约 3：`SpatialTopologyAndEncounters`（关卡工坊 $\rightarrow$ 透镜之书）
 ```yaml

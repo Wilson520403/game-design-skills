@@ -103,7 +103,7 @@ graph TD
 2. **外科手术式改进方案**:
    - **【去文字化改造 (De-Textualize)】**：指出所有强制说明书弹窗，将其重构为《马力欧 1-1》式的场景直觉引导与金币抛物线。
    - **【冗余系统剪枝 (Pruning & Merging)】**：找出打乱心流的冗杂系统，将其功能合并入核心动作动词中。
-   - **【Game Feel 参数注入与代码导出】**：运行 `python scripts/game_feel_calculator.py --export-code [unity|godot|unreal]`，输出完整的 [手感工程配置表](references/templates-and-rubrics.md#模板-5手感动力学与微反馈工程配置卡-game-feel--kinematics-spec-sheet) 与开箱即用代码（土狼时间 83ms、输入缓冲 116ms、急刹滑行 0.48m、下落重力 $1.8\times$、攻击命中顿挫卡肉 3~8 帧、3D 攻击软吸附 60°）。
+   - **【Game Feel 参数注入与代码导出】**：运行 `python scripts/game_feel_calculator.py --export-code [unity|godot|unreal]`，输出完整的 [手感工程配置表](references/templates-and-rubrics.md#模板-5手感动力学与微反馈工程配置卡-game-feel--kinematics-spec-sheet) 与引擎集成起始代码（土狼时间 83ms、输入缓冲 116ms、急刹滑行 0.48m、下落重力 $1.8\times$、攻击命中顿挫卡肉 3~8 帧）；生成片段必须在目标项目的输入系统、碰撞体和帧率环境中验证。
 
 ---
 
